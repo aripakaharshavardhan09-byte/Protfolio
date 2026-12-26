@@ -1,26 +1,165 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="dark"] {
+  --bg: #08090d;
+  --bg-elevated: #11131a;
+  --bg-card: rgba(17, 19, 26, 0.78);
+  --bg-card-solid: #11131a;
+  --bg-glass: rgba(12, 15, 22, 0.72);
+  --border: rgba(241, 244, 248, 0.1);
+  --border-strong: rgba(241, 244, 248, 0.2);
+  --text: #f1f4f8;
+  --text-secondary: #b6c2d2;
+  --text-muted: #8492a6;
+  --accent: #3b82f6;
+  --accent-cyan: #6ee7f9;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --grid-line: rgba(241, 244, 248, 0.035);
+  --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-elevated: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-solid: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --text: #0b1120;
+  --text-secondary: #334155;
+  --text-muted: #556276;
+  --accent: #2563eb;
+  --accent-cyan: #0284c7;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --shadow-elevated: 0 20px 50px rgba(15, 23, 42, 0.1);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.surface-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.editorial-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-elevated);
+}
+
+.editorial-rule {
+  border-color: var(--border);
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+[data-theme="light"] :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Gentle CSS float animation for fallback visuals */
+@keyframes softFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slowSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-soft-float {
+  animation: softFloat 6s ease-in-out infinite;
+}
+
+.animate-slow-spin {
+  animation: slowSpin 38s linear infinite;
+}
+
+.animate-slow-spin-reverse {
+  animation: slowSpinReverse 28s linear infinite;
+}
+
+/* Honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-soft-float,
+  .animate-slow-spin,
+  .animate-slow-spin-reverse {
+    animation: none !important;
+  }
+}
+
+/* Print-friendly styling for /recruiter */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b1120 !important;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  .print-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  a {
+    color: #0b1120 !important;
+    text-decoration: none !important;
+  }
 }
