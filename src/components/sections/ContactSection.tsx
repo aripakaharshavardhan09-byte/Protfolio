@@ -7,6 +7,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
+import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
@@ -26,7 +27,8 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="py-20 lg:py-28">
+    <section id="contact" aria-labelledby="contact-heading" className="relative overflow-x-clip py-20 lg:py-28">
+      <SectionBackdrop variant="contact" />
       <LayoutContainer>
         <motion.div
           initial={motionEnabled ? { opacity: 0, y: 20 } : false}

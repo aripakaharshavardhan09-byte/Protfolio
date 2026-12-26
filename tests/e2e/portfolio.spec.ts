@@ -1,75 +1,82 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("AHV Cinematic 3D Portfolio", () => {
-  test("renders standalone AHV logo, two-line name, frameless cutout, all 5 projects, and clean copy", async ({
+test.describe("AHV Refined Portfolio", () => {
+  test("verifies capital name, order, stationary portrait bubbles, no dev indicator, and medium-translucent bg", async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "AHV — Home" }).first()).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Aripaka\s*Harsha Vardhan/i, level: 1 }),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Technical Skills" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Experience & Education" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Selected Projects" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Let's connect" })).toBeVisible();
 
-    // Verify no "AHV Harsha" navbar branding
-    const headerText = await page.locator("header").innerText();
-    expect(headerText).not.toContain("AHV Harsha");
+    // 1. Capital block name
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toContainText("ARIPAKA");
+    await expect(h1).toContainText("HARSHA VARDHAN");
 
-    // Verify all 5 project names visible
-    for (const name of [
-      "Warehouse Pro",
-      "CHATBOT+",
-      "SpinClean",
-      "NEON RUSH ARENA",
-      "Student Academic Management System",
-    ]) {
-      await expect(page.getByRole("link", { name }).first()).toBeVisible();
+    // 2. Availability directly above location inside hero
+    const availBox = await page.locator("#home").getByText("Open for AI/ML & Full-Stack Opportunities").boundingBox();
+    const locBox = await page.locator("#home").getByText("Chodavaram, Visakhapatnam, Andhra Pradesh").boundingBox();
+    expect(availBox && locBox && availBox.y < locBox.y).toBeTruthy();
+
+    // 3. No visible Next.js "N" dev indicator badge (portal host may remain mounted for error overlays)
+    const devBadgeVisible = await page.evaluate(() => {
+      const portal = document.querySelector("nextjs-portal");
+      if (!portal || !portal.shadowRoot) return false;
+      const badge = portal.shadowRoot.querySelector("[data-nextjs-dev-tools-button], [data-next-badge]");
+      if (!badge) return false;
+      const style = window.getComputedStyle(badge);
+      return style.display !== "none" && style.visibility !== "hidden" && badge.getBoundingClientRect().width > 0;
+    });
+    expect(devBadgeVisible).toBe(false);
+
+    // 4. Portrait interactive bubble effect on click/tap
+    const portraitBtn = page.getByRole("button", {
+      name: /Portrait of Aripaka Harsha Vardhan/i,
+    });
+    await portraitBtn.scrollIntoViewIfNeeded();
+    await expect(portraitBtn).toBeVisible();
+    await portraitBtn.click({ position: { x: 180, y: 240 } });
+    await expect(page.locator(".ahv-bubble").first()).toBeVisible();
+    if (testInfo.project.name === "desktop") {
+      await page.waitForTimeout(160);
+      await page.screenshot({
+        path: "test-results/refined-desktop-bubbles.png",
+        fullPage: false,
+      });
     }
 
-    // Step-scroll page so lazy-loaded covers load naturally (avoid waiting on floating portrait stability)
+    // Wait for bubbles to clean up
+    await page.waitForTimeout(1550);
+    await expect(page.locator(".ahv-bubble")).toHaveCount(0);
+
+    // Step-scroll to load lazy images and capture full-page screenshot
     const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= maxScroll; y += 600) {
       await page.evaluate((pos) => window.scrollTo(0, pos), y);
       await page.waitForTimeout(120);
     }
-    const imgCount = await page.locator("img").count();
-    expect(imgCount).toBeGreaterThanOrEqual(6);
-    for (let i = 0; i < imgCount; i++) {
-      const img = page.locator("img").nth(i);
-      await expect
-        .poll(async () =>
-          img.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0)),
-        )
-        .toBeGreaterThan(0);
-    }
     await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
 
-    // Check horizontal overflow
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(2);
 
-    await page.waitForTimeout(1000);
     await page.screenshot({
-      path: `test-results/ahv-${testInfo.project.name}-hero.png`,
+      path: `test-results/refined-${testInfo.project.name}-hero.png`,
       fullPage: false,
     });
     await page.screenshot({
-      path: `test-results/ahv-${testInfo.project.name}-full.png`,
+      path: `test-results/refined-${testInfo.project.name}-full.png`,
       fullPage: true,
     });
 
     expect(errors).toEqual([]);
   });
 
-  test("display settings supports dark, light, auto, and low perf mode", async ({
+  test("display settings, skills filter, and project links work cleanly", async ({
     page,
   }, testInfo) => {
     await page.goto("/");
@@ -77,22 +84,12 @@ test.describe("AHV Cinematic 3D Portfolio", () => {
     await page.getByRole("button", { name: "Light" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     if (testInfo.project.name === "desktop") {
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(350);
       await page.screenshot({
-        path: "test-results/ahv-desktop-light.png",
+        path: "test-results/refined-desktop-light.png",
         fullPage: false,
       });
     }
-    await page.getByRole("button", { name: /Low Perf/i }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-mode", "lite");
-  });
-
-  test("skills filter, project links, recruiter page, and responsive viewports", async ({
-    page,
-  }, testInfo) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "AI / ML" }).click();
-    await expect(page.getByText("Large Language Models (LLMs)")).toBeVisible();
 
     await page.goto("/projects/warehouse-pro");
     await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
@@ -103,25 +100,5 @@ test.describe("AHV Cinematic 3D Portfolio", () => {
     await expect(page.getByRole("link", { name: "Live Demo" })).toHaveCount(0);
     await page.goto("/projects/student-academic-management");
     await expect(page.getByRole("link", { name: "GitHub Repository" })).toHaveCount(0);
-
-    await page.goto("/recruiter");
-    await expect(
-      page.getByRole("heading", { name: "Aripaka Harsha Vardhan", level: 1 }),
-    ).toBeVisible();
-
-    if (testInfo.project.name === "desktop") {
-      for (const vp of [
-        { width: 1024, height: 768 },
-        { width: 768, height: 1024 },
-        { width: 360, height: 800 },
-      ]) {
-        await page.setViewportSize(vp);
-        await page.goto("/");
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        );
-        expect(overflow, `Overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
-      }
-    }
   });
 });

@@ -148,36 +148,64 @@ h4,
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
-/* Frameless floating cutout portrait ambient motion */
-@keyframes portraitFloat {
+/* Interactive click/tap 3D translucent bubble animations (portrait itself stays stationary) */
+@keyframes bubbleRise {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--bx, 0px), var(--by, -110px), 0) scale(var(--bs, 1.15));
+    opacity: 0;
+  }
+}
+
+@keyframes tapRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.18);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.ahv-bubble {
+  animation: bubbleRise var(--bd, 1100ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ahv-tap-ripple {
+  animation: tapRipple 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dataDash {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.animate-data-dash {
+  animation: dataDash 14s linear infinite;
+}
+
+@keyframes waveShift {
   0%, 100% {
-    transform: translate3d(0px, 0px, 0px);
+    transform: translateX(0%);
   }
   50% {
-    transform: translate3d(0px, -12px, 0px);
+    transform: translateX(-3%);
   }
 }
 
-@keyframes auraPulse {
-  0%, 100% {
-    opacity: 0.62;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.06);
-  }
+.animate-wave-shift {
+  animation: waveShift 18s ease-in-out infinite;
 }
 
-.animate-portrait-float {
-  animation: portraitFloat 6.5s ease-in-out infinite;
-}
-
-.animate-aura-pulse {
-  animation: auraPulse 7.5s ease-in-out infinite;
-}
-
-/* Soft bubble ripple on click/tap */
+/* Soft bubble ripple on buttons/cards */
 @keyframes bubbleRipple {
   0% {
     transform: translate(-50%, -50%) scale(0);
@@ -218,14 +246,14 @@ h4,
 }
 
 /* Respect reduced motion and Lite/Recruiter modes */
-[data-reduced-motion="true"] .animate-portrait-float,
-[data-reduced-motion="true"] .animate-aura-pulse,
+[data-reduced-motion="true"] .animate-data-dash,
+[data-reduced-motion="true"] .animate-wave-shift,
 [data-reduced-motion="true"] .animate-mesh-shift,
-[data-mode="lite"] .animate-portrait-float,
-[data-mode="lite"] .animate-aura-pulse,
+[data-mode="lite"] .animate-data-dash,
+[data-mode="lite"] .animate-wave-shift,
 [data-mode="lite"] .animate-mesh-shift,
-[data-mode="recruiter"] .animate-portrait-float,
-[data-mode="recruiter"] .animate-aura-pulse,
+[data-mode="recruiter"] .animate-data-dash,
+[data-mode="recruiter"] .animate-wave-shift,
 [data-mode="recruiter"] .animate-mesh-shift {
   animation: none !important;
 }
@@ -234,8 +262,8 @@ h4,
   html {
     scroll-behavior: auto;
   }
-  .animate-portrait-float,
-  .animate-aura-pulse,
+  .animate-data-dash,
+  .animate-wave-shift,
   .animate-mesh-shift,
   .glass-ripple {
     animation: none !important;

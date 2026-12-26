@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
+import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
@@ -43,8 +44,9 @@ export function SkillsSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative py-20 lg:py-28"
+      className="relative overflow-x-clip py-20 lg:py-28"
     >
+      <SectionBackdrop variant="skills" />
       <LayoutContainer>
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading

@@ -10,7 +10,7 @@ export function Footer() {
   const isDev = process.env.NODE_ENV === "development";
 
   return (
-    <footer className="border-t border-[var(--glass-rim)] py-10">
+    <footer className="relative z-10 border-t border-[var(--glass-rim)] py-10">
       <LayoutContainer>
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <div className="flex flex-col gap-2">

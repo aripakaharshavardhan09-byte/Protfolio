@@ -1,5 +1,6 @@
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { ProjectCard } from "@/components/ui/ProjectCard";
+import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getFeaturedProject, getSecondaryProjects } from "@/lib/portfolio";
 
@@ -11,8 +12,9 @@ export function ProjectsSection() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-[72px] lg:py-[96px]"
+      className="relative overflow-x-clip py-[72px] lg:py-[96px]"
     >
+      <SectionBackdrop variant="projects" />
       <LayoutContainer>
         <SectionHeading
           id="projects-heading"

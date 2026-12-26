@@ -91,7 +91,7 @@ export default function RootLayout({
           <CursorGlow />
           <SkipLink />
           <Header />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="relative z-10 flex-1">
             {children}
           </main>
           <Footer />

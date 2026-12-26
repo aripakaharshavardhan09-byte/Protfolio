@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
+import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
@@ -23,7 +24,8 @@ export function ExperienceSection() {
   const edu = portfolio.education[0];
 
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="py-20 lg:py-28">
+    <section id="experience" aria-labelledby="experience-heading" className="relative overflow-x-clip py-20 lg:py-28">
+      <SectionBackdrop variant="experience" />
       <LayoutContainer>
         <SectionHeading
           id="experience-heading"

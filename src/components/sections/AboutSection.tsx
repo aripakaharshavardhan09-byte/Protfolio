@@ -4,6 +4,7 @@ import { Brain, Cpu, Layers } from "lucide-react";
 import { motion } from "motion/react";
 import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
+import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
@@ -33,7 +34,8 @@ export function AboutSection() {
   const { motionEnabled } = usePreferences();
 
   return (
-    <section id="about" aria-labelledby="about-heading" className="relative py-20 lg:py-28">
+    <section id="about" aria-labelledby="about-heading" className="relative overflow-x-clip py-20 lg:py-28">
+      <SectionBackdrop variant="about" />
       <LayoutContainer>
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
           <motion.div
