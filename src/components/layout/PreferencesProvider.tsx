@@ -22,16 +22,14 @@ import { portfolio } from "@/lib/portfolio";
 interface PreferencesContextValue {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
-  toggleTheme: () => void;
   mode: ExperienceMode;
   setMode: (mode: ExperienceMode) => void;
   prefersReducedMotion: boolean;
+  reducedMotionOverride: boolean;
+  setReducedMotionOverride: (value: boolean) => void;
+  motionEnabled: boolean;
   webglSupported: boolean;
   canRender3D: boolean;
-  assistantOpen: boolean;
-  setAssistantOpen: (open: boolean) => void;
-  terminalOpen: boolean;
-  setTerminalOpen: (open: boolean) => void;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -86,6 +84,15 @@ function readStoredMode(): ExperienceMode {
   }
 }
 
+function readStoredReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(PREFERENCE_KEYS.reducedMotion) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const hydrated = useSyncExternalStore(
     noopSubscribe,
@@ -105,11 +112,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
   const [modeOverride, setModeOverride] = useState<ExperienceMode | null>(null);
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
 
   const theme = hydrated ? (themeOverride ?? readStoredTheme()) : portfolio.site.defaultTheme;
   const mode = hydrated ? (modeOverride ?? readStoredMode()) : portfolio.site.defaultMode;
+  const reducedMotionOverride = hydrated
+    ? (motionOverride ?? readStoredReducedMotion())
+    : false;
+
+  const isReduced = prefersReducedMotion || reducedMotionOverride;
+  const motionEnabled = !isReduced && mode !== "lite" && mode !== "recruiter";
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -117,7 +129,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(PREFERENCE_KEYS.theme, theme);
       } catch {
-        // Ignore storage errors
+        // Ignore storage restrictions
       }
     }
   }, [theme, hydrated]);
@@ -128,48 +140,57 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(PREFERENCE_KEYS.mode, mode);
       } catch {
-        // Ignore storage errors
+        // Ignore storage restrictions
       }
     }
   }, [mode, hydrated]);
 
+  useEffect(() => {
+    document.documentElement.dataset.reducedMotion = String(isReduced);
+    if (hydrated) {
+      try {
+        window.localStorage.setItem(
+          PREFERENCE_KEYS.reducedMotion,
+          String(reducedMotionOverride),
+        );
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }, [isReduced, reducedMotionOverride, hydrated]);
+
   const setTheme = useCallback((next: ThemeMode) => setThemeOverride(next), []);
-  const toggleTheme = useCallback(
-    () =>
-      setThemeOverride((prev) => {
-        const current = prev ?? readStoredTheme();
-        return current === "dark" ? "light" : "dark";
-      }),
+  const setMode = useCallback((next: ExperienceMode) => setModeOverride(next), []);
+  const setReducedMotionOverride = useCallback(
+    (next: boolean) => setMotionOverride(next),
     [],
   );
-  const setMode = useCallback((next: ExperienceMode) => setModeOverride(next), []);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
       theme,
       setTheme,
-      toggleTheme,
       mode,
       setMode,
       prefersReducedMotion,
+      reducedMotionOverride,
+      setReducedMotionOverride,
+      motionEnabled,
       webglSupported,
-      canRender3D: hydrated && webglSupported && mode !== "recruiter",
-      assistantOpen,
-      setAssistantOpen,
-      terminalOpen,
-      setTerminalOpen,
+      canRender3D: hydrated && webglSupported && mode === "cinematic" && !isReduced,
     }),
     [
       theme,
       setTheme,
-      toggleTheme,
       mode,
       setMode,
       prefersReducedMotion,
+      reducedMotionOverride,
+      setReducedMotionOverride,
+      motionEnabled,
       webglSupported,
       hydrated,
-      assistantOpen,
-      terminalOpen,
+      isReduced,
     ],
   );
 

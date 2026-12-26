@@ -7,68 +7,78 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const DATA_PATH = path.join(ROOT, "src", "data", "portfolio.json");
 const data = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
 
-describe("Portfolio data integrity", () => {
-  it("contains authoritative personal info", () => {
+describe("Liquid-glass portfolio data integrity", () => {
+  it("preserves authoritative identity and existing profile photo", () => {
     assert.equal(data.profile.name, "ARIPAKA HARSHA VARDHAN");
     assert.equal(data.profile.email, "aripakaharshavardhan09@gmail.com");
-    assert.ok(data.profile.github.startsWith("https://github.com/"));
-    assert.ok(data.profile.linkedIn.startsWith("https://linkedin.com/"));
+    assert.equal(data.profile.photo.src, "/images/profile.webp");
+    assert.equal(data.profile.photo.objectPosition, "50% 20%");
+    const photoFile = path.join(ROOT, "public", data.profile.photo.src.replace(/^\//, ""));
+    assert.ok(fs.existsSync(photoFile), "profile.webp must exist");
   });
 
-  it("includes all four required projects with truthful URLs", () => {
-    const slugs = data.projects.map((p) => p.slug);
-    assert.deepEqual(slugs, [
-      "chatbot-plus",
-      "spinclean",
-      "neon-rush-arena",
-      "student-academic-management",
-    ]);
-
-    const chatbot = data.projects.find((p) => p.slug === "chatbot-plus");
-    assert.equal(chatbot.liveUrl, "https://chatbot-0-1akf.onrender.com/");
-    assert.equal(chatbot.githubUrl, "https://github.com/aripakaharshavardhan09-byte/CHATBOT-0");
-
-    const spinclean = data.projects.find((p) => p.slug === "spinclean");
-    assert.equal(spinclean.liveUrl, null);
-    assert.equal(spinclean.orderStages.length, 10);
-
-    const neon = data.projects.find((p) => p.slug === "neon-rush-arena");
-    assert.equal(neon.liveUrl, null);
-    assert.ok(Array.isArray(neon.localSetup) && neon.localSetup.length > 0);
-
-    const academic = data.projects.find((p) => p.slug === "student-academic-management");
-    assert.equal(academic.githubUrl, null);
-    assert.equal(academic.liveUrl, null);
+  it("contains exactly six primary skill groups with no duplicate Project Technologies group", () => {
+    assert.equal(data.skills.length, 6);
+    assert.deepEqual(
+      data.skills.map((s) => s.category),
+      [
+        "Programming Languages",
+        "Frontend Development",
+        "Backend Development",
+        "Databases",
+        "AI/ML Fundamentals",
+        "Tools",
+      ],
+    );
+    assert.equal(data.additionalProjectTech, undefined);
   });
 
-  it("does not invent internship dates", () => {
-    const exp = data.experience[0];
-    assert.equal(exp.startDate, null);
-    assert.equal(exp.endDate, null);
-    assert.equal(exp.bullets.length, 4);
+  it("contains all five projects in required order with exact URLs", () => {
+    assert.deepEqual(
+      data.projects.map((p) => p.slug),
+      [
+        "warehouse-pro",
+        "chatbot-plus",
+        "spinclean",
+        "neon-rush-arena",
+        "student-academic-management",
+      ],
+    );
+
+    const bySlug = Object.fromEntries(data.projects.map((p) => [p.slug, p]));
+    assert.equal(bySlug["warehouse-pro"].liveUrl, "https://mywarehousepro.vercel.app/");
+    assert.equal(bySlug["warehouse-pro"].githubUrl, "https://github.com/aripakaharshavardhan09-byte/WareHouse-pro");
+
+    assert.equal(bySlug["chatbot-plus"].liveUrl, "https://chatbot-0-1akf.onrender.com/");
+    assert.equal(bySlug["spinclean"].liveUrl, null);
+
+    assert.equal(bySlug["neon-rush-arena"].liveUrl, "https://neon-rush-car-racing.onrender.com");
+    assert.equal(bySlug["student-academic-management"].liveUrl, "https://c4gt-team-08-frontend.onrender.com/");
+    assert.equal(bySlug["student-academic-management"].githubUrl, null);
   });
 
-  it("references existing resume PDF and valid profile photo when configured", () => {
+  it("has all five local project cover images and resume PDF", () => {
     const resumeFile = path.join(ROOT, "public", data.profile.resumePath.replace(/^\//, ""));
-    assert.ok(fs.existsSync(resumeFile), "resume PDF should exist");
+    assert.ok(fs.existsSync(resumeFile), "resume PDF must exist");
 
-    if (data.profile.photo.src) {
-      const photoFile = path.join(ROOT, "public", data.profile.photo.src.replace(/^\//, ""));
-      assert.ok(fs.existsSync(photoFile), "profile photo should exist");
+    for (const project of data.projects) {
+      const cover = path.join(ROOT, "public", project.coverImage.replace(/^\//, ""));
+      assert.ok(fs.existsSync(cover), `missing cover image: ${project.coverImage}`);
     }
-    assert.match(data.profile.photo.objectPosition, /^\d{1,3}% \d{1,3}%$/);
   });
 
-  it("uses HTTPS for all non-null external URLs", () => {
+  it("does not invent internship dates or use insecure URLs", () => {
+    assert.equal(data.experience[0].startDate, null);
+    assert.equal(data.experience[0].endDate, null);
+    assert.equal(data.experience[0].bullets.length, 4);
+
     const urls = [
-      data.site.canonicalUrl,
       data.profile.github,
       data.profile.linkedIn,
-      ...data.projects.flatMap((p) => [p.githubUrl, p.sourceUrl, p.liveUrl]),
+      ...data.projects.flatMap((p) => [p.githubUrl, p.liveUrl]),
     ].filter(Boolean);
-
     for (const url of urls) {
-      assert.ok(url.startsWith("https://"), `Expected HTTPS URL, got: ${url}`);
+      assert.ok(url.startsWith("https://"), `Expected HTTPS: ${url}`);
     }
   });
 });

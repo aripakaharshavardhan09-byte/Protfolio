@@ -15,37 +15,37 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "72px",
           background:
-            "radial-gradient(circle at 80% 20%, rgba(59,130,246,0.35), transparent 55%), #08090d",
-          color: "#f1f4f8",
+            "radial-gradient(circle at 82% 20%, rgba(165,151,248,0.34), transparent 55%), radial-gradient(circle at 18% 85%, rgba(86,215,190,0.22), transparent 55%), #101019",
+          color: "#f6f4ff",
           fontFamily: "sans-serif",
         }}
       >
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: "12px",
             fontSize: 22,
-            letterSpacing: "0.18em",
-            color: "#6ee7f9",
+            letterSpacing: "0.12em",
+            color: "#a597f8",
           }}
         >
-          HARSHA — BEYOND THE CODE
+          PORTFOLIO
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.05 }}>
+          <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05 }}>
             ARIPAKA HARSHA VARDHAN
           </div>
-          <div style={{ fontSize: 32, color: "#b6c2d2" }}>
+          <div style={{ fontSize: 32, color: "#b6b7c9" }}>
             AI &amp; ML Undergraduate | Aspiring Full-Stack Developer
           </div>
         </div>
-        <div style={{ display: "flex", gap: "24px", fontSize: 22, color: "#94a3b8" }}>
-          <span>CHATBOT+ (RAG)</span>
+        <div style={{ display: "flex", gap: "20px", fontSize: 22, color: "#56d7be" }}>
+          <span>Warehouse Pro</span>
+          <span>·</span>
+          <span>CHATBOT+</span>
           <span>·</span>
           <span>SpinClean</span>
           <span>·</span>
-          <span>NEON RUSH ARENA (3D)</span>
+          <span>NEON RUSH ARENA</span>
         </div>
       </div>
     ),

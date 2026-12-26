@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { portfolio } from "@/lib/portfolio";
 
-interface PortraitAvatarProps {
+interface PortraitProps {
   className?: string;
   sizes?: string;
   priority?: boolean;
@@ -12,13 +12,13 @@ interface PortraitAvatarProps {
   overridePosition?: string;
 }
 
-export function PortraitAvatar({
+export function Portrait({
   className = "",
-  sizes = "(max-width: 768px) 240px, 320px",
+  sizes = "(max-width: 768px) 320px, 420px",
   priority = false,
   overrideSrc,
   overridePosition,
-}: PortraitAvatarProps) {
+}: PortraitProps) {
   const [failed, setFailed] = useState(false);
   const src = overrideSrc !== undefined ? overrideSrc : portfolio.profile.photo.src;
   const objectPosition = overridePosition ?? portfolio.profile.photo.objectPosition;
@@ -26,7 +26,7 @@ export function PortraitAvatar({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-strong)] ${className}`}
+      className={`relative overflow-hidden bg-[var(--surface)] border border-[var(--glass-rim-strong)] ${className}`}
     >
       {showImage ? (
         <Image
@@ -41,11 +41,11 @@ export function PortraitAvatar({
         />
       ) : (
         <div
-          className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#172033] via-[#0f172a] to-[#08090d] text-[var(--text)]"
+          className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#23203a] via-[#181823] to-[#101019] text-[var(--violet)]"
           role="img"
           aria-label={portfolio.profile.photo.alt}
         >
-          <span className="font-display text-4xl font-semibold tracking-[0.14em] text-[var(--accent-cyan)]">
+          <span className="font-display text-4xl font-semibold tracking-[0.14em]">
             {portfolio.profile.photo.fallbackInitials}
           </span>
         </div>

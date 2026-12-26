@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { ArrowLeft, CheckCircle2, ImagePlus, RotateCcw, Trash2, Upload } from "lucide-react";
-import { PortraitAvatar } from "@/components/layout/PortraitAvatar";
+import { Portrait } from "@/components/ui/Portrait";
 import { ALLOWED_IMAGE_MIME_TYPES, MAX_PHOTO_BYTES } from "@/lib/photo-validation";
 
 interface PhotoEditorProps {
@@ -177,14 +177,14 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
           <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">
             Live Portrait Preview (3:4 &amp; Circle)
           </p>
-          <PortraitAvatar
+          <Portrait
             overrideSrc={displaySrc}
             overridePosition={objectPosition}
             sizes="300px"
             className="aspect-[3/4] w-full max-w-[280px] rounded-2xl shadow-xl"
           />
           <div className="flex items-center gap-3">
-            <PortraitAvatar
+            <Portrait
               overrideSrc={displaySrc}
               overridePosition={objectPosition}
               sizes="72px"

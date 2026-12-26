@@ -21,6 +21,7 @@ export const SkillItemSchema = z.object({
 
 export const SkillGroupSchema = z.object({
   category: z.string().min(1),
+  shortLabel: z.string().min(1).optional(),
   items: z.array(SkillItemSchema).min(1),
 });
 
@@ -43,18 +44,10 @@ export const ExperienceSchema = z.object({
   bullets: z.array(z.string().min(1)).min(1),
 });
 
-export const DeploymentInfoSchema = z.object({
-  status: z.enum([
-    "login-page-verified",
-    "verified-live",
-    "not-listed",
-    "local-lan-documented",
-    "not-provided",
-    "unverified",
-  ]),
-  checkedOn: z.string().nullable(),
-  note: z.string().min(1),
-  source: z.string().min(1),
+export const ScreenshotSchema = z.object({
+  src: safeAssetPath,
+  alt: z.string().min(1),
+  caption: z.string().optional(),
 });
 
 export const ProjectSchema = z.object({
@@ -63,20 +56,26 @@ export const ProjectSchema = z.object({
     .regex(/^[a-z0-9-]+$/, "Slug must contain lowercase letters, numbers, or hyphens"),
   name: z.string().min(1),
   subtitle: z.string().min(1),
+  featured: z.boolean().optional(),
   categories: z.array(z.string().min(1)).min(1),
   stack: z.array(z.string().min(1)).min(1),
   summary: z.string().min(1),
   features: z.array(z.string().min(1)).min(1),
   githubUrl: httpsUrlOrNull,
-  sourceUrl: httpsUrlOrNull,
   liveUrl: httpsUrlOrNull,
-  deployment: DeploymentInfoSchema,
   architecture: z.array(z.string().min(1)).min(1),
   orderStages: z.array(z.string().min(1)).optional(),
   localSetup: z.array(z.string().min(1)).optional(),
-  visual: z.string().min(1),
-  coverImage: safeAssetPath.nullable(),
-  screenshots: z.array(safeAssetPath),
+  coverImage: safeAssetPath,
+  coverAlt: z.string().min(1),
+  screenshots: z.array(ScreenshotSchema),
+  internalVerification: z
+    .object({
+      status: z.string(),
+      checkedOn: z.string().nullable(),
+      note: z.string(),
+    })
+    .optional(),
 });
 
 export const PortfolioSchema = z.object({
@@ -84,7 +83,7 @@ export const PortfolioSchema = z.object({
   site: z.object({
     title: z.string().min(1),
     canonicalUrl: httpsUrlOrNull,
-    defaultMode: z.enum(["cinematic", "recruiter", "performance"]),
+    defaultMode: z.enum(["cinematic", "recruiter", "lite"]),
     defaultTheme: z.enum(["dark", "light"]),
     showPhone: z.boolean(),
     showLocation: z.boolean(),
@@ -114,20 +113,8 @@ export const PortfolioSchema = z.object({
   }),
   education: z.array(EducationSchema).min(1),
   skills: z.array(SkillGroupSchema).min(1),
-  additionalProjectTech: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        projectSlug: z.string().min(1),
-      }),
-    )
-    .optional(),
   experience: z.array(ExperienceSchema).min(1),
   projects: z.array(ProjectSchema).min(1),
-  verification: z.object({
-    date: z.string().min(1),
-    scope: z.string().min(1),
-  }),
 });
 
 export type PortfolioData = z.infer<typeof PortfolioSchema>;

@@ -1,116 +1,148 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("HARSHA portfolio", () => {
-  test("renders hero, sections, portrait, and has no horizontal overflow", async ({ page }, testInfo) => {
+const FORBIDDEN_VISIBLE_STRINGS = [
+  "Beyond the Code",
+  "Skills Universe",
+  "Ask Portfolio",
+  "Portfolio Assistant",
+  "Built with Next.js",
+  "Draft an Email",
+  "link not verified",
+  "Source available",
+  "Additional Project-Specific Technologies",
+];
+
+test.describe("Liquid-glass portfolio", () => {
+  test("renders hero, portrait, all 5 projects, 6 skill cards, and clean copy", async ({
+    page,
+  }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "ARIPAKA HARSHA VARDHAN", level: 1 })).toBeVisible();
-    await expect(page.locator("#skills-heading")).toBeVisible();
-    await expect(page.locator("#experience-heading")).toBeVisible();
-    await expect(page.locator("#projects-heading")).toBeVisible();
-    await expect(page.locator("#education-heading")).toBeVisible();
-    await expect(page.locator("#contact-heading")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "ARIPAKA HARSHA VARDHAN", level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Technical Skills" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selected Projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Let's connect" })).toBeVisible();
 
+    // Ensure forbidden legacy strings are absent
+    const bodyText = (await page.locator("body").innerText()).toLowerCase();
+    for (const forbidden of FORBIDDEN_VISIBLE_STRINGS) {
+      expect(bodyText, `Unexpected legacy text: ${forbidden}`).not.toContain(
+        forbidden.toLowerCase(),
+      );
+    }
+
+    // Verify all 5 project names visible
+    for (const name of [
+      "Warehouse Pro",
+      "CHATBOT+",
+      "SpinClean",
+      "NEON RUSH ARENA",
+      "Student Academic Management System",
+    ]) {
+      await expect(page.getByRole("link", { name }).first()).toBeVisible();
+    }
+
+    // Scroll images into view so lazy-loaded covers actually fetch
+    const imgCount = await page.locator("img").count();
+    expect(imgCount).toBeGreaterThanOrEqual(6);
+    for (let i = 0; i < imgCount; i++) {
+      const img = page.locator("img").nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () => img.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0)))
+        .toBeGreaterThan(0);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    // Horizontal overflow check
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(2);
 
-    // Check portrait image loaded
-    const portrait = page.locator('img[alt="Portrait of Aripaka Harsha Vardhan"]').first();
-    await expect(portrait).toBeVisible();
-    const naturalWidth = await portrait.evaluate((img) =>
-      img instanceof HTMLImageElement ? img.naturalWidth : 0,
-    );
-    expect(naturalWidth).toBeGreaterThan(0);
-
-    // Wait briefly for 3D canvas / entrance reveal and capture screenshots
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(700);
     await page.screenshot({
-      path: `test-results/home-${testInfo.project.name}-hero.png`,
+      path: `test-results/lg-${testInfo.project.name}-hero.png`,
       fullPage: false,
     });
     await page.screenshot({
-      path: `test-results/home-${testInfo.project.name}-full.png`,
+      path: `test-results/lg-${testInfo.project.name}-full.png`,
       fullPage: true,
     });
 
     expect(errors).toEqual([]);
   });
 
-  test("project category filter and case study routes work", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "3D/Real-Time" }).click();
-    await expect(page.getByRole("link", { name: "NEON RUSH ARENA" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "SpinClean" })).toBeHidden();
-
-    await page.getByRole("link", { name: "View Case Study" }).click();
-    await expect(page).toHaveURL(/\/projects\/neon-rush-arena/);
-    await expect(page.getByRole("heading", { name: "NEON RUSH ARENA" })).toBeVisible();
-
-    // Check SpinClean interactive 10-stage tracker
-    await page.goto("/projects/spinclean");
-    await expect(page.getByText("STAGE 1 OF 10")).toBeVisible();
-    await page.getByRole("button", { name: "Next Stage" }).click();
-    await expect(page.getByText("STAGE 2 OF 10")).toBeVisible();
-
-    // Check CHATBOT+ RAG simulation
-    await page.goto("/projects/chatbot-plus");
-    await expect(page.getByRole("link", { name: /Open Deployed App/i })).toHaveAttribute(
+  test("conditional Live Demo and GitHub links match verified dataset", async ({ page }) => {
+    await page.goto("/projects/warehouse-pro");
+    await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
       "href",
-      "https://chatbot-0-1akf.onrender.com/",
+      "https://mywarehousepro.vercel.app/",
     );
-    await page.getByRole("tab", { name: "Semantic Search" }).click();
-    await expect(page.getByText(/4\. pgvector Retrieval/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "GitHub Repository" })).toHaveAttribute(
+      "href",
+      "https://github.com/aripakaharshavardhan09-byte/WareHouse-pro",
+    );
 
-    // Check Academic Management synthetic filter
+    await page.goto("/projects/spinclean");
+    await expect(page.getByRole("link", { name: "Live Demo" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "GitHub Repository" })).toHaveAttribute(
+      "href",
+      "https://github.com/aripakaharshavardhan09-byte/LAUNDRY",
+    );
+
+    await page.goto("/projects/neon-rush-arena");
+    await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
+      "href",
+      "https://neon-rush-car-racing.onrender.com",
+    );
+
     await page.goto("/projects/student-academic-management");
-    await expect(page.getByText("Sample visualization — not real student data")).toBeVisible();
-    await page.getByRole("button", { name: "CSE" }).click();
-    await expect(page.getByText("Sample Student C")).toBeVisible();
-    await expect(page.getByText("Sample Student A")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute(
+      "href",
+      "https://c4gt-team-08-frontend.onrender.com/",
+    );
+    await expect(page.getByRole("link", { name: "GitHub Repository" })).toHaveCount(0);
+
+    // Back link works
+    await page.getByRole("link", { name: /Back to Selected Projects/i }).click();
+    await expect(page).toHaveURL(/\/#projects/);
   });
 
-  test("assistant answers grounded questions and refuses unknown CGPA", async ({ page }) => {
+  test("display settings toggles light mode and recruiter mode", async ({ page }, testInfo) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open portfolio assistant" }).click();
-    const input = page.getByLabel(/Ask a question about Harsha/i);
-
-    await input.fill("What is his RAG project?");
-    await input.press("Enter");
-    await expect(page.getByText(/CHATBOT\+ \(AI Document Intelligence Platform\)/i)).toBeVisible();
-
-    await input.fill("What is his CGPA?");
-    await input.press("Enter");
-    await expect(page.getByText(/I don't have that information in this portfolio/i)).toBeVisible();
-  });
-
-  test("interactive terminal handles commands and rejects unknown ones", async ({ page }) => {
-    await page.goto("/");
-    if (await page.getByRole("button", { name: "Open interactive terminal" }).isVisible()) {
-      await page.getByRole("button", { name: "Open interactive terminal" }).click();
-    } else {
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await page.getByRole("button", { name: "Interactive Terminal" }).click();
+    await page.getByRole("button", { name: "Display settings" }).click();
+    await page.getByRole("button", { name: "Light" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    if (testInfo.project.name === "desktop") {
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: "test-results/lg-desktop-light.png", fullPage: false });
     }
-    const input = page.getByLabel("Terminal command");
-    await input.fill("help");
-    await input.press("Enter");
-    await expect(page.getByText("List supported commands")).toBeVisible();
-
-    await input.fill("project neon-rush-arena");
-    await input.press("Enter");
-    const terminalDialog = page.getByRole("dialog", { name: "Interactive portfolio terminal" });
-    await expect(terminalDialog.getByText("NEON RUSH ARENA — Multiplayer 3D Racing Game")).toBeVisible();
-
-    await input.fill("rm -rf /");
-    await input.press("Enter");
-    await expect(page.getByText(/no shell execution is performed/i)).toBeVisible();
+    await page.getByRole("button", { name: /Recruiter/i }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "recruiter");
   });
 
-  test("recruiter page, owner photo editor, and contact draft validation work", async ({ page }, testInfo) => {
+  test("no overflow across additional requested viewports", async ({ page }, testInfo) => {
+    if (testInfo.project.name !== "desktop") return;
+    for (const vp of [
+      { width: 1024, height: 768 },
+      { width: 768, height: 1024 },
+      { width: 360, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto("/");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `Overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test("recruiter page and dev owner photo editor load cleanly", async ({ page }, testInfo) => {
     await page.goto("/recruiter");
     await expect(page.getByRole("heading", { name: "ARIPAKA HARSHA VARDHAN", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download PDF" })).toHaveAttribute(
@@ -121,17 +153,6 @@ test.describe("HARSHA portfolio", () => {
     if (testInfo.project.name === "desktop") {
       await page.goto("/owner/photo");
       await expect(page.getByRole("heading", { name: "Local Profile Photo Editor" })).toBeVisible();
-      await page.screenshot({ path: "test-results/owner-photo-desktop.png", fullPage: false });
     }
-
-    await page.goto("/#contact");
-    await page.getByRole("button", { name: "Prepare Email Draft" }).click();
-    await expect(page.getByText("Please fill in your name, email, and message.")).toBeVisible();
-
-    await page.getByLabel("Your Name").fill("Alex Recruiter");
-    await page.getByLabel("Your Email").fill("alex@example.com");
-    await page.getByLabel("Message").fill("We would love to interview you for an AI/ML internship.");
-    await page.getByRole("button", { name: "Prepare Email Draft" }).click();
-    await expect(page.getByRole("link", { name: "Open email app" })).toBeVisible();
   });
 });

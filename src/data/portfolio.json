@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "site": {
-    "title": "HARSHA — Beyond the Code",
+    "title": "Harsha Vardhan",
     "canonicalUrl": null,
     "defaultMode": "cinematic",
     "defaultTheme": "dark",
@@ -18,7 +18,7 @@
     "email": "aripakaharshavardhan09@gmail.com",
     "linkedIn": "https://linkedin.com/in/harsha-vardhan-aripaka-992381350",
     "github": "https://github.com/aripakaharshavardhan09-byte",
-    "summary": "B.Tech undergraduate in Artificial Intelligence and Machine Learning with a foundation in Python, web fundamentals, and applied software development. Project experience includes AI document retrieval, full-stack web applications, and real-time 3D games. Seeking internship opportunities in AI/ML and full-stack development.",
+    "summary": "B.Tech undergraduate in Artificial Intelligence and Machine Learning with a foundation in Python, web fundamentals, and applied software development. Project experience includes AI document retrieval, full-stack web applications, AI-powered warehouse management, and real-time 3D games. Seeking internship opportunities in AI/ML and full-stack development.",
     "availability": "Seeking internship opportunities in AI/ML and full-stack development.",
     "photo": {
       "src": "/images/profile.webp",
@@ -41,164 +41,56 @@
   "skills": [
     {
       "category": "Programming Languages",
+      "shortLabel": "Languages",
       "items": [
-        {
-          "name": "Python"
-        },
-        {
-          "name": "JavaScript"
-        },
-        {
-          "name": "Java",
-          "level": "Basics"
-        }
+        { "name": "Python" },
+        { "name": "JavaScript" },
+        { "name": "Java", "level": "Basics" }
       ]
     },
     {
       "category": "Frontend Development",
+      "shortLabel": "Frontend",
       "items": [
-        {
-          "name": "HTML"
-        },
-        {
-          "name": "CSS"
-        },
-        {
-          "name": "React.js"
-        }
+        { "name": "HTML" },
+        { "name": "CSS" },
+        { "name": "React.js" }
       ]
     },
     {
       "category": "Backend Development",
+      "shortLabel": "Backend",
       "items": [
-        {
-          "name": "Node.js"
-        },
-        {
-          "name": "Express.js"
-        },
-        {
-          "name": "REST APIs"
-        }
+        { "name": "Node.js" },
+        { "name": "Express.js" },
+        { "name": "REST APIs" }
       ]
     },
     {
       "category": "Databases",
+      "shortLabel": "Databases",
       "items": [
-        {
-          "name": "MongoDB"
-        },
-        {
-          "name": "Neon DB"
-        }
+        { "name": "MongoDB" },
+        { "name": "Neon DB" }
       ]
     },
     {
       "category": "AI/ML Fundamentals",
+      "shortLabel": "AI / ML",
       "items": [
-        {
-          "name": "Machine Learning"
-        },
-        {
-          "name": "Large Language Models (LLMs)"
-        },
-        {
-          "name": "Retrieval-Augmented Generation (RAG)"
-        }
-      ]
-    },
-    {
-      "category": "Project Technologies",
-      "items": [
-        {
-          "name": "JavaScript"
-        },
-        {
-          "name": "TypeScript"
-        },
-        {
-          "name": "React"
-        },
-        {
-          "name": "Next.js"
-        },
-        {
-          "name": "Tailwind CSS"
-        },
-        {
-          "name": "Node.js"
-        },
-        {
-          "name": "Express.js"
-        },
-        {
-          "name": "FastAPI"
-        },
-        {
-          "name": "REST APIs"
-        },
-        {
-          "name": "PostgreSQL"
-        },
-        {
-          "name": "MongoDB"
-        },
-        {
-          "name": "RAG"
-        },
-        {
-          "name": "Groq SDK"
-        },
-        {
-          "name": "Three.js"
-        },
-        {
-          "name": "Socket.IO"
-        },
-        {
-          "name": "JWT"
-        }
+        { "name": "Machine Learning" },
+        { "name": "Large Language Models (LLMs)" },
+        { "name": "Retrieval-Augmented Generation (RAG)" }
       ]
     },
     {
       "category": "Tools",
+      "shortLabel": "Tools",
       "items": [
-        {
-          "name": "Git"
-        },
-        {
-          "name": "GitHub"
-        },
-        {
-          "name": "Docker"
-        }
+        { "name": "Git" },
+        { "name": "GitHub" },
+        { "name": "Docker" }
       ]
-    }
-  ],
-  "additionalProjectTech": [
-    {
-      "name": "pgvector",
-      "projectSlug": "chatbot-plus"
-    },
-    {
-      "name": "Vite",
-      "projectSlug": "neon-rush-arena"
-    },
-    {
-      "name": "shadcn/ui",
-      "projectSlug": "chatbot-plus"
-    },
-    {
-      "name": "OCR",
-      "projectSlug": "chatbot-plus"
-    },
-    {
-      "name": "Embeddings",
-      "projectSlug": "chatbot-plus"
-    },
-    {
-      "name": "Semantic Search",
-      "projectSlug": "chatbot-plus"
     }
   ],
   "experience": [
@@ -211,96 +103,125 @@
       "startDate": null,
       "endDate": null,
       "bullets": [
-        "Contributed to the development of a Student Academic Management System, focusing on the CTPO (Chief Training and Placement Officer) module.",
+        "Contributed to the CTPO module of the Student Academic Management System.",
         "Developed responsive and reusable frontend interfaces using React.js, Tailwind CSS, and shadcn/ui.",
-        "Implemented branch-wise student management, academic marks tracking, timetable management, and student risk analysis features.",
-        "Collaborated with the development team to debug issues, improve UI usability, and enhance application functionality."
+        "Implemented branch-wise student management, academic marks tracking, timetable management, and student risk analysis.",
+        "Collaborated with the development team to debug issues, improve UI usability and enhance application functionality."
       ]
     }
   ],
   "projects": [
     {
+      "slug": "warehouse-pro",
+      "name": "Warehouse Pro",
+      "subtitle": "SmartFulfill X — AI-Powered 3D Warehouse Management System",
+      "featured": true,
+      "categories": ["AI/ML", "Full Stack", "3D"],
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Three.js",
+        "React Three Fiber",
+        "Prisma",
+        "SQLite",
+        "Gemini AI",
+        "Tailwind CSS"
+      ],
+      "summary": "Interactive 3D warehouse digital twin paired with operational dashboards for orders, inventory, smart allocation, fulfillment stages, exceptions, analytics, and a Gemini-powered AI copilot.",
+      "features": [
+        "Interactive 3D warehouse digital twin visualization",
+        "Operational command center for orders, inventory, and smart allocation",
+        "Picking, packing, quality, dispatch, and exception workflows",
+        "Analytics views and an integrated Gemini-powered AI copilot"
+      ],
+      "githubUrl": "https://github.com/aripakaharshavardhan09-byte/WareHouse-pro",
+      "liveUrl": "https://mywarehousepro.vercel.app/",
+      "architecture": [
+        "Next.js / React Operational Dashboards",
+        "Three.js / React Three Fiber 3D Digital Twin",
+        "Prisma ORM & SQLite Persistence",
+        "Smart Allocation & Fulfillment Workflows",
+        "Gemini AI Copilot"
+      ],
+      "coverImage": "/images/projects/warehouse-pro.webp",
+      "coverAlt": "Wide symmetrical view of a modern automated warehouse aisle with tall industrial shelving and neatly stacked boxes",
+      "screenshots": [],
+      "internalVerification": {
+        "status": "command-center-reached",
+        "checkedOn": "2026-12-26",
+        "note": "Public command center reached; demo metrics are illustrative only."
+      }
+    },
+    {
       "slug": "chatbot-plus",
       "name": "CHATBOT+",
       "subtitle": "AI Document Intelligence Platform",
-      "categories": [
-        "AI/ML",
-        "Full Stack"
-      ],
+      "featured": false,
+      "categories": ["AI/ML", "Full Stack"],
       "stack": [
         "React",
         "TypeScript",
         "Node.js",
-        "Express.js",
         "FastAPI",
         "PostgreSQL",
-        "Neon DB",
         "pgvector",
         "Groq SDK",
+        "Express.js",
+        "Neon DB",
         "Tailwind CSS",
         "shadcn/ui",
         "JWT"
       ],
-      "summary": "Multi-user Retrieval-Augmented Generation (RAG) workspace for document question answering, with OCR, embeddings and semantic search.",
+      "summary": "Multi-user Retrieval-Augmented Generation (RAG) workspace for document question answering with OCR, embeddings, semantic search, REST APIs, JWT auth, and a Python processing service.",
       "features": [
-        "Multi-user RAG workspace",
-        "Document question answering",
-        "OCR, embeddings and semantic search",
-        "REST APIs, JWT-based authentication and a Python document-processing service"
+        "Multi-user RAG workspace for document question answering",
+        "OCR text extraction, embeddings, and semantic search",
+        "Node.js / Express REST APIs with JWT-based authentication",
+        "Python / FastAPI document-processing microservice"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/CHATBOT-0",
-      "sourceUrl": "https://github.com/aripakaharshavardhan09-byte/CHATBOT-0/blob/main/README.md",
       "liveUrl": "https://chatbot-0-1akf.onrender.com/",
-      "deployment": {
-        "status": "login-page-verified",
-        "checkedOn": "2026-12-26",
-        "note": "README deployment opened in browser after Render startup delay and reached app login page. Authenticated functionality not tested.",
-        "source": "README + browser"
-      },
       "architecture": [
-        "React UI",
-        "Node.js / Express REST API & JWT",
-        "Python / FastAPI OCR and extraction",
-        "Embeddings / PostgreSQL pgvector retrieval",
-        "Groq LLM",
-        "Cited answer"
+        "React & TypeScript UI",
+        "Node.js / Express REST API & JWT Auth",
+        "Python / FastAPI OCR & Extraction",
+        "Embeddings & PostgreSQL pgvector Retrieval",
+        "Groq LLM Cited Answer"
       ],
-      "visual": "Interactive conceptual RAG pipeline; use fictional sample content.",
-      "coverImage": null,
-      "screenshots": []
+      "coverImage": "/images/projects/chatbot-plus.webp",
+      "coverAlt": "Minimalist dark software engineering desk with an open laptop and neatly arranged printed documents under soft window light",
+      "screenshots": [],
+      "internalVerification": {
+        "status": "login-page-reached",
+        "checkedOn": "2026-12-26",
+        "note": "Login page reached; authenticated functionality not externally tested."
+      }
     },
     {
       "slug": "spinclean",
       "name": "SpinClean",
       "subtitle": "Laundry Service Platform",
-      "categories": [
-        "Full Stack"
-      ],
+      "featured": false,
+      "categories": ["Full Stack"],
       "stack": [
         "Next.js",
         "React",
         "Express.js",
-        "Node.js",
         "MongoDB",
         "Tailwind CSS",
+        "Node.js",
         "JWT"
       ],
-      "summary": "Mobile-first application with customer and admin dashboards, dynamic garment pricing and a ten-stage order tracking workflow.",
+      "summary": "Mobile-first laundry service platform featuring customer and admin dashboards, dynamic garment pricing, a ten-stage order tracking workflow, and documented payment and maps integrations.",
       "features": [
-        "Customer and admin dashboards",
-        "Dynamic garment pricing",
-        "Ten-stage order tracking workflow",
-        "Documented Razorpay payment workflows, Google Maps and coupon management"
+        "Mobile-first customer and admin dashboards",
+        "Dynamic garment pricing and coupon management",
+        "Ten-stage order tracking workflow from pickup to delivery",
+        "Documented Razorpay payment workflows and Google Maps integration"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/LAUNDRY",
-      "sourceUrl": "https://github.com/aripakaharshavardhan09-byte/LAUNDRY/blob/main/README.md",
       "liveUrl": null,
-      "deployment": {
-        "status": "not-listed",
-        "checkedOn": "2026-12-26",
-        "note": "No public deployment URL found in README or About section; README documents local setup.",
-        "source": "README + GitHub About"
-      },
       "orderStages": [
         "Pickup Requested",
         "Driver Assigned",
@@ -314,22 +235,26 @@
         "Delivered to Customer"
       ],
       "architecture": [
-        "Customer/admin Next.js UI",
-        "Express REST API",
-        "MongoDB",
-        "Documented payment and location integrations"
+        "Next.js Customer & Admin UI",
+        "Express.js REST API & JWT",
+        "MongoDB Data Layer",
+        "Documented Razorpay & Google Maps Integrations"
       ],
-      "visual": "3D laundry machine and simulated order timeline, not real orders or payments.",
-      "coverImage": null,
-      "screenshots": []
+      "coverImage": "/images/projects/spinclean.webp",
+      "coverAlt": "Contemporary laundry facility with stainless-steel front-load commercial washers and neatly folded white cotton linens",
+      "screenshots": [],
+      "internalVerification": {
+        "status": "no-live-url",
+        "checkedOn": "2026-12-26",
+        "note": "No live URL supplied."
+      }
     },
     {
       "slug": "neon-rush-arena",
       "name": "NEON RUSH ARENA",
       "subtitle": "Multiplayer 3D Racing Game",
-      "categories": [
-        "3D/Real-Time"
-      ],
+      "featured": false,
+      "categories": ["3D", "Real-Time"],
       "stack": [
         "JavaScript",
         "Three.js",
@@ -337,83 +262,70 @@
         "Express.js",
         "Vite"
       ],
-      "summary": "Interactive racing game with QR-code smartphone pairing, local-network multiplayer, touch and gyroscope controls.",
+      "summary": "Interactive 3D racing game with QR-code smartphone pairing, local-network multiplayer, touch and gyroscope steering, procedural circuits, host controls, and automated exhibition mode.",
       "features": [
-        "QR-code smartphone pairing over LAN",
-        "Touch and gyroscope steering",
-        "Procedural racing circuits",
-        "Host controls and automated exhibition mode",
-        "README-documented bot testing"
+        "QR-code smartphone pairing over local network",
+        "Touch and gyroscope steering controls",
+        "Procedural racing circuits built with Three.js",
+        "Host controls, bot testing, and automated exhibition mode"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/NEON-RUSH--CAR-RACING-",
-      "sourceUrl": "https://github.com/aripakaharshavardhan09-byte/NEON-RUSH--CAR-RACING-/blob/main/README.md",
-      "liveUrl": null,
-      "deployment": {
-        "status": "local-lan-documented",
-        "checkedOn": "2026-12-26",
-        "note": "README documents local server and LAN controller setup; no public deployment URL found in README or About section.",
-        "source": "README + GitHub About"
-      },
+      "liveUrl": "https://neon-rush-car-racing.onrender.com",
       "architecture": [
-        "Smartphone touch/tilt controller",
-        "QR-code LAN pairing",
-        "Socket.IO / Express server",
-        "Three.js host arena"
+        "Smartphone Touch / Gyroscope Controller",
+        "QR-Code LAN Pairing",
+        "Socket.IO & Express Real-Time Server",
+        "Three.js Host Racing Arena"
       ],
       "localSetup": [
         "npm install",
         "npm run build",
         "node server/server.js",
-        "Host uses http://localhost:3000; phone joins on same network using displayed QR."
+        "Host opens localhost:3000; smartphones join on the same Wi-Fi via displayed QR."
       ],
-      "visual": "Original rotatable low-poly car and miniature track; optional labelled single-player portfolio simulation.",
-      "coverImage": null,
-      "screenshots": []
+      "coverImage": "/images/projects/neon-rush-arena.webp",
+      "coverAlt": "Unbranded dark-silver electric sports car cornering on a sleek asphalt race track at dusk with subtle teal and violet reflections",
+      "screenshots": [],
+      "internalVerification": {
+        "status": "lobby-reached",
+        "checkedOn": "2026-12-26",
+        "note": "Public game lobby reached; LAN pairing and multiplayer not independently tested."
+      }
     },
     {
       "slug": "student-academic-management",
       "name": "Student Academic Management System",
-      "subtitle": "CTPO Module | K-HUB Team 08",
-      "categories": [
-        "Full Stack",
-        "Education"
-      ],
+      "subtitle": "CTPO Module · K-HUB Team 08",
+      "featured": false,
+      "categories": ["Full Stack", "Education"],
       "stack": [
         "React.js",
         "Tailwind CSS",
         "shadcn/ui"
       ],
-      "summary": "System to manage student records, courses, attendance and marks, with add, update, search and view workflows.",
+      "summary": "Academic system built during the K-HUB (KIET) internship to manage student records, courses, attendance, and marks with branch-wise views, timetables, and student risk analysis.",
       "features": [
-        "Student records, courses, attendance and marks",
-        "Add, update, search and view workflows",
-        "Branch-wise student management",
-        "Academic marks tracking",
-        "Timetable management",
-        "Student risk analysis"
+        "Student records, courses, attendance, and marks workflows",
+        "Add, update, search, and view interfaces",
+        "Branch-wise student management and academic marks tracking",
+        "Timetable management and student risk analysis"
       ],
       "githubUrl": null,
-      "sourceUrl": null,
-      "liveUrl": null,
-      "deployment": {
-        "status": "not-provided",
-        "checkedOn": null,
-        "note": "No public repository or live URL supplied or identified. Use case study only until owner supplies an authorized URL.",
-        "source": "Resume"
-      },
+      "liveUrl": "https://c4gt-team-08-frontend.onrender.com/",
       "architecture": [
-        "CTPO frontend interfaces",
-        "Branch-wise records",
-        "Marks and timetable workflows",
-        "Student risk analysis visualization"
+        "CTPO Responsive Frontend Interfaces",
+        "Branch-Wise Student Records",
+        "Marks & Timetable Workflows",
+        "Student Risk Analysis Views"
       ],
-      "visual": "Synthetic dashboard demonstration with fictitious records only, no real student data.",
-      "coverImage": null,
-      "screenshots": []
+      "coverImage": "/images/projects/student-academic-management.webp",
+      "coverAlt": "Modern university study workspace with an open laptop, closed hardcover notebooks, and warm desk lighting",
+      "screenshots": [],
+      "internalVerification": {
+        "status": "login-page-reached",
+        "checkedOn": "2026-12-26",
+        "note": "Academic login page reached; public GitHub repository not supplied."
+      }
     }
-  ],
-  "verification": {
-    "date": "2026-12-26",
-    "scope": "Public README and About links; CHATBOT+ login page checked. Project functionality not independently tested. No public link was found for the other named projects."
-  }
+  ]
 }
