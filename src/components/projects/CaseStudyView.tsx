@@ -28,7 +28,7 @@ export function CaseStudyView({ project }: { project: ProjectData }) {
             {project.categories.map((cat) => (
               <span
                 key={cat}
-                className="rounded-full border border-[var(--glass-rim)] bg-[var(--teal-soft)] px-3 py-1 text-xs font-medium text-[var(--teal)]"
+                className="rounded-full border border-[var(--glass-rim)] bg-[var(--cyan-soft)] px-3 py-1 font-tech text-xs font-medium text-[var(--cyan)]"
               >
                 {cat}
               </span>
@@ -119,7 +119,7 @@ export function CaseStudyView({ project }: { project: ProjectData }) {
               {project.features.map((feat) => (
                 <li key={feat} className="flex gap-3">
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--teal)]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cyan)]"
                     aria-hidden="true"
                   />
                   <span>{feat}</span>

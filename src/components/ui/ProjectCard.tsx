@@ -40,7 +40,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
                 {project.categories.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded-full border border-[var(--glass-rim)] bg-[var(--teal-soft)] px-3 py-1 text-xs font-medium text-[var(--teal)]"
+                    className="rounded-full border border-[var(--glass-rim)] bg-[var(--cyan-soft)] px-3 py-1 font-tech text-[11px] font-medium text-[var(--cyan)]"
                   >
                     {cat}
                   </span>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, Settings2 } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
+import { AhvLogo } from "@/components/ui/AhvLogo";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { portfolio } from "@/lib/portfolio";
 
@@ -12,12 +13,10 @@ export function Footer() {
     <footer className="border-t border-[var(--glass-rim)] py-10">
       <LayoutContainer>
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <p className="font-display text-sm font-semibold text-[var(--text)]">
-              {portfolio.profile.name}
-            </p>
-            <p className="text-xs text-[var(--subtle)]">
-              © {year} {portfolio.profile.displayName}. All rights reserved.
+          <div className="flex flex-col gap-2">
+            <AhvLogo className="h-6 w-auto" />
+            <p className="font-tech text-xs text-[var(--subtle)]">
+              © {year} {portfolio.profile.name}. All rights reserved.
             </p>
           </div>
 

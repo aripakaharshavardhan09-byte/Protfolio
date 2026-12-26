@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { JetBrains_Mono, Manrope, Sora, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { MotionBackground } from "@/components/ui/MotionBackground";
+import { CinematicScene } from "@/components/scenes/CinematicScene";
+import { CursorGlow } from "@/components/ui/CursorGlow";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { getSiteBaseUrl, portfolio } from "@/lib/portfolio";
 import "./globals.css";
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
   display: "swap",
 });
 
@@ -20,13 +28,19 @@ const manrope = Manrope({
   display: "swap",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
 const siteBaseUrl = getSiteBaseUrl();
 
 export const metadata: Metadata = {
   metadataBase: siteBaseUrl ? new URL(siteBaseUrl) : undefined,
   title: {
-    default: `${portfolio.profile.displayName} — ${portfolio.profile.headline}`,
-    template: `%s | ${portfolio.profile.displayName}`,
+    default: `${portfolio.profile.name} | AHV`,
+    template: `%s | AHV`,
   },
   description: portfolio.profile.summary,
   openGraph: {
@@ -50,6 +64,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Person",
     name: portfolio.profile.name,
+    alternateName: "AHV",
     jobTitle: portfolio.profile.headline,
     sameAs: [portfolio.profile.github, portfolio.profile.linkedIn],
     alumniOf: portfolio.education.map((edu) => ({
@@ -62,7 +77,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme={portfolio.site.defaultTheme}
-      className={`${inter.variable} ${manrope.variable} antialiased`}
+      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
@@ -71,7 +86,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <PreferencesProvider>
-          <MotionBackground />
+          <ScrollProgress />
+          <CinematicScene />
+          <CursorGlow />
           <SkipLink />
           <Header />
           <main id="main-content" className="flex-1">

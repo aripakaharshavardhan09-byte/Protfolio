@@ -9,8 +9,8 @@
     "showLocation": true
   },
   "profile": {
-    "name": "ARIPAKA HARSHA VARDHAN",
-    "displayName": "Harsha Vardhan",
+    "name": "Aripaka Harsha Vardhan",
+    "displayName": "AHV",
     "headline": "AI & ML Undergraduate | Aspiring Full-Stack Developer",
     "location": "Chodavaram, Visakhapatnam, Andhra Pradesh",
     "phone": "+91 9701368489",
@@ -22,6 +22,7 @@
     "availability": "Seeking internship opportunities in AI/ML and full-stack development.",
     "photo": {
       "src": "/images/profile.webp",
+      "cutoutSrc": "/images/profile-cutout.webp",
       "targetPath": "/images/profile.webp",
       "alt": "Portrait of Aripaka Harsha Vardhan",
       "objectPosition": "50% 20%",
@@ -145,7 +146,7 @@
         "Gemini AI Copilot"
       ],
       "coverImage": "/images/projects/warehouse-pro.webp",
-      "coverAlt": "Wide symmetrical view of a modern automated warehouse aisle with tall industrial shelving and neatly stacked boxes",
+      "coverAlt": "Modern industrial warehouse aisle featuring Warehouse Pro signage, tall storage racks, and a yellow forklift",
       "screenshots": [],
       "internalVerification": {
         "status": "command-center-reached",
@@ -190,7 +191,7 @@
         "Groq LLM Cited Answer"
       ],
       "coverImage": "/images/projects/chatbot-plus.webp",
-      "coverAlt": "Minimalist dark software engineering desk with an open laptop and neatly arranged printed documents under soft window light",
+      "coverAlt": "Laptop displaying the CHATBOT+ AI assistant interface on a modern desk with computer science textbooks",
       "screenshots": [],
       "internalVerification": {
         "status": "login-page-reached",
@@ -241,7 +242,7 @@
         "Documented Razorpay & Google Maps Integrations"
       ],
       "coverImage": "/images/projects/spinclean.webp",
-      "coverAlt": "Contemporary laundry facility with stainless-steel front-load commercial washers and neatly folded white cotton linens",
+      "coverAlt": "Modern laundry facility with stainless-steel front-load washers, folded linens, plants, and Laundry Management System wall branding",
       "screenshots": [],
       "internalVerification": {
         "status": "no-live-url",

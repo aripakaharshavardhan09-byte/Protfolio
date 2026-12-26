@@ -12,16 +12,18 @@ import {
 } from "react";
 import {
   isValidMode,
-  isValidTheme,
+  isValidThemePreference,
   PREFERENCE_KEYS,
   type ExperienceMode,
-  type ThemeMode,
+  type ResolvedTheme,
+  type ThemePreference,
 } from "@/lib/preferences";
 import { portfolio } from "@/lib/portfolio";
 
 interface PreferencesContextValue {
-  theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
+  themePreference: ThemePreference;
+  theme: ResolvedTheme;
+  setThemePreference: (pref: ThemePreference) => void;
   mode: ExperienceMode;
   setMode: (mode: ExperienceMode) => void;
   prefersReducedMotion: boolean;
@@ -38,14 +40,22 @@ const noopSubscribe = () => () => {};
 const getHydratedSnapshot = () => true;
 const getHydratedServerSnapshot = () => false;
 
-function subscribeReducedMotion(callback: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
+function subscribeReducedMotion(cb: () => void) {
+  const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
 }
-
 function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function subscribeSystemDark(cb: () => void) {
+  const m = window.matchMedia("(prefers-color-scheme: dark)");
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+}
+function getSystemDarkSnapshot() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
 let cachedWebGL: boolean | null = null;
@@ -64,11 +74,11 @@ function getWebGLSnapshot(): boolean {
   return cachedWebGL;
 }
 
-function readStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") return portfolio.site.defaultTheme;
+function readStoredThemePref(): ThemePreference {
+  if (typeof window === "undefined") return "dark";
   try {
     const val = window.localStorage.getItem(PREFERENCE_KEYS.theme);
-    return isValidTheme(val) ? val : portfolio.site.defaultTheme;
+    return isValidThemePreference(val) ? val : portfolio.site.defaultTheme;
   } catch {
     return portfolio.site.defaultTheme;
   }
@@ -104,17 +114,26 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     getReducedMotionSnapshot,
     () => false,
   );
+  const systemDark = useSyncExternalStore(
+    subscribeSystemDark,
+    getSystemDarkSnapshot,
+    () => true,
+  );
   const webglSupported = useSyncExternalStore(
     noopSubscribe,
     getWebGLSnapshot,
     () => false,
   );
 
-  const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
+  const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [modeOverride, setModeOverride] = useState<ExperienceMode | null>(null);
   const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
 
-  const theme = hydrated ? (themeOverride ?? readStoredTheme()) : portfolio.site.defaultTheme;
+  const themePreference = hydrated
+    ? (themeOverride ?? readStoredThemePref())
+    : portfolio.site.defaultTheme;
+  const theme: ResolvedTheme =
+    themePreference === "system" ? (systemDark ? "dark" : "light") : themePreference;
   const mode = hydrated ? (modeOverride ?? readStoredMode()) : portfolio.site.defaultMode;
   const reducedMotionOverride = hydrated
     ? (motionOverride ?? readStoredReducedMotion())
@@ -127,12 +146,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme;
     if (hydrated) {
       try {
-        window.localStorage.setItem(PREFERENCE_KEYS.theme, theme);
+        window.localStorage.setItem(PREFERENCE_KEYS.theme, themePreference);
       } catch {
-        // Ignore storage restrictions
+        // Ignore storage errors
       }
     }
-  }, [theme, hydrated]);
+  }, [theme, themePreference, hydrated]);
 
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
@@ -140,7 +159,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(PREFERENCE_KEYS.mode, mode);
       } catch {
-        // Ignore storage restrictions
+        // Ignore storage errors
       }
     }
   }, [mode, hydrated]);
@@ -154,12 +173,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           String(reducedMotionOverride),
         );
       } catch {
-        // Ignore storage restrictions
+        // Ignore storage errors
       }
     }
   }, [isReduced, reducedMotionOverride, hydrated]);
 
-  const setTheme = useCallback((next: ThemeMode) => setThemeOverride(next), []);
+  const setThemePreference = useCallback(
+    (next: ThemePreference) => setThemeOverride(next),
+    [],
+  );
   const setMode = useCallback((next: ExperienceMode) => setModeOverride(next), []);
   const setReducedMotionOverride = useCallback(
     (next: boolean) => setMotionOverride(next),
@@ -168,8 +190,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
+      themePreference,
       theme,
-      setTheme,
+      setThemePreference,
       mode,
       setMode,
       prefersReducedMotion,
@@ -180,8 +203,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       canRender3D: hydrated && webglSupported && mode === "cinematic" && !isReduced,
     }),
     [
+      themePreference,
       theme,
-      setTheme,
+      setThemePreference,
       mode,
       setMode,
       prefersReducedMotion,

@@ -1,20 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Moon, SlidersHorizontal, Sun } from "lucide-react";
+import { Monitor, Moon, SlidersHorizontal, Sun } from "lucide-react";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
-import type { ExperienceMode } from "@/lib/preferences";
+import type { ExperienceMode, ThemePreference } from "@/lib/preferences";
+
+const THEMES: Array<{ value: ThemePreference; label: string; icon: typeof Moon }> = [
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "system", label: "Auto", icon: Monitor },
+];
 
 const MODES: Array<{ value: ExperienceMode; label: string; desc: string }> = [
-  { value: "cinematic", label: "Cinematic", desc: "3D sculpture & smooth motion" },
-  { value: "recruiter", label: "Recruiter", desc: "Straightforward, no 3D" },
-  { value: "lite", label: "Lite", desc: "Minimal effects & static bg" },
+  { value: "cinematic", label: "Cinematic", desc: "Full 3D scene & parallax" },
+  { value: "lite", label: "Low Perf", desc: "Static atmospheric fallback" },
+  { value: "recruiter", label: "Recruiter", desc: "Minimal clean presentation" },
 ];
 
 export function MotionSettings() {
   const {
-    theme,
-    setTheme,
+    themePreference,
+    setThemePreference,
     mode,
     setMode,
     reducedMotionOverride,
@@ -25,13 +31,11 @@ export function MotionSettings() {
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (!panelRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+    const onPointerDown = (e: MouseEvent) => {
+      if (!panelRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
@@ -48,7 +52,7 @@ export function MotionSettings() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Display settings"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--glass-rim)] bg-[var(--glass-bg)] px-3 text-xs font-medium text-[var(--muted)] backdrop-blur-md transition-colors hover:border-[var(--glass-rim-strong)] hover:text-[var(--text)]"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--glass-rim)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--glass-rim-strong)] hover:text-[var(--text)]"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden xl:inline">Display</span>
@@ -58,45 +62,41 @@ export function MotionSettings() {
         <div
           role="dialog"
           aria-label="Display preferences"
-          className="liquid-glass-strong absolute right-0 top-12 z-50 w-64 rounded-2xl p-4 shadow-2xl"
+          className="glass-panel absolute right-0 top-12 z-50 w-64 rounded-2xl p-4 shadow-2xl"
         >
           <div className="space-y-4">
-            {/* Theme */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[var(--text)]">Theme</p>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setTheme("dark")}
-                  aria-pressed={theme === "dark"}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
-                    theme === "dark"
-                      ? "border-[var(--violet)] bg-[var(--violet-soft)] text-[var(--text)]"
-                      : "border-[var(--glass-rim)] text-[var(--muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                  Dark
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("light")}
-                  aria-pressed={theme === "light"}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
-                    theme === "light"
-                      ? "border-[var(--violet)] bg-[var(--violet-soft)] text-[var(--text)]"
-                      : "border-[var(--glass-rim)] text-[var(--muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                  Light
-                </button>
+              <p className="font-tech text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                Theme
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {THEMES.map((t) => {
+                  const Icon = t.icon;
+                  const active = themePreference === t.value;
+                  return (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => setThemePreference(t.value)}
+                      aria-pressed={active}
+                      className={`inline-flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "border-[var(--violet)] bg-[var(--violet-soft)] text-[var(--text)]"
+                          : "border-[var(--glass-rim)] text-[var(--muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Experience Mode */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[var(--text)]">Mode</p>
+              <p className="font-tech text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                Visual Mode
+              </p>
               <div className="space-y-1.5">
                 {MODES.map((m) => (
                   <button
@@ -119,7 +119,6 @@ export function MotionSettings() {
               </div>
             </div>
 
-            {/* Reduced motion toggle */}
             <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-[var(--glass-rim)] pt-3 text-xs text-[var(--text)]">
               <span>Reduce motion</span>
               <input

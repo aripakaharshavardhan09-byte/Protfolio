@@ -20,7 +20,7 @@ export function ArchitectureDiagram({ steps }: { steps: string[] }) {
             </div>
             {index < steps.length - 1 && (
               <ArrowRight
-                className="hidden h-4 w-4 shrink-0 text-[var(--teal)] md:block"
+                className="hidden h-4 w-4 shrink-0 text-[var(--cyan)] md:block"
                 aria-hidden="true"
               />
             )}

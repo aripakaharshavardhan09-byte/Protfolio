@@ -102,6 +102,7 @@ export const PortfolioSchema = z.object({
     availability: z.string().min(1),
     photo: z.object({
       src: safeAssetPath.nullable(),
+      cutoutSrc: safeAssetPath.optional(),
       targetPath: safeAssetPath,
       alt: z.string().min(1),
       objectPosition: z

@@ -9,12 +9,15 @@ const data = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
 
 describe("Liquid-glass portfolio data integrity", () => {
   it("preserves authoritative identity and existing profile photo", () => {
-    assert.equal(data.profile.name, "ARIPAKA HARSHA VARDHAN");
+    assert.equal(data.profile.name, "Aripaka Harsha Vardhan");
     assert.equal(data.profile.email, "aripakaharshavardhan09@gmail.com");
     assert.equal(data.profile.photo.src, "/images/profile.webp");
+    assert.equal(data.profile.photo.cutoutSrc, "/images/profile-cutout.webp");
     assert.equal(data.profile.photo.objectPosition, "50% 20%");
     const photoFile = path.join(ROOT, "public", data.profile.photo.src.replace(/^\//, ""));
+    const cutoutFile = path.join(ROOT, "public", data.profile.photo.cutoutSrc.replace(/^\//, ""));
     assert.ok(fs.existsSync(photoFile), "profile.webp must exist");
+    assert.ok(fs.existsSync(cutoutFile), "profile-cutout.webp must exist");
   });
 
   it("contains exactly six primary skill groups with no duplicate Project Technologies group", () => {

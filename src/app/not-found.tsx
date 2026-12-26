@@ -10,7 +10,7 @@ export default function NotFound() {
       <h1 className="mt-3 font-display text-4xl font-bold text-[var(--text)]">
         Page not found
       </h1>
-      <p className="mt-3 text-sm text-[var(--text-muted)]">
+      <p className="mt-3 text-sm text-[var(--muted)]">
         The page you requested does not exist or is restricted to local development.
       </p>
       <Link

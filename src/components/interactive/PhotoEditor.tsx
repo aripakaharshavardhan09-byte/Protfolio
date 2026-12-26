@@ -164,7 +164,7 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
         <h1 className="font-display text-3xl font-bold text-[var(--text)]">
           Local Profile Photo Editor
         </h1>
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--muted)]">
           Upload a JPEG, PNG, or WebP portrait (max 5 MB). Saved files are auto-oriented, resized up to 1200 px, EXIF-stripped, encoded as optimized WebP, and written locally to{" "}
           <code className="font-mono text-xs text-[var(--text-secondary)]">public/images/profile.webp</code>.
           This route and API return HTTP 404 in production.
@@ -174,7 +174,7 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
         {/* Preview */}
         <div className="space-y-4 md:col-span-5">
-          <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--muted)]">
             Live Portrait Preview (3:4 &amp; Circle)
           </p>
           <Portrait
@@ -190,7 +190,7 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
               sizes="72px"
               className="h-16 w-16 rounded-full"
             />
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="text-xs text-[var(--muted)]">
               Position: <code className="font-mono text-[var(--text-secondary)]">{objectPosition}</code>
             </span>
           </div>
@@ -215,7 +215,7 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
             <p className="text-sm font-medium text-[var(--text)]">
               Drag &amp; drop a photo here, or choose a file
             </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               JPEG, PNG, or WebP · Max 5 MB
             </p>
             <input
