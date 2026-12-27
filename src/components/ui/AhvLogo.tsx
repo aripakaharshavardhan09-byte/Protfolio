@@ -13,8 +13,8 @@ interface AhvLogoProps {
 export function AhvLogo({ className = "h-8 w-auto", onClick }: AhvLogoProps) {
   const { theme } = usePreferences();
   const uid = useId().replace(/:/g, "");
-  const gradMain = `ahv-silver-${uid}`;
-  const gradAccent = `ahv-accent-${uid}`;
+  const chromeId = `ahv-chrome-${uid}`;
+  const energyId = `ahv-energy-${uid}`;
   const isDark = theme === "dark";
 
   const handleDoubleClick = () => {
@@ -28,57 +28,81 @@ export function AhvLogo({ className = "h-8 w-auto", onClick }: AhvLogoProps) {
       onDoubleClick={handleDoubleClick}
       title="Click for Home · Double-click for AHV Intro"
       aria-label="AHV — Home (double-click to open logo intro)"
-      className="group relative inline-flex items-center justify-center overflow-hidden rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--violet)]"
+      className="group relative inline-flex items-center justify-center overflow-hidden px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--violet)]"
     >
       <svg
-        viewBox="0 0 116 42"
+        viewBox="0 0 116 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`${className} transition-[filter,transform] duration-300 group-hover:scale-[1.05] group-hover:drop-shadow-[0_0_14px_rgba(139,92,246,0.65)]`}
+        className={`${className} transition-[filter,transform] duration-300 group-hover:scale-[1.05] group-hover:drop-shadow-[0_0_16px_rgba(139,92,246,0.65)]`}
         role="img"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id={gradMain} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? "#FFFFFF" : "#0B0F19"} />
-            <stop offset="55%" stopColor={isDark ? "#CBD5E1" : "#334155"} />
-            <stop offset="100%" stopColor={isDark ? "#8B5CF6" : "#0B0F19"} />
+          <linearGradient
+            id={chromeId}
+            gradientUnits="userSpaceOnUse"
+            x1="8"
+            y1="8"
+            x2="108"
+            y2="40"
+          >
+            <stop offset="0%" stopColor={isDark ? "#F8FAFC" : "#0B0F19"} />
+            <stop offset="40%" stopColor={isDark ? "#C0C0C0" : "#334155"} />
+            <stop offset="72%" stopColor={isDark ? "#F8FAFC" : "#0B0F19"} />
+            <stop offset="100%" stopColor={isDark ? "#8B5CF6" : "#334155"} />
           </linearGradient>
-          <linearGradient id={gradAccent} x1="0%" y1="50%" x2="100%" y2="50%">
+          <linearGradient
+            id={energyId}
+            gradientUnits="userSpaceOnUse"
+            x1="14"
+            y1="25"
+            x2="70"
+            y2="25"
+          >
             <stop offset="0%" stopColor={isDark ? "#8B5CF6" : "#0B0F19"} />
-            <stop offset="55%" stopColor={isDark ? "#3B82F6" : "#475569"} />
+            <stop offset="50%" stopColor={isDark ? "#C0C0C0" : "#475569"} />
             <stop offset="100%" stopColor={isDark ? "#22D3EE" : "#0B0F19"} />
           </linearGradient>
         </defs>
 
+        {/* A (precision beveled apex) */}
         <path
-          d="M6 36 L22 6 L38 36"
-          stroke={`url(#${gradMain})`}
-          strokeWidth="5"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
+          d="M8 40 L22 8 L36 40"
+          stroke={`url(#${chromeId})`}
+          strokeWidth="5.4"
+          strokeLinecap="butt"
+          strokeLinejoin="bevel"
         />
+        {/* Left spine of H */}
         <path
-          d="M15 24 L68 24"
-          stroke={`url(#${gradAccent})`}
-          strokeWidth="4"
-          strokeLinecap="square"
+          d="M44 8 L44 40"
+          stroke={`url(#${chromeId})`}
+          strokeWidth="5.4"
+          strokeLinecap="butt"
         />
+        {/* Continuous energy crossbar bridging A & H */}
         <path
-          d="M44 6 L44 36 M68 6 L68 36"
-          stroke={`url(#${gradMain})`}
-          strokeWidth="5"
-          strokeLinecap="square"
+          d="M14.5 26 L68 26"
+          stroke={`url(#${energyId})`}
+          strokeWidth="4.6"
+          strokeLinecap="butt"
         />
+        {/* Shared right spine of H */}
         <path
-          d="M78 6 L94 36 L110 6"
-          stroke={`url(#${gradMain})`}
-          strokeWidth="5"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
+          d="M68 8 L68 40"
+          stroke={`url(#${chromeId})`}
+          strokeWidth="5.4"
+          strokeLinecap="butt"
         />
-        <polygon points="22,2 25.5,6 22,10 18.5,6" fill={isDark ? "#8B5CF6" : "#0B0F19"} />
-        <polygon points="94,32 97.5,36 94,40 90.5,36" fill={isDark ? "#22D3EE" : "#0B0F19"} />
+        {/* Interconnected V linked seamlessly from H top-right */}
+        <path
+          d="M68 8 L88 40 L108 8"
+          stroke={`url(#${chromeId})`}
+          strokeWidth="5.4"
+          strokeLinecap="butt"
+          strokeLinejoin="bevel"
+        />
       </svg>
 
       <span
