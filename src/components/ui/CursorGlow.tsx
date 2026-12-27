@@ -6,55 +6,115 @@ import { usePreferences } from "@/components/layout/PreferencesProvider";
 export function CursorGlow() {
   const { motionEnabled } = usePreferences();
   const glowRef = useRef<HTMLDivElement>(null);
-  const reticleRef = useRef<HTMLDivElement>(null);
+  const outerRingRef = useRef<HTMLDivElement>(null);
+  const shapeRef = useRef<HTMLDivElement>(null);
+  const coreDotRef = useRef<HTMLDivElement>(null);
+  const clickPulseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!motionEnabled) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const glow = glowRef.current;
-    const reticle = reticleRef.current;
-    if (!glow || !reticle) return;
+    const outerRing = outerRingRef.current;
+    const shape = shapeRef.current;
+    const coreDot = coreDotRef.current;
+    const clickPulse = clickPulseRef.current;
+    if (!glow || !outerRing || !shape || !coreDot || !clickPulse) return;
 
-    let targetX = -200;
-    let targetY = -200;
-    let curX = -200;
-    let curY = -200;
+    let tx = -200;
+    let ty = -200;
+    let cx = -200;
+    let cy = -200;
+    let vx = 0;
+    let vy = 0;
+    let angle = 0;
     let hovering = false;
+    let pressing = false;
     let rafId = 0;
 
     const tick = () => {
-      curX += (targetX - curX) * 0.2;
-      curY += (targetY - curY) * 0.2;
-      glow.style.transform = `translate3d(${curX - 180}px, ${curY - 180}px, 0)`;
-      reticle.style.transform = `translate3d(${curX - 16}px, ${curY - 16}px, 0) rotate(${hovering ? 45 : 0}deg) scale(${hovering ? 1.45 : 1})`;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      vx += (dx - vx) * 0.25;
+      vy += (dy - vy) * 0.25;
+      cx += dx * 0.16;
+      cy += dy * 0.16;
+      angle += hovering ? 1.8 : 0.65;
+
+      // Subtle velocity-driven 3D tilt
+      const tiltY = Math.max(-28, Math.min(28, vx * 0.9));
+      const tiltX = Math.max(-28, Math.min(28, -vy * 0.9));
+      const ringScale = pressing ? 0.78 : hovering ? 1.38 : 1;
+      const shapeScale = pressing ? 0.72 : hovering ? 1.25 : 1;
+
+      glow.style.transform = `translate3d(${cx - 180}px, ${cy - 180}px, 0)`;
+      coreDot.style.transform = `translate3d(${tx - 4}px, ${ty - 4}px, 0) scale(${pressing ? 1.6 : hovering ? 0.65 : 1})`;
+
+      outerRing.style.transform = `translate3d(${cx - 26}px, ${cy - 26}px, 0) perspective(420px) rotateX(${tiltX + 26}deg) rotateY(${tiltY}deg) rotateZ(${angle * 0.4}deg) scale(${ringScale})`;
+
+      shape.style.transform = `translate3d(${cx - 14}px, ${cy - 14}px, 0) perspective(420px) rotateX(${-tiltX}deg) rotateY(${-tiltY}deg) rotateZ(${-angle}deg) scale(${shapeScale})`;
+
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
 
     const onMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      tx = e.clientX;
+      ty = e.clientY;
       glow.style.opacity = "1";
-      reticle.style.opacity = "1";
+      outerRing.style.opacity = "1";
+      shape.style.opacity = "1";
+      coreDot.style.opacity = "1";
 
       const target = e.target as HTMLElement | null;
-      hovering = Boolean(target?.closest("a, button, [role='button'], input, select"));
-      reticle.style.borderColor = hovering
-        ? "rgba(34,211,238,0.85)"
-        : "rgba(139,92,246,0.58)";
+      hovering = Boolean(
+        target?.closest("a, button, [role='button'], [role='menuitem'], input, select"),
+      );
+      outerRing.style.borderColor = hovering
+        ? "rgba(34,211,238,0.88)"
+        : "rgba(139,92,246,0.68)";
+      outerRing.style.boxShadow = hovering
+        ? "0 0 24px rgba(34,211,238,0.45), inset 0 0 12px rgba(139,92,246,0.28)"
+        : "0 0 18px rgba(139,92,246,0.34), inset 0 0 10px rgba(34,211,238,0.18)";
+      shape.style.borderColor = hovering
+        ? "rgba(248,250,252,0.88)"
+        : "rgba(34,211,238,0.68)";
+    };
+
+    const onDown = () => {
+      pressing = true;
+      clickPulse.style.transition = "none";
+      clickPulse.style.opacity = "0.75";
+      clickPulse.style.transform = `translate3d(${tx - 24}px, ${ty - 24}px, 0) scale(0.35)`;
+      requestAnimationFrame(() => {
+        clickPulse.style.transition =
+          "transform 520ms cubic-bezier(0.22,1,0.36,1), opacity 520ms ease-out";
+        clickPulse.style.opacity = "0";
+        clickPulse.style.transform = `translate3d(${tx - 24}px, ${ty - 24}px, 0) scale(2.1)`;
+      });
+    };
+
+    const onUp = () => {
+      pressing = false;
     };
 
     const onLeave = () => {
       glow.style.opacity = "0";
-      reticle.style.opacity = "0";
+      outerRing.style.opacity = "0";
+      shape.style.opacity = "0";
+      coreDot.style.opacity = "0";
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
     document.addEventListener("mouseleave", onLeave);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
       document.removeEventListener("mouseleave", onLeave);
     };
   }, [motionEnabled]);
@@ -63,6 +123,7 @@ export function CursorGlow() {
 
   return (
     <>
+      {/* Ambient radial trailing light aura */}
       <div
         ref={glowRef}
         aria-hidden="true"
@@ -73,11 +134,49 @@ export function CursorGlow() {
           willChange: "transform",
         }}
       />
+
+      {/* Outer 3D tilting orbital circle ring */}
       <div
-        ref={reticleRef}
+        ref={outerRingRef}
         aria-hidden="true"
-        className="no-print pointer-events-none fixed left-0 top-0 z-[90] h-8 w-8 rounded-md border border-[#8b5cf6]/60 opacity-0 shadow-[0_0_16px_rgba(139,92,246,0.28)] transition-[opacity,border-color] duration-200"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[90] h-[52px] w-[52px] rounded-full border-[1.75px] border-[#8b5cf6]/70 opacity-0 transition-[opacity,border-color,box-shadow] duration-200"
+        style={{
+          willChange: "transform",
+          transformStyle: "preserve-3d",
+          boxShadow:
+            "0 0 18px rgba(139,92,246,0.34), inset 0 0 10px rgba(34,211,238,0.18)",
+        }}
+      >
+        {/* Subtle orbiting highlight bead on the 3D circle */}
+        <span className="absolute -top-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#22d3ee] shadow-[0_0_8px_#22d3ee]" />
+      </div>
+
+      {/* Inner counter-rotating 3D geometric diamond shape */}
+      <div
+        ref={shapeRef}
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[90] h-[28px] w-[28px] rotate-45 rounded-[5px] border border-[#22d3ee]/70 opacity-0 transition-[opacity,border-color] duration-200"
+        style={{
+          willChange: "transform",
+          background:
+            "linear-gradient(135deg, rgba(139,92,246,0.12), rgba(34,211,238,0.06))",
+        }}
+      />
+
+      {/* Crisp metallic core tracking dot */}
+      <div
+        ref={coreDotRef}
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[91] h-2 w-2 rounded-full bg-[#f8fafc] opacity-0 shadow-[0_0_10px_#22d3ee,0_0_18px_#8b5cf6] transition-opacity duration-200"
         style={{ willChange: "transform" }}
+      />
+
+      {/* Expanding 3D circle click pulse */}
+      <div
+        ref={clickPulseRef}
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[89] h-12 w-12 rounded-full border border-[#22d3ee]/75 opacity-0 shadow-[0_0_16px_rgba(34,211,238,0.45)]"
+        style={{ willChange: "transform, opacity" }}
       />
     </>
   );
