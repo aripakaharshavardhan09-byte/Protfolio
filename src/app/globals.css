@@ -195,6 +195,30 @@ h4,
     0 10px 30px rgba(139, 92, 246, 0.28);
 }
 
+.intro-letter-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 52%, #64748b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(248, 250, 252, 0.22));
+}
+
+.intro-letter-violet {
+  background: linear-gradient(180deg, #f5f3ff 0%, #a78bfa 48%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(139, 92, 246, 0.36));
+}
+
+.intro-letter-cyan {
+  background: linear-gradient(180deg, #ecfeff 0%, #22d3ee 52%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(34, 211, 238, 0.36));
+}
+
 /* Custom portrait 3D energy ripple & translucent bubble particles */
 @keyframes ahvEnergyRipple {
   0% {

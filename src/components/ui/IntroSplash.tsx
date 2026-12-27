@@ -15,19 +15,35 @@ const IntroScene = dynamic(
 const INTRO_SESSION_KEY = "ahv_intro_seen";
 export const OPEN_INTRO_EVENT = "ahv:open-intro";
 
+function detectWebGL(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl")),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function IntroSplash() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [showEnergyLine, setShowEnergyLine] = useState(false);
+  const [webglReady, setWebglReady] = useState(true);
   const timersRef = useRef<number[]>([]);
   const exitingRef = useRef(false);
 
-  const fullName = portfolio.profile.name.toUpperCase();
   const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
-  const words = fullName.split(" ");
-  const firstWordLen = words[0]?.length ?? 0;
-  const secondWordEnd = words.length > 2 ? firstWordLen + 1 + (words[1]?.length ?? 0) : fullName.length;
+  // Exact requested opening name format for AHV: ARIPAKA HARSHAVARDHAN
+  const displayName =
+    initials.toUpperCase() === "AHV"
+      ? "ARIPAKA HARSHAVARDHAN"
+      : portfolio.profile.name.toUpperCase();
+  const firstWordLen = displayName.indexOf(" ");
 
   const clearAllTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -50,27 +66,28 @@ export function IntroSplash() {
       setShowEnergyLine(false);
       exitingRef.current = false;
       document.body.style.overflow = "";
-    }, 640);
+    }, 680);
     timersRef.current.push(t);
   }, []);
 
   const launchSequence = useCallback(() => {
     clearAllTimers();
     exitingRef.current = false;
+    setWebglReady(detectWebGL());
     setExiting(false);
     setShowEnergyLine(false);
     setVisible(true);
     document.body.style.overflow = "hidden";
 
-    // Stage 4: Thin violet-to-cyan energy line appears once logo + name settle (~2.85s)
+    // Stage 5 energy line activates once 3D logo + dimensional name complete (~2.95s)
     const lineTimer = window.setTimeout(() => {
       setShowEnergyLine(true);
-    }, 2850);
+    }, 2950);
 
-    // Stage 5: Automatically enter homepage after exactly 1.5s wait (total ~4.35s)
+    // Automatically enter homepage after 1.5s hold (~4.45s total)
     const autoTimer = window.setTimeout(() => {
       dismiss();
-    }, 4350);
+    }, 4450);
 
     timersRef.current.push(lineTimer, autoTimer);
   }, [dismiss]);
@@ -111,6 +128,8 @@ export function IntroSplash() {
     };
   }, [pathname, launchSequence, dismiss]);
 
+  const use3dWebGL = webglReady && initials.toUpperCase() === "AHV";
+
   return (
     <AnimatePresence>
       {visible && (
@@ -120,83 +139,89 @@ export function IntroSplash() {
           aria-label={`${initials} Opening Introduction — click or tap anywhere to enter`}
           onClick={dismiss}
           initial={{ opacity: 1 }}
-          animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.055 : 1 }}
-          exit={{ opacity: 0, scale: 1.055 }}
-          transition={{ duration: 0.64, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[120] flex h-[100dvh] w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#050508] px-6 text-[#f8fafc] [-webkit-tap-highlight-color:transparent]"
+          animate={{
+            opacity: exiting ? 0 : 1,
+            scale: exiting ? 1.06 : 1,
+            filter: exiting ? "blur(6px)" : "blur(0px)",
+          }}
+          exit={{ opacity: 0, scale: 1.06 }}
+          transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[120] flex h-[100dvh] w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#050508] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#f8fafc] [-webkit-tap-highlight-color:transparent]"
         >
-          {/* Stage 1 & 2: Three.js WebGL neural network & converging particles */}
-          <IntroScene exiting={exiting} />
+          {/* Real 3D Extruded Diamond-Cut AHV Logo + Neural Field */}
+          {webglReady && <IntroScene exiting={exiting} show3dLogo={use3dWebGL} />}
 
-          {/* Volumetric project-palette atmospheric illumination */}
+          {/* Volumetric obsidian-violet-cyan atmospheric haze behind logo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"
+            className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px] sm:h-[540px] sm:w-[540px]"
             style={{
               background:
-                "radial-gradient(circle, rgba(139,92,246,0.34) 0%, rgba(16,16,24,0.22) 48%, rgba(34,211,238,0.16) 72%, transparent 100%)",
+                "radial-gradient(circle, rgba(139,92,246,0.3) 0%, rgba(16,16,24,0.18) 50%, rgba(34,211,238,0.14) 76%, transparent 100%)",
             }}
           />
 
-          {/* Controlled energy pulse behind monogram upon completion */}
+          {/* Controlled light pulse when 3D assembly locks */}
           <motion.div
             aria-hidden="true"
-            initial={{ scale: 0.52, opacity: 0 }}
-            animate={{ scale: [0.52, 1.45, 1.8], opacity: [0, 0.42, 0] }}
-            transition={{ delay: 1.72, duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.38),rgba(139,92,246,0.22),transparent_72%)] blur-2xl"
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: [0.5, 1.45, 1.9], opacity: [0, 0.38, 0] }}
+            transition={{ delay: 1.65, duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute top-[43%] h-52 w-52 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.36),rgba(139,92,246,0.22),transparent_72%)] blur-2xl"
           />
 
-          <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-8 text-center">
-            {/* Stage 2: 3D Metallic AHV Monogram with subtle formation rotation & light sweep */}
-            <motion.div
-              initial={{ rotateY: -22, rotateX: 10, scale: 0.92, opacity: 0.6 }}
-              animate={{ rotateY: 0, rotateX: 0, scale: 1, opacity: 1 }}
-              transition={{ delay: 0.65, duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformPerspective: 900 }}
-              className="relative overflow-hidden px-4 py-2"
-            >
+          {/* Fallback SVG monogram ONLY if WebGL unavailable or custom non-AHV initials */}
+          {!use3dWebGL && (
+            <div className="relative z-10 mb-6 flex justify-center">
               <AhvLogoMark
                 variant="3d"
                 tone="dark"
-                animated
                 initials={initials}
                 label={initials}
-                className="h-16 w-auto drop-shadow-[0_0_28px_rgba(139,92,246,0.52)] sm:h-24"
+                className="h-20 w-auto drop-shadow-[0_0_28px_rgba(139,92,246,0.52)] sm:h-28"
               />
+            </div>
+          )}
 
-              {/* Thin violet-to-cyan light beam sweep across logo */}
-              <motion.span
-                aria-hidden="true"
-                initial={{ x: "-135%" }}
-                animate={{ x: "155%" }}
-                transition={{ delay: 1.75, duration: 0.72, ease: "easeInOut" }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/4 skew-x-[-20deg] bg-gradient-to-r from-transparent via-[#22d3ee]/45 to-transparent"
-              />
-            </motion.div>
-
-            {/* Stage 3: Dimensional uppercase metallic bevelled full name (NO subtitle!) */}
-            <div className="relative overflow-hidden px-2 py-1">
+          {/* Bottom-aligned typography anchored neatly underneath the centered 3D AHV sculpture */}
+          <div
+            className={`relative z-10 flex w-full max-w-5xl flex-col items-center gap-5 text-center ${
+              use3dWebGL ? "mt-[145px] sm:mt-[200px]" : "mt-2"
+            }`}
+          >
+            {/* Stage 4: Individual 3D metallic bevelled letter reveal */}
+            <div
+              className="relative overflow-hidden px-2 py-1"
+              style={{ perspective: "900px" }}
+            >
               <p
-                aria-label={fullName}
-                className="font-name intro-bevel-text flex flex-wrap justify-center text-[clamp(1.35rem,4.4vw,2.85rem)] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.2em]"
+                aria-label={displayName}
+                className="font-name intro-3d-name flex flex-wrap justify-center text-[clamp(1.22rem,3.6vw,2.65rem)] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.22em]"
               >
-                {fullName.split("").map((char, idx) => {
-                  const toneClass =
-                    words.length > 2 && idx > secondWordEnd
-                      ? "text-[#22d3ee]"
-                      : idx > firstWordLen
-                        ? "text-[#8b5cf6]"
-                        : "text-[#f8fafc]";
+                {displayName.split("").map((char, idx) => {
+                  const isSecond = firstWordLen !== -1 && idx > firstWordLen;
+                  const progress =
+                    isSecond
+                      ? (idx - firstWordLen) / Math.max(displayName.length - firstWordLen, 1)
+                      : 0;
+                  const colorClass = !isSecond
+                    ? "intro-letter-silver"
+                    : progress > 0.56
+                      ? "intro-letter-cyan"
+                      : "intro-letter-violet";
                   return (
-                    <span key={`${char}-${idx}`} className="inline-block overflow-hidden">
+                    <span
+                      key={`${char}-${idx}`}
+                      className="inline-block overflow-hidden"
+                      style={{ transformStyle: "preserve-3d" }}
+                    >
                       <motion.span
-                        className={`inline-block ${toneClass}`}
-                        initial={{ y: "112%", opacity: 0, rotateX: -35 }}
-                        animate={{ y: "0%", opacity: 1, rotateX: 0 }}
+                        className={`inline-block ${colorClass}`}
+                        initial={{ y: "105%", z: -90, opacity: 0, rotateX: -52 }}
+                        animate={{ y: "0%", z: 0, opacity: 1, rotateX: 0 }}
                         transition={{
-                          delay: 1.88 + idx * 0.022,
-                          duration: 0.42,
+                          delay: 1.72 + idx * 0.028,
+                          duration: 0.48,
                           ease: [0.22, 1, 0.36, 1],
                         }}
                       >
@@ -207,20 +232,20 @@ export function IntroSplash() {
                 })}
               </p>
 
-              {/* Soft moving metallic gradient sheen sweeping across the name */}
+              {/* Soft metallic sheen sweeping across characters */}
               <motion.span
                 aria-hidden="true"
-                initial={{ x: "-130%" }}
-                animate={{ x: "145%" }}
-                transition={{ delay: 2.6, duration: 0.9, ease: "easeInOut" }}
+                initial={{ x: "-135%" }}
+                animate={{ x: "150%" }}
+                transition={{ delay: 2.55, duration: 0.9, ease: "easeInOut" }}
                 className="pointer-events-none absolute inset-y-0 left-0 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/25 to-transparent"
               />
             </div>
 
-            {/* Stage 4: Minimal horizontal violet-to-cyan energy line (NO Enter button!) */}
+            {/* Stage 5: Minimal thin violet-to-cyan energy line + soft pulse (NO button, NO subtitle) */}
             <div
               aria-hidden="true"
-              className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/10 sm:w-64"
+              className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/10 sm:w-72"
             >
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
@@ -232,7 +257,7 @@ export function IntroSplash() {
                   duration: showEnergyLine ? 1.48 : 0.25,
                   ease: "linear",
                 }}
-                className="h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#cbd5e1] to-[#22d3ee] shadow-[0_0_16px_rgba(34,211,238,0.8)]"
+                className="relative h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#cbd5e1] to-[#22d3ee] shadow-[0_0_16px_rgba(34,211,238,0.8)]"
               />
             </div>
           </div>

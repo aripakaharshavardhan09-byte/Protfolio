@@ -26,26 +26,29 @@ export default function OpenGraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center" }}>
           {initials.toUpperCase() === "AHV" ? (
-            <svg width="116" height="48" viewBox="0 0 116 48" fill="none">
+            <svg width="168" height="65" viewBox="0 0 144 56" fill="none">
               <defs>
-                <linearGradient id="ogChrome" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="108" y2="40">
+                <linearGradient id="ogS" gradientUnits="userSpaceOnUse" x1="8" y1="4" x2="56" y2="45">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="50%" stopColor="#CBD5E1" />
+                  <stop offset="100%" stopColor="#94A3B8" />
+                </linearGradient>
+                <linearGradient id="ogH" gradientUnits="userSpaceOnUse" x1="57" y1="11" x2="94" y2="45">
                   <stop offset="0%" stopColor="#F8FAFC" />
-                  <stop offset="38%" stopColor="#CBD5E1" />
-                  <stop offset="72%" stopColor="#F8FAFC" />
+                  <stop offset="52%" stopColor="#CBD5E1" />
+                  <stop offset="100%" stopColor="#A78BFA" />
+                </linearGradient>
+                <linearGradient id="ogV" gradientUnits="userSpaceOnUse" x1="94" y1="11" x2="137" y2="52">
+                  <stop offset="0%" stopColor="#E2E8F0" />
+                  <stop offset="48%" stopColor="#A78BFA" />
                   <stop offset="100%" stopColor="#8B5CF6" />
                 </linearGradient>
-                <linearGradient id="ogEnergy" gradientUnits="userSpaceOnUse" x1="14" y1="26" x2="68" y2="26">
-                  <stop offset="0%" stopColor="#8B5CF6" />
-                  <stop offset="50%" stopColor="#C0C0C0" />
-                  <stop offset="100%" stopColor="#22D3EE" />
-                </linearGradient>
               </defs>
-              <path d="M8 40 L22 8 L36 40" stroke="url(#ogChrome)" strokeWidth="5.4" strokeLinecap="butt" strokeLinejoin="bevel" />
-              <path d="M14.2 27.5 L29.8 27.5" stroke="url(#ogEnergy)" strokeWidth="4.4" strokeLinecap="butt" />
-              <path d="M44 8 L44 40" stroke="url(#ogChrome)" strokeWidth="5.4" strokeLinecap="butt" />
-              <path d="M44 25 L68 25" stroke="url(#ogEnergy)" strokeWidth="4.4" strokeLinecap="butt" />
-              <path d="M68 8 L68 40" stroke="url(#ogChrome)" strokeWidth="5.4" strokeLinecap="butt" />
-              <path d="M68 8 L88 40 L108 8" stroke="url(#ogChrome)" strokeWidth="5.4" strokeLinecap="butt" strokeLinejoin="bevel" />
+              <polygon points="8,45 16.5,45 32,16.5 47.5,45 56,45 32,4" fill="url(#ogS)" />
+              <polygon points="57,11 65.5,11 65.5,45 57,45" fill="url(#ogH)" />
+              <polygon points="65.5,24.2 85.5,24.2 85.5,31.4 65.5,31.4" fill="url(#ogH)" />
+              <polygon points="85.5,11 94,11 94,45 85.5,45" fill="url(#ogH)" />
+              <polygon points="94,11 102.5,11 112,39.5 128.5,11 137,11 112,52" fill="url(#ogV)" />
             </svg>
           ) : (
             <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: "0.18em", color: "#cbd5e1" }}>
