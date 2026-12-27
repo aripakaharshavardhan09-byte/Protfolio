@@ -105,6 +105,7 @@ export default function RecruiterPage() {
             </p>
           </section>
 
+          {portfolio.skills.length > 0 && (
           <section className="space-y-3">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[var(--violet)]">
               Technical Skills
@@ -120,7 +121,9 @@ export default function RecruiterPage() {
               ))}
             </div>
           </section>
+          )}
 
+          {portfolio.experience.length > 0 && (
           <section className="space-y-3">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[var(--violet)]">
               Experience
@@ -131,7 +134,9 @@ export default function RecruiterPage() {
                   {exp.title} — {exp.organization}
                 </h3>
                 <p className="text-xs text-[var(--subtle)]">
-                  {exp.project} · Team {exp.team} · {exp.module}
+                  {[exp.project, exp.team ? `Team ${exp.team}` : "", exp.module]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5 text-sm text-[var(--muted)]">
                   {exp.bullets.map((bullet) => (
@@ -141,7 +146,9 @@ export default function RecruiterPage() {
               </div>
             ))}
           </section>
+          )}
 
+          {portfolio.projects.length > 0 && (
           <section className="space-y-4">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[var(--violet)]">
               Projects
@@ -187,7 +194,9 @@ export default function RecruiterPage() {
               ))}
             </div>
           </section>
+          )}
 
+          {edu && (
           <section className="space-y-2">
             <h2 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[var(--violet)]">
               Education
@@ -196,13 +205,31 @@ export default function RecruiterPage() {
               <div>
                 <p className="font-semibold text-[var(--text)]">{edu.institution}</p>
                 <p className="text-[var(--muted)]">{edu.degree}</p>
-                <p className="text-xs text-[var(--subtle)]">{edu.semester}</p>
+                {edu.semester && <p className="text-xs text-[var(--subtle)]">{edu.semester}</p>}
               </div>
               <span className="text-xs font-medium text-[var(--subtle)]">
                 {edu.startYear} – {edu.endYear}
               </span>
             </div>
           </section>
+          )}
+
+          {(portfolio.certifications?.length ?? 0) > 0 && (
+          <section className="space-y-2">
+            <h2 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[var(--violet)]">
+              Certifications
+            </h2>
+            <ul className="space-y-1.5 text-sm text-[var(--muted)]">
+              {portfolio.certifications.map((cert) => (
+                <li key={cert.title}>
+                  <strong className="text-[var(--text)]">{cert.title}</strong>
+                  {cert.issuer ? ` — ${cert.issuer}` : ""}
+                  {cert.date ? ` (${cert.date})` : ""}
+                </li>
+              ))}
+            </ul>
+          </section>
+          )}
         </GlassSurface>
       </LayoutContainer>
     </div>

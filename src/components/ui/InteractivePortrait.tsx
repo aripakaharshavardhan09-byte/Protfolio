@@ -2,20 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  Briefcase,
-  Code2,
-  Download,
-  FileText,
-  FolderKanban,
-  GraduationCap,
-  Mail,
-  User,
-  X,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
 
 const GlobeBehindPortrait = dynamic(
@@ -26,45 +14,80 @@ const GlobeBehindPortrait = dynamic(
   { ssr: false },
 );
 
-const QUICK_FEATURES = [
-  { label: "About", href: "/#about", icon: User },
-  { label: "Skills", href: "/#skills", icon: Code2 },
-  { label: "Experience", href: "/#experience", icon: Briefcase },
-  { label: "Projects", href: "/#projects", icon: FolderKanban },
-  { label: "Education", href: "/#education", icon: GraduationCap },
-  { label: "Contact", href: "/#contact", icon: Mail },
-  { label: "Recruiter View", href: "/recruiter", icon: FileText },
-];
+interface EnergyBurst {
+  id: number;
+  x: number; // % inside portrait box
+  y: number;
+  particles: Array<{
+    dx: number;
+    dy: number;
+    size: number;
+    color: string;
+    delay: number;
+  }>;
+}
 
 export function InteractivePortrait() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { motionEnabled } = usePreferences();
   const [failed, setFailed] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [bursts, setBursts] = useState<EnergyBurst[]>([]);
+  const [glowFlash, setGlowFlash] = useState(false);
+  const idRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!wrapperRef.current?.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
+    const timers = timersRef.current;
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
+      timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [menuOpen]);
+  }, []);
 
-  const handleToggle = () => setMenuOpen((prev) => !prev);
+  const triggerEnergy = useCallback(
+    (xPct: number, yPct: number) => {
+      if (!motionEnabled) return;
+
+      const id = ++idRef.current;
+      // Keep particles around perimeter & away from obscuring the face heavily
+      const palette = [
+        "rgba(34,211,238,0.72)",
+        "rgba(139,92,246,0.72)",
+        "rgba(203,213,225,0.65)",
+      ];
+      const particles = Array.from({ length: 12 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 12 + (i % 2 === 0 ? 0.14 : -0.14);
+        const radius = 58 + (i % 3) * 34;
+        return {
+          dx: Math.cos(angle) * radius,
+          dy: Math.sin(angle) * radius - 22,
+          size: 7 + (i % 4) * 4,
+          color: palette[i % palette.length],
+          delay: (i % 3) * 35,
+        };
+      });
+
+      setBursts((prev) => [...prev.slice(-2), { id, x: xPct, y: yPct, particles }]);
+      setGlowFlash(true);
+
+      const flashTimer = window.setTimeout(() => setGlowFlash(false), 480);
+      const cleanupTimer = window.setTimeout(() => {
+        setBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 1050);
+      timersRef.current.push(flashTimer, cleanupTimer);
+    },
+    [motionEnabled],
+  );
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+    const yPct = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+    triggerEnergy(xPct, yPct);
+  };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      handleToggle();
+      triggerEnergy(50, 62);
     }
   };
 
@@ -75,33 +98,31 @@ export function InteractivePortrait() {
   const cutoutSrc = rawCutout ? `${rawCutout}${versionSuffix}` : null;
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative flex w-full max-w-[360px] flex-col items-center justify-end sm:max-w-[440px] lg:max-w-[490px]"
-    >
+    <div className="relative flex w-full max-w-[330px] flex-col items-center justify-end sm:max-w-[430px] lg:max-w-[490px]">
       {/* Enlarged centered wireframe AI globe + hex/octa geometric cage directly behind portrait */}
       <GlobeBehindPortrait />
 
-      {/* Soft static violet/cyan ambient aura centered behind the portrait */}
+      {/* Atmospheric violet/cyan illumination behind portrait (brief subtle pulse on interaction) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[48%] z-0 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[105px] sm:h-[460px] sm:w-[460px]"
+        className={`pointer-events-none absolute left-1/2 top-[48%] z-0 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[105px] transition-opacity duration-500 sm:h-[460px] sm:w-[460px] ${
+          glowFlash ? "opacity-100" : "opacity-80"
+        }`}
         style={{
-          background:
-            "radial-gradient(circle, rgba(139,92,246,0.34) 0%, rgba(59,130,246,0.18) 44%, rgba(34,211,238,0.14) 72%, transparent 100%)",
+          background: glowFlash
+            ? "radial-gradient(circle, rgba(34,211,238,0.42) 0%, rgba(139,92,246,0.34) 44%, rgba(59,130,246,0.18) 72%, transparent 100%)"
+            : "radial-gradient(circle, rgba(139,92,246,0.34) 0%, rgba(59,130,246,0.18) 44%, rgba(34,211,238,0.14) 72%, transparent 100%)",
         }}
       />
 
-      {/* Completely stationary frameless cutout portrait (click/tap opens Feature Hub) */}
+      {/* Completely stationary frameless cutout portrait with custom energy ripple & bubbles */}
       <div
         role="button"
         tabIndex={0}
-        aria-expanded={menuOpen}
-        aria-controls="portrait-feature-hub"
-        aria-label="Portrait of Aripaka Harsha Vardhan — click or tap to open portfolio quick navigator"
-        onClick={handleToggle}
+        aria-label={`${portfolio.profile.photo.alt} — tap or click for ambient energy ripple`}
+        onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
-        className="relative z-10 aspect-[833/1200] w-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)]"
+        className="relative z-10 aspect-[833/1200] w-full cursor-pointer touch-manipulation select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)]"
       >
         {cutoutSrc && !failed ? (
           <Image
@@ -111,13 +132,13 @@ export function InteractivePortrait() {
             priority
             draggable={false}
             onError={() => setFailed(true)}
-            sizes="(max-width: 640px) 84vw, (max-width: 1024px) 440px, 490px"
+            sizes="(max-width: 640px) 84vw, (max-width: 1024px) 430px, 490px"
             className="pointer-events-none object-contain object-bottom drop-shadow-[0_0_26px_rgba(139,92,246,0.3)] drop-shadow-[0_0_52px_rgba(34,211,238,0.14)]"
             style={{
               WebkitMaskImage:
-                "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
+                "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
               maskImage:
-                "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
+                "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)",
             }}
           />
         ) : (
@@ -127,78 +148,44 @@ export function InteractivePortrait() {
             </span>
           </div>
         )}
+
+        {/* Custom energy ripple & translucent bubble particles (above backdrop, never distorts face) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
+          {bursts.map((burst) => (
+            <div
+              key={burst.id}
+              className="absolute"
+              style={{ left: `${burst.x}%`, top: `${burst.y}%` }}
+            >
+              {/* Soft 3D expanding energy ripple ring */}
+              <span className="ahv-energy-ripple absolute left-0 top-0 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#22d3ee]/80 shadow-[0_0_24px_rgba(34,211,238,0.45),inset_0_0_16px_rgba(139,92,246,0.32)]" />
+              <span
+                className="ahv-energy-ripple absolute left-0 top-0 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8b5cf6]/70"
+                style={{ animationDelay: "120ms" }}
+              />
+
+              {/* Translucent bubble-like particles drifting outward & upward */}
+              {burst.particles.map((p, i) => (
+                <span
+                  key={i}
+                  className="ahv-energy-particle absolute left-0 top-0 rounded-full border border-white/40 backdrop-blur-[2px]"
+                  style={
+                    {
+                      width: `${p.size}px`,
+                      height: `${p.size}px`,
+                      background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6), ${p.color} 55%, transparent 100%)`,
+                      boxShadow: `0 0 10px ${p.color}`,
+                      animationDelay: `${p.delay}ms`,
+                      "--tx": `${p.dx}px`,
+                      "--ty": `${p.dy}px`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
-
-      {/* Advanced Quick-Navigate Feature Hub (appears on click/tap, stays clear of face!) */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="portrait-feature-hub"
-            role="menu"
-            aria-label="Portfolio features quick navigation"
-            initial={{ opacity: 0, y: 18, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-panel absolute bottom-2 left-1/2 z-30 w-[min(92vw,360px)] -translate-x-1/2 rounded-3xl p-4 shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
-          >
-            <div className="mb-3 flex items-center justify-between border-b border-[var(--glass-rim)] pb-2.5">
-              <span className="font-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--cyan)]">
-                Quick Navigate
-              </span>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close feature navigator"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--text)]"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {QUICK_FEATURES.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <motion.div
-                    key={item.href}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.03, duration: 0.2 }}
-                  >
-                    <Link
-                      href={item.href}
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl border border-[var(--glass-rim)] bg-[var(--elevated)]/85 px-3 py-2 text-xs font-medium text-[var(--text)] transition-all hover:border-[var(--cyan)] hover:bg-[var(--violet-soft)]"
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--violet)]" aria-hidden="true" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  </motion.div>
-                );
-              })}
-
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: QUICK_FEATURES.length * 0.03, duration: 0.2 }}
-              >
-                <a
-                  href={portfolio.profile.resumePath}
-                  download
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 rounded-xl bg-[image:var(--btn-primary-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-primary-text)] shadow-md shadow-[#8b5cf6]/25 transition-transform hover:scale-[1.02]"
-                >
-                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">Resume PDF</span>
-                </a>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -23,8 +23,10 @@ export function ExperienceSection() {
   const exp = portfolio.experience[0];
   const edu = portfolio.education[0];
 
+  if (!exp && !edu) return null;
+
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="relative overflow-x-clip py-20 lg:py-28">
+    <section id="experience" aria-labelledby="experience-heading" className="relative scroll-mt-24 overflow-x-clip py-16 sm:py-20 lg:py-24">
       <SectionBackdrop variant="experience" />
       <LayoutContainer>
         <SectionHeading
@@ -48,8 +50,10 @@ export function ExperienceSection() {
           />
 
           <div className="space-y-10">
-            {/* Experience node */}
+            {/* Experience nodes */}
+            {portfolio.experience.map((item) => (
             <motion.div
+              key={`${item.title}-${item.organization}`}
               initial={motionEnabled ? { opacity: 0, y: 22 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -60,33 +64,41 @@ export function ExperienceSection() {
                 aria-hidden="true"
                 className="absolute -left-[27px] top-8 h-3.5 w-3.5 rounded-full border-2 border-[var(--violet)] bg-[var(--bg)] shadow-[0_0_12px_rgba(139,92,246,0.8)] sm:-left-[39px]"
               />
-              <GlassSurface interactive className="p-7 sm:p-9">
+              <GlassSurface interactive className="p-6 sm:p-8 lg:p-9">
                 <div className="flex flex-col justify-between gap-4 border-b border-[var(--glass-rim)] pb-5 sm:flex-row sm:items-start">
                   <div className="space-y-1.5">
-                    <h3 className="font-heading text-2xl font-bold text-[var(--text)]">
-                      {exp.title}
+                    <h3 className="font-heading text-xl font-bold text-[var(--text)] sm:text-2xl">
+                      {item.title}
                     </h3>
-                    <p className="inline-flex items-center gap-2 text-base font-medium text-[var(--violet)]">
-                      <Building2 className="h-4 w-4" aria-hidden="true" />
-                      <span>{exp.organization}</span>
+                    <p className="inline-flex items-center gap-2 text-sm font-medium text-[var(--violet)] sm:text-base">
+                      <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{item.organization}</span>
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 font-tech text-xs">
-                    <span className="rounded-full border border-[var(--glass-rim)] bg-[var(--elevated)] px-3 py-1 text-[var(--text)]">
-                      Team {exp.team}
-                    </span>
-                    <span className="rounded-full border border-[var(--glass-rim)] bg-[var(--cyan-soft)] px-3 py-1 text-[var(--cyan)]">
-                      CTPO Module
-                    </span>
+                    {item.team && (
+                      <span className="rounded-full border border-[var(--glass-rim)] bg-[var(--elevated)] px-3 py-1 text-[var(--text)]">
+                        Team {item.team}
+                      </span>
+                    )}
+                    {item.module && (
+                      <span className="rounded-full border border-[var(--glass-rim)] bg-[var(--cyan-soft)] px-3 py-1 text-[var(--cyan)]">
+                        {item.module.includes("CTPO") ? "CTPO Module" : item.module}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                <p className="mt-5 font-tech text-xs text-[var(--muted)]">
-                  Project: {exp.project} · {exp.module}
-                </p>
+                {(item.project || item.module) && (
+                  <p className="mt-5 font-tech text-xs text-[var(--muted)]">
+                    {[item.project ? `Project: ${item.project}` : null, item.module || null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
 
                 <ul className="mt-5 space-y-3 text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]">
-                  {exp.bullets.map((bullet) => (
+                  {item.bullets.map((bullet) => (
                     <li key={bullet} className="flex gap-3">
                       <span
                         aria-hidden="true"
@@ -97,18 +109,23 @@ export function ExperienceSection() {
                   ))}
                 </ul>
 
-                <div className="mt-6 border-t border-[var(--glass-rim)] pt-4">
-                  <AnimatedLink href="/projects/student-academic-management">
-                    <span>View Student Academic Management case study</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </AnimatedLink>
-                </div>
+                {item.project === "Student Academic Management System" && (
+                  <div className="mt-6 border-t border-[var(--glass-rim)] pt-4">
+                    <AnimatedLink href="/projects/student-academic-management">
+                      <span>View Student Academic Management case study</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </AnimatedLink>
+                  </div>
+                )}
               </GlassSurface>
             </motion.div>
+            ))}
 
-            {/* Education anchor node */}
+            {/* Education anchor nodes */}
+            {portfolio.education.map((eduItem, idx) => (
             <motion.div
-              id="education"
+              key={`${eduItem.institution}-${eduItem.degree}`}
+              id={idx === 0 ? "education" : undefined}
               initial={motionEnabled ? { opacity: 0, y: 22 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -119,34 +136,37 @@ export function ExperienceSection() {
                 aria-hidden="true"
                 className="absolute -left-[27px] top-8 h-3.5 w-3.5 rounded-full border-2 border-[var(--cyan)] bg-[var(--bg)] shadow-[0_0_12px_rgba(34,211,238,0.8)] sm:-left-[39px]"
               />
-              <GlassSurface interactive className="p-7 sm:p-9">
-                <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+              <GlassSurface interactive className="p-6 sm:p-8 lg:p-9">
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-4">
                     <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--glass-rim-strong)] bg-[var(--cyan-soft)] text-[var(--cyan)]">
                       <GraduationCap className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <div className="space-y-1">
-                      <h3 className="font-heading text-xl font-bold text-[var(--text)] sm:text-2xl">
-                        {edu.institution}
+                      <h3 className="font-heading text-lg font-bold text-[var(--text)] sm:text-2xl">
+                        {eduItem.institution}
                       </h3>
-                      <p className="text-base font-medium text-[var(--muted)]">
-                        {edu.degree}
+                      <p className="text-sm font-medium text-[var(--muted)] sm:text-base">
+                        {eduItem.degree}
                       </p>
-                      <p className="font-tech text-xs text-[var(--subtle)]">
-                        {edu.semester}
-                      </p>
+                      {eduItem.semester && (
+                        <p className="font-tech text-xs text-[var(--subtle)]">
+                          {eduItem.semester}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--glass-rim-strong)] bg-[var(--elevated)] px-4 py-2 font-tech text-xs font-semibold text-[var(--text)]">
                     <Calendar className="h-3.5 w-3.5 text-[var(--cyan)]" aria-hidden="true" />
                     <span>
-                      {edu.startYear} – {edu.endYear}
+                      {eduItem.startYear} – {eduItem.endYear}
                     </span>
                   </span>
                 </div>
               </GlassSurface>
             </motion.div>
+            ))}
           </div>
         </div>
       </LayoutContainer>

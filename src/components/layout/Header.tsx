@@ -1,38 +1,74 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { AhvLogo } from "@/components/ui/AhvLogo";
 import { MotionSettings } from "@/components/ui/MotionSettings";
 import { portfolio } from "@/lib/portfolio";
 
-const NAV_LINKS = [
-  { id: "home", label: "Home", href: "/#home" },
-  { id: "about", label: "About", href: "/#about" },
-  { id: "skills", label: "Skills", href: "/#skills" },
-  { id: "experience", label: "Experience", href: "/#experience" },
-  { id: "projects", label: "Projects", href: "/#projects" },
-  { id: "education", label: "Education", href: "/#education" },
-  { id: "contact", label: "Contact", href: "/#contact" },
-];
-
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [focusedInside, setFocusedInside] = useState(false);
   const [activeId, setActiveId] = useState("home");
+  const lastYRef = useRef(0);
+  const tickingRef = useRef(false);
+
+  const navLinks = useMemo(() => {
+    const links = [{ id: "home", label: "Home", href: "/#home" }];
+    if (portfolio.profile.summary) links.push({ id: "about", label: "About", href: "/#about" });
+    if (portfolio.skills.length > 0) links.push({ id: "skills", label: "Skills", href: "/#skills" });
+    if (portfolio.experience.length > 0 || portfolio.education.length > 0) {
+      links.push({ id: "experience", label: "Experience", href: "/#experience" });
+    }
+    if (portfolio.projects.length > 0) links.push({ id: "projects", label: "Projects", href: "/#projects" });
+    if (portfolio.education.length > 0) links.push({ id: "education", label: "Education", href: "/#education" });
+    links.push({ id: "contact", label: "Contact", href: "/#contact" });
+    return links;
+  }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    lastYRef.current = window.scrollY;
+
+    const update = () => {
+      const y = window.scrollY;
+      const delta = y - lastYRef.current;
+
+      setScrolled(y > 24);
+
+      // Always show near top of page
+      if (y < 64) {
+        setHidden(false);
+        lastYRef.current = y;
+      } else if (delta > 10) {
+        // Hide smoothly when scrolling down past threshold
+        setHidden(true);
+        lastYRef.current = y;
+      } else if (delta < -8) {
+        // Reveal smoothly when scrolling up past threshold
+        setHidden(false);
+        lastYRef.current = y;
+      }
+      tickingRef.current = false;
+    };
+
+    const onScroll = () => {
+      if (!tickingRef.current) {
+        tickingRef.current = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
-      (el): el is HTMLElement => Boolean(el),
-    );
+    const sections = navLinks
+      .map((l) => document.getElementById(l.id))
+      .filter((el): el is HTMLElement => Boolean(el));
     if (sections.length === 0 || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
@@ -49,7 +85,7 @@ export function Header() {
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
-  }, []);
+  }, [navLinks]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -64,21 +100,33 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const isVisible = !hidden || menuOpen || focusedInside;
+
   return (
-    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-6">
+    <header
+      onFocus={() => setFocusedInside(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocusedInside(false);
+        }
+      }}
+      className={`fixed inset-x-0 top-0 z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 ${
+        isVisible
+          ? "translate-y-0 opacity-100"
+          : "-translate-y-[115%] opacity-0 pointer-events-none"
+      }`}
+    >
       <div
-        className={`mx-auto flex h-16 max-w-[1260px] items-center justify-between gap-4 rounded-2xl px-4 transition-all duration-300 sm:px-6 ${
-          scrolled
-            ? "glass-nav"
-            : "border border-transparent bg-transparent"
+        className={`mx-auto flex h-16 max-w-[1260px] items-center justify-between gap-3 rounded-2xl px-3.5 transition-all duration-300 sm:px-6 ${
+          scrolled ? "glass-nav" : "border border-transparent bg-transparent"
         }`}
       >
-        {/* Standalone custom AHV geometric monogram */}
+        {/* Standardized corrected AHV geometric monogram */}
         <AhvLogo className="h-7 w-auto sm:h-8" onClick={() => setActiveId("home")} />
 
         {/* Desktop floating links */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
-          {NAV_LINKS.map((item) => {
+          {navLinks.map((item) => {
             const active = activeId === item.id;
             return (
               <Link
@@ -104,14 +152,16 @@ export function Header() {
         {/* Desktop controls */}
         <div className="hidden items-center gap-2.5 lg:flex">
           <MotionSettings />
-          <a
-            href={portfolio.profile.resumePath}
-            download
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[image:var(--btn-primary-bg)] px-4 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8b5cf6]/25 transition-transform hover:scale-[1.03]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Resume</span>
-          </a>
+          {portfolio.profile.resumePath && (
+            <a
+              href={portfolio.profile.resumePath}
+              download
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[image:var(--btn-primary-bg)] px-4 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8b5cf6]/25 transition-transform hover:scale-[1.03]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+          )}
         </div>
 
         {/* Mobile controls */}
@@ -123,7 +173,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-rim)] bg-[var(--surface)] text-[var(--text)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--glass-rim)] bg-[var(--surface)] text-[var(--text)] [-webkit-tap-highlight-color:transparent]"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -137,10 +187,10 @@ export function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 top-[76px] z-50 flex flex-col justify-between bg-[var(--bg)]/96 px-6 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] backdrop-blur-2xl lg:hidden"
+          className="fixed inset-0 top-[76px] z-50 flex h-[calc(100dvh-76px)] flex-col justify-between overflow-y-auto bg-[var(--bg)]/96 px-6 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] backdrop-blur-2xl lg:hidden"
         >
           <nav aria-label="Mobile links" className="flex flex-col">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -148,7 +198,7 @@ export function Header() {
                   setActiveId(item.id);
                   setMenuOpen(false);
                 }}
-                className="border-b border-[var(--glass-rim)] py-4 font-heading text-xl font-semibold text-[var(--text)] hover:text-[var(--violet)]"
+                className="border-b border-[var(--glass-rim)] py-3.5 font-heading text-xl font-semibold text-[var(--text)] [-webkit-tap-highlight-color:transparent] hover:text-[var(--violet)]"
               >
                 {item.label}
               </Link>
@@ -156,22 +206,24 @@ export function Header() {
             <Link
               href="/recruiter"
               onClick={() => setMenuOpen(false)}
-              className="border-b border-[var(--glass-rim)] py-4 font-heading text-xl font-semibold text-[var(--cyan)]"
+              className="border-b border-[var(--glass-rim)] py-3.5 font-heading text-xl font-semibold text-[var(--cyan)] [-webkit-tap-highlight-color:transparent]"
             >
               Recruiter View
             </Link>
           </nav>
 
-          <div className="mt-6 flex gap-3">
-            <a
-              href={portfolio.profile.resumePath}
-              download
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[image:var(--btn-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--btn-primary-text)]"
-            >
-              <Download className="h-4 w-4" />
-              Download Resume
-            </a>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {portfolio.profile.resumePath && (
+              <a
+                href={portfolio.profile.resumePath}
+                download
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[image:var(--btn-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--btn-primary-text)]"
+              >
+                <Download className="h-4 w-4" />
+                Download Resume
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setMenuOpen(false)}

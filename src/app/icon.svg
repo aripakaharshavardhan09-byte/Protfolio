@@ -2,7 +2,7 @@
   <defs>
     <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="108" y2="40">
       <stop offset="0%" stop-color="#F8FAFC"/>
-      <stop offset="40%" stop-color="#C0C0C0"/>
+      <stop offset="38%" stop-color="#CBD5E1"/>
       <stop offset="72%" stop-color="#F8FAFC"/>
       <stop offset="100%" stop-color="#8B5CF6"/>
     </linearGradient>
@@ -14,10 +14,11 @@
   </defs>
   <rect width="120" height="120" rx="24" fill="#050508"/>
   <g transform="translate(2 36)">
-    <path d="M8 40 L22 8 L36 40" stroke="url(#c)" stroke-width="5.8" stroke-linecap="butt" stroke-linejoin="bevel"/>
-    <path d="M44 8 L44 40" stroke="url(#c)" stroke-width="5.8" stroke-linecap="butt"/>
-    <path d="M14.5 26 L68 26" stroke="url(#e)" stroke-width="4.8" stroke-linecap="butt"/>
-    <path d="M68 8 L68 40" stroke="url(#c)" stroke-width="5.8" stroke-linecap="butt"/>
-    <path d="M68 8 L88 40 L108 8" stroke="url(#c)" stroke-width="5.8" stroke-linecap="butt" stroke-linejoin="bevel"/>
+    <path d="M8 40 L22 8 L36 40" stroke="url(#c)" stroke-width="5.6" stroke-linecap="butt" stroke-linejoin="bevel"/>
+    <path d="M14.2 27.5 L29.8 27.5" stroke="url(#e)" stroke-width="4.6" stroke-linecap="butt"/>
+    <path d="M44 8 L44 40" stroke="url(#c)" stroke-width="5.6" stroke-linecap="butt"/>
+    <path d="M44 25 L68 25" stroke="url(#e)" stroke-width="4.6" stroke-linecap="butt"/>
+    <path d="M68 8 L68 40" stroke="url(#c)" stroke-width="5.6" stroke-linecap="butt"/>
+    <path d="M68 8 L88 40 L108 8" stroke="url(#c)" stroke-width="5.6" stroke-linecap="butt" stroke-linejoin="bevel"/>
   </g>
 </svg>

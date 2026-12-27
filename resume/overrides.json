@@ -1,0 +1,14 @@
+{
+  "_comment": "Manual corrections & enriched portfolio metadata preserved across every `npm run resume:update` run.",
+  "brand": {
+    "initials": "AHV",
+    "name": "Aripaka Harsha Vardhan"
+  },
+  "profile": {
+    "displayName": "AHV",
+    "headline": "AI & ML Undergraduate | Aspiring Full-Stack Developer",
+    "heroIntro": "Building intelligent AI retrieval systems, full-stack web platforms, and real-time interactive 3D experiences.",
+    "availability": "Open for AI/ML & Full-Stack Opportunities",
+    "location": "Chodavaram, Visakhapatnam, Andhra Pradesh"
+  }
+}

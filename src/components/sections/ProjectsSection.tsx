@@ -2,17 +2,19 @@ import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getFeaturedProject, getSecondaryProjects } from "@/lib/portfolio";
+import { getFeaturedProject, getSecondaryProjects, portfolio } from "@/lib/portfolio";
 
 export function ProjectsSection() {
   const featured = getFeaturedProject();
   const secondary = getSecondaryProjects();
 
+  if (portfolio.projects.length === 0) return null;
+
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative overflow-x-clip py-[72px] lg:py-[96px]"
+      className="relative scroll-mt-24 overflow-x-clip py-16 sm:py-20 lg:py-24"
     >
       <SectionBackdrop variant="projects" />
       <LayoutContainer>

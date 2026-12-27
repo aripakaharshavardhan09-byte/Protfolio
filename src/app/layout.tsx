@@ -40,8 +40,8 @@ const siteBaseUrl = getSiteBaseUrl();
 export const metadata: Metadata = {
   metadataBase: siteBaseUrl ? new URL(siteBaseUrl) : undefined,
   title: {
-    default: `${portfolio.profile.name} | AHV`,
-    template: `%s | AHV`,
+    default: `${portfolio.profile.name} | ${portfolio.brand?.initials ?? portfolio.profile.displayName}`,
+    template: `%s | ${portfolio.brand?.initials ?? portfolio.profile.displayName}`,
   },
   description: portfolio.profile.summary,
   openGraph: {
@@ -93,7 +93,7 @@ export default function RootLayout({
           <CursorGlow />
           <SkipLink />
           <Header />
-          <main id="main-content" className="relative z-10 flex-1">
+          <main id="main-content" className="relative z-10 flex-1 pt-[78px]">
             {children}
           </main>
           <Footer />

@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { AhvLogoMark } from "@/components/ui/AhvLogoMark";
+import { portfolio } from "@/lib/portfolio";
 
 const IntroScene = dynamic(
   () => import("@/components/scenes/IntroScene").then((m) => m.IntroScene),
@@ -12,14 +14,20 @@ const IntroScene = dynamic(
 
 const INTRO_SESSION_KEY = "ahv_intro_seen";
 export const OPEN_INTRO_EVENT = "ahv:open-intro";
-const FULL_NAME = "ARIPAKA HARSHA VARDHAN";
 
 export function IntroSplash() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
-  const [readyToEnter, setReadyToEnter] = useState(false);
+  const [showEnergyLine, setShowEnergyLine] = useState(false);
   const timersRef = useRef<number[]>([]);
+  const exitingRef = useRef(false);
+
+  const fullName = portfolio.profile.name.toUpperCase();
+  const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
+  const words = fullName.split(" ");
+  const firstWordLen = words[0]?.length ?? 0;
+  const secondWordEnd = words.length > 2 ? firstWordLen + 1 + (words[1]?.length ?? 0) : fullName.length;
 
   const clearAllTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -27,40 +35,44 @@ export function IntroSplash() {
   };
 
   const dismiss = useCallback(() => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     clearAllTimers();
     try {
       window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
     } catch {
-      // Ignore storage failures
+      // Ignore storage restrictions
     }
     setExiting(true);
     const t = window.setTimeout(() => {
       setVisible(false);
       setExiting(false);
-      setReadyToEnter(false);
+      setShowEnergyLine(false);
+      exitingRef.current = false;
       document.body.style.overflow = "";
-    }, 620);
+    }, 640);
     timersRef.current.push(t);
   }, []);
 
   const launchSequence = useCallback(() => {
     clearAllTimers();
+    exitingRef.current = false;
     setExiting(false);
-    setReadyToEnter(false);
+    setShowEnergyLine(false);
     setVisible(true);
     document.body.style.overflow = "hidden";
 
-    // Phase 4 (name + subtitle) finishes at ~3.2s -> highlight Enter Portfolio + 2s countdown bar
-    const readyTimer = window.setTimeout(() => {
-      setReadyToEnter(true);
-    }, 3200);
+    // Stage 4: Thin violet-to-cyan energy line appears once logo + name settle (~2.85s)
+    const lineTimer = window.setTimeout(() => {
+      setShowEnergyLine(true);
+    }, 2850);
 
-    // Wait 2.0s after sequence completion (total 5.2s); if no response, auto-enter Home
+    // Stage 5: Automatically enter homepage after exactly 1.5s wait (total ~4.35s)
     const autoTimer = window.setTimeout(() => {
       dismiss();
-    }, 5200);
+    }, 4350);
 
-    timersRef.current.push(readyTimer, autoTimer);
+    timersRef.current.push(lineTimer, autoTimer);
   }, [dismiss]);
 
   useEffect(() => {
@@ -75,7 +87,7 @@ export function IntroSplash() {
           shouldSkip = true;
         }
       } catch {
-        // Proceed
+        // Proceed with opening
       }
       if (!shouldSkip) {
         initTimer = window.setTimeout(launchSequence, 0);
@@ -105,202 +117,124 @@ export function IntroSplash() {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="AHV Opening Introduction"
+          aria-label={`${initials} Opening Introduction — click or tap anywhere to enter`}
+          onClick={dismiss}
           initial={{ opacity: 1 }}
-          animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.04 : 1 }}
-          exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[#050508] px-6 text-[#f8fafc]"
+          animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.055 : 1 }}
+          exit={{ opacity: 0, scale: 1.055 }}
+          transition={{ duration: 0.64, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[120] flex h-[100dvh] w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#050508] px-6 text-[#f8fafc] [-webkit-tap-highlight-color:transparent]"
         >
-          {/* Phase 1 & 2: Three.js WebGL neural energy & converging particles */}
+          {/* Stage 1 & 2: Three.js WebGL neural network & converging particles */}
           <IntroScene exiting={exiting} />
 
-          {/* Subtle project-palette atmospheric bloom (deep #050508 + #8B5CF6 + #22D3EE) */}
+          {/* Volumetric project-palette atmospheric illumination */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[125px]"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"
             style={{
               background:
                 "radial-gradient(circle, rgba(139,92,246,0.34) 0%, rgba(16,16,24,0.22) 48%, rgba(34,211,238,0.16) 72%, transparent 100%)",
             }}
           />
 
-          {/* Controlled energy pulse behind monogram upon assembly (~2.1s) */}
+          {/* Controlled energy pulse behind monogram upon completion */}
           <motion.div
             aria-hidden="true"
-            initial={{ scale: 0.55, opacity: 0 }}
-            animate={{ scale: [0.55, 1.45, 1.75], opacity: [0, 0.45, 0] }}
-            transition={{ delay: 1.95, duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.38),rgba(139,92,246,0.22),transparent_72%)] blur-xl"
+            initial={{ scale: 0.52, opacity: 0 }}
+            animate={{ scale: [0.52, 1.45, 1.8], opacity: [0, 0.42, 0] }}
+            transition={{ delay: 1.72, duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.38),rgba(139,92,246,0.22),transparent_72%)] blur-2xl"
           />
 
-          {/* NO diamond frame, NO circle, NO square, NO enclosing badge around AHV */}
-          <div className="relative z-10 flex flex-col items-center gap-8 text-center">
-            {/* Phase 3: Interconnected continuous-stroke AHV metallic chrome assembly */}
-            <div className="relative overflow-hidden px-4 py-2">
-              <svg
-                viewBox="0 0 116 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+          <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-8 text-center">
+            {/* Stage 2: 3D Metallic AHV Monogram with subtle formation rotation & light sweep */}
+            <motion.div
+              initial={{ rotateY: -22, rotateX: 10, scale: 0.92, opacity: 0.6 }}
+              animate={{ rotateY: 0, rotateX: 0, scale: 1, opacity: 1 }}
+              transition={{ delay: 0.65, duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformPerspective: 900 }}
+              className="relative overflow-hidden px-4 py-2"
+            >
+              <AhvLogoMark
+                variant="3d"
+                tone="dark"
+                animated
+                initials={initials}
+                label={initials}
                 className="h-16 w-auto drop-shadow-[0_0_28px_rgba(139,92,246,0.52)] sm:h-24"
-                aria-label="AHV"
+              />
+
+              {/* Thin violet-to-cyan light beam sweep across logo */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ x: "-135%" }}
+                animate={{ x: "155%" }}
+                transition={{ delay: 1.75, duration: 0.72, ease: "easeInOut" }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/4 skew-x-[-20deg] bg-gradient-to-r from-transparent via-[#22d3ee]/45 to-transparent"
+              />
+            </motion.div>
+
+            {/* Stage 3: Dimensional uppercase metallic bevelled full name (NO subtitle!) */}
+            <div className="relative overflow-hidden px-2 py-1">
+              <p
+                aria-label={fullName}
+                className="font-name intro-bevel-text flex flex-wrap justify-center text-[clamp(1.35rem,4.4vw,2.85rem)] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.2em]"
               >
-                <defs>
-                  <linearGradient
-                    id="sigChrome"
-                    gradientUnits="userSpaceOnUse"
-                    x1="8"
-                    y1="8"
-                    x2="108"
-                    y2="40"
-                  >
-                    <stop offset="0%" stopColor="#F8FAFC" />
-                    <stop offset="40%" stopColor="#C0C0C0" />
-                    <stop offset="72%" stopColor="#F8FAFC" />
-                    <stop offset="100%" stopColor="#8B5CF6" />
-                  </linearGradient>
-                  <linearGradient
-                    id="sigEnergy"
-                    gradientUnits="userSpaceOnUse"
-                    x1="14"
-                    y1="26"
-                    x2="68"
-                    y2="26"
-                  >
-                    <stop offset="0%" stopColor="#8B5CF6" />
-                    <stop offset="50%" stopColor="#C0C0C0" />
-                    <stop offset="100%" stopColor="#22D3EE" />
-                  </linearGradient>
-                </defs>
+                {fullName.split("").map((char, idx) => {
+                  const toneClass =
+                    words.length > 2 && idx > secondWordEnd
+                      ? "text-[#22d3ee]"
+                      : idx > firstWordLen
+                        ? "text-[#8b5cf6]"
+                        : "text-[#f8fafc]";
+                  return (
+                    <span key={`${char}-${idx}`} className="inline-block overflow-hidden">
+                      <motion.span
+                        className={`inline-block ${toneClass}`}
+                        initial={{ y: "112%", opacity: 0, rotateX: -35 }}
+                        animate={{ y: "0%", opacity: 1, rotateX: 0 }}
+                        transition={{
+                          delay: 1.88 + idx * 0.022,
+                          duration: 0.42,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
+                        {char === " " ? "\u00A0" : char}
+                      </motion.span>
+                    </span>
+                  );
+                })}
+              </p>
 
-                {/* A */}
-                <motion.path
-                  d="M8 40 L22 8 L36 40"
-                  stroke="url(#sigChrome)"
-                  strokeWidth="5.4"
-                  strokeLinecap="butt"
-                  strokeLinejoin="bevel"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: 1.05, duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
-                />
-                {/* Left spine of H */}
-                <motion.path
-                  d="M44 8 L44 40"
-                  stroke="url(#sigChrome)"
-                  strokeWidth="5.4"
-                  strokeLinecap="butt"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: 1.28, duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-                />
-                {/* Continuous energy crossbar bridging A & H */}
-                <motion.path
-                  d="M14.5 26 L68 26"
-                  stroke="url(#sigEnergy)"
-                  strokeWidth="4.6"
-                  strokeLinecap="butt"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: 1.4, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                />
-                {/* Shared right spine of H */}
-                <motion.path
-                  d="M68 8 L68 40"
-                  stroke="url(#sigChrome)"
-                  strokeWidth="5.4"
-                  strokeLinecap="butt"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: 1.5, duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                />
-                {/* Interconnected V linked seamlessly from H top-right */}
-                <motion.path
-                  d="M68 8 L88 40 L108 8"
-                  stroke="url(#sigChrome)"
-                  strokeWidth="5.4"
-                  strokeLinecap="butt"
-                  strokeLinejoin="bevel"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: 1.62, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
-
-              {/* Thin accent light beam sweeping across logo */}
+              {/* Soft moving metallic gradient sheen sweeping across the name */}
               <motion.span
                 aria-hidden="true"
                 initial={{ x: "-130%" }}
                 animate={{ x: "145%" }}
-                transition={{ delay: 1.98, duration: 0.72, ease: "easeInOut" }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/4 skew-x-[-20deg] bg-gradient-to-r from-transparent via-[#22d3ee]/45 to-transparent"
+                transition={{ delay: 2.6, duration: 0.9, ease: "easeInOut" }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/25 to-transparent"
               />
             </div>
 
-            {/* Phase 4: Character-by-character masked reveal of ARIPAKA HARSHA VARDHAN */}
-            <div className="flex flex-col items-center gap-3">
-              <p
-                aria-label={FULL_NAME}
-                className="font-name flex flex-wrap justify-center text-xl font-extrabold uppercase tracking-[0.14em] text-[#f8fafc] sm:text-4xl sm:tracking-[0.2em]"
-              >
-                {FULL_NAME.split("").map((char, idx) => (
-                  <span key={`${char}-${idx}`} className="inline-block overflow-hidden">
-                    <motion.span
-                      className={`inline-block ${idx >= 15 ? "text-[#22d3ee]" : idx >= 8 ? "text-[#8b5cf6]" : "text-[#f8fafc]"}`}
-                      initial={{ y: "110%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      transition={{
-                        delay: 2.15 + idx * 0.024,
-                        duration: 0.38,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    >
-                      {char === " " ? "\u00A0" : char}
-                    </motion.span>
-                  </span>
-                ))}
-              </p>
-
-              {/* Subtitle: AI & ML DEVELOPER */}
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 2.75, duration: 0.45, ease: "easeOut" }}
-                className="font-tech text-xs font-medium uppercase tracking-[0.3em] text-[#94a3b8] sm:text-sm"
-              >
-                AI &amp; ML DEVELOPER
-              </motion.p>
-            </div>
-
-            {/* Phase 5: Explicit Enter Portfolio button (waits 2s after completion if no click) */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: readyToEnter ? 1 : 0.72, y: 0 }}
-              transition={{ delay: readyToEnter ? 0 : 1.8, duration: 0.35 }}
-              className="flex flex-col items-center gap-2.5 pt-2"
+            {/* Stage 4: Minimal horizontal violet-to-cyan energy line (NO Enter button!) */}
+            <div
+              aria-hidden="true"
+              className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/10 sm:w-64"
             >
-              <button
-                type="button"
-                onClick={dismiss}
-                className={`relative inline-flex items-center gap-2 overflow-hidden rounded-full px-6 py-2.5 font-tech text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
-                  readyToEnter
-                    ? "border border-[#22d3ee] bg-[#8b5cf6]/25 text-[#f8fafc] shadow-[0_0_24px_rgba(34,211,238,0.35)] hover:bg-[#8b5cf6]/40"
-                    : "border border-white/15 bg-white/5 text-[#94a3b8] hover:border-[#8b5cf6] hover:text-[#f8fafc]"
-                }`}
-              >
-                Enter Portfolio
-              </button>
-              <div className="h-[2px] w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                {readyToEnter && (
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 2.0, ease: "linear" }}
-                    className="h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] to-[#22d3ee]"
-                  />
-                )}
-              </div>
-            </motion.div>
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{
+                  scaleX: showEnergyLine ? 1 : 0,
+                  opacity: showEnergyLine ? 1 : 0,
+                }}
+                transition={{
+                  duration: showEnergyLine ? 1.48 : 0.25,
+                  ease: "linear",
+                }}
+                className="h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#cbd5e1] to-[#22d3ee] shadow-[0_0_16px_rgba(34,211,238,0.8)]"
+              />
+            </div>
           </div>
         </motion.div>
       )}

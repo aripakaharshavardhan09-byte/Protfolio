@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "profile:photo": "node scripts/profile-photo.mjs",
     "assets:check": "node scripts/check-assets.mjs",
-    "links:check": "node scripts/check-links.mjs"
+    "links:check": "node scripts/check-links.mjs",
+    "resume:update": "node scripts/resume-update.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -36,6 +37,8 @@
     "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "mammoth": "^1.13.1",
+    "pdf-parse": "^2.4.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

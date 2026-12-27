@@ -1,0 +1,11 @@
+{
+  "activeResume": "Aripaka_Harsha_Vardhan_Resume.pdf",
+  "publishResume": true,
+  "publicResumePath": "/resume/Aripaka_Harsha_Vardhan_Resume.pdf",
+  "brand": {
+    "initials": "AHV",
+    "name": "Aripaka Harsha Vardhan"
+  },
+  "overridesPath": "resume/overrides.json",
+  "outputPath": "src/data/portfolio.json"
+}

@@ -30,6 +30,8 @@ export function SkillsSection() {
   const { motionEnabled } = usePreferences();
   const [filter, setFilter] = useState("All");
 
+  if (portfolio.skills.length === 0) return null;
+
   const filterLabels = [
     "All",
     ...portfolio.skills.map((s) => s.shortLabel ?? s.category),
@@ -44,7 +46,7 @@ export function SkillsSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative overflow-x-clip py-20 lg:py-28"
+      className="relative scroll-mt-24 overflow-x-clip py-16 sm:py-20 lg:py-24"
     >
       <SectionBackdrop variant="skills" />
       <LayoutContainer>

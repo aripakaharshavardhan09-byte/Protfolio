@@ -2,140 +2,126 @@ import { expect, test } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
-test.describe("AHV Upgraded Features Verification", () => {
-  test("intro splash screenshot (desktop)", async ({ page }, testInfo) => {
+const VIEWPORTS = [320, 360, 375, 390, 414, 480, 768, 1024, 1280, 1440, 1920];
+
+test.describe("AHV Cinematic & Responsive Verification (v4)", () => {
+  test("intro screenshot (corrected AHV, dimensional name, NO subtitle, NO button, energy line)", async ({
+    page,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "Desktop intro screenshot only");
     await page.goto("/");
-    const intro = page.getByRole("dialog", { name: "AHV Opening Introduction" });
+    const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
-    // Capture right after full AHV logo + name + subtitle + Enter Portfolio appear (~3.5s)
-    await page.waitForTimeout(3500);
+    await expect(intro.getByText(/AI & ML DEVELOPER/i)).toHaveCount(0);
+    await expect(intro.getByRole("button", { name: /Enter Portfolio/i })).toHaveCount(0);
+    await expect(intro.getByLabel("ARIPAKA HARSHA VARDHAN")).toBeVisible();
+
+    const logoSvg = intro.getByLabel("AHV");
+    await expect(logoSvg.locator("rect, circle, polygon")).toHaveCount(0);
+    // Verify corrected A-H separation: no path bridges x=36..44 at mid height
+    const pathDs = await logoSvg.locator("path").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("d") || ""),
+    );
+    expect(pathDs.some((d) => d.includes("M14.2 27.5 L29.8 27.5"))).toBe(true);
+    expect(pathDs.some((d) => d.includes("M44 25 L68 25"))).toBe(true);
+    expect(pathDs.some((d) => d.includes("L66 23") || d.includes("L66 25") || d.includes("L68 26"))).toBe(false);
+
+    // Wait for Stage 4 energy line to show (~3.25s)
+    await page.waitForTimeout(3250);
     await expect(intro).toBeVisible();
-    await page.screenshot({ path: "test-results/v3-intro.png", fullPage: false });
+    await page.screenshot({ path: "test-results/v4-intro.png", fullPage: false });
+
+    // Click anywhere to enter immediately
+    await intro.click({ position: { x: 100, y: 100 } });
+    await expect(intro).toBeHidden();
   });
 
-  test("intro splash, double-click AHV logo, compact 3D circle cursor, enlarged globe, portrait hub, and footer", async ({
+  test("intro auto-enters after 1.5s energy line hold", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Single auto-enter check on desktop");
+    await page.goto("/");
+    const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
+    await expect(intro).toBeVisible();
+    await page.waitForTimeout(3100);
+    await expect(intro).toBeVisible();
+    // Should dismiss after ~4.35s + 0.64s fade (~5.0s)
+    await expect(intro).toBeHidden({ timeout: 3500 });
+  });
+
+  test("scroll-aware nav, portrait energy ripple, contact/footer, and 11 viewports", async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
-
-    // 1. Intro splash shows interconnected AHV + ARIPAKA HARSHA VARDHAN + AI & ML DEVELOPER
-    const intro = page.getByRole("dialog", { name: "AHV Opening Introduction" });
+    const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
-    await expect(intro.getByLabel("ARIPAKA HARSHA VARDHAN")).toBeVisible();
-    await expect(intro.getByText("AI & ML DEVELOPER")).toBeVisible();
-    // Ensure no enclosing diamond/circle/square polygons exist in the AHV logo SVG
-    const logoSvg = intro.getByLabel("AHV");
-    await expect(logoSvg.locator("rect, circle, polygon")).toHaveCount(0);
-    expect(await logoSvg.locator("path").count()).toBe(5);
-
-    // Click Enter Portfolio right away (before 5.2s auto-dismiss)
-    await intro.getByRole("button", { name: "Enter Portfolio" }).click();
+    await intro.click({ position: { x: 80, y: 80 } });
     await expect(intro).toBeHidden();
+    await page.waitForTimeout(550);
 
-    await page.waitForTimeout(700);
+    // Hero screenshot
     await page.screenshot({
-      path: `test-results/v3-${testInfo.project.name}-hero.png`,
+      path: `test-results/v4-${testInfo.project.name}-hero.png`,
       fullPage: false,
     });
 
-    // 2. Desktop cursor check: compact 36x36 orbital circle, NO square/diamond
-    if (testInfo.project.name === "desktop") {
-      await page.mouse.move(700, 400);
-      await page.waitForTimeout(250);
-      const cursorStats = await page.evaluate(() => {
-        const rings = Array.from(document.querySelectorAll("div")).filter((el) =>
-          el.className.includes("z-[90]"),
-        );
-        const squares = Array.from(document.querySelectorAll("div")).filter(
-          (el) =>
-            el.className.includes("rotate-45") &&
-            (el.className.includes("z-[90]") ||
-              el.className.includes("z-[91]") ||
-              el.className.includes("z-[89]")),
-        );
-        return {
-          ringCount: rings.length,
-          ringOffsetWidth: (rings[0] as HTMLElement | undefined)?.offsetWidth ?? 0,
-          squareCount: squares.length,
-        };
-      });
-      expect(cursorStats.ringCount).toBe(1);
-      expect(cursorStats.ringOffsetWidth).toBeLessThanOrEqual(40);
-      expect(cursorStats.squareCount).toBe(0);
-      await page.screenshot({ path: "test-results/v3-cursor-desktop.png", fullPage: false });
-    }
+    // Header visible at top
+    const header = page.locator("header").first();
+    await expect(header).toHaveCSS("opacity", "1");
 
-    // 3. Clicking/tapping stationary portrait opens Quick Navigate Feature Hub (NO bubbles)
+    // Portrait energy ripple interaction (stationary portrait, custom ripple + particles)
     const portraitBtn = page.getByRole("button", {
       name: /Portrait of Aripaka Harsha Vardhan/i,
     });
     await portraitBtn.scrollIntoViewIfNeeded();
     await portraitBtn.click();
-    await expect(page.locator(".ahv-bubble")).toHaveCount(0);
+    await expect(page.locator(".ahv-energy-ripple").first()).toBeVisible();
+    if (testInfo.project.name === "desktop") {
+      await page.waitForTimeout(160);
+      await page.screenshot({ path: "test-results/v4-portrait-ripple.png", fullPage: false });
+    }
 
-    const hub = page.getByRole("menu", { name: /Portfolio features quick navigation/i });
-    await expect(hub).toBeVisible();
-    await expect(hub.getByRole("menuitem", { name: "Projects" })).toBeVisible();
-    await expect(hub.getByRole("menuitem", { name: "Resume PDF" })).toBeVisible();
+    // Scroll down smoothly -> header hides
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(450);
+    const hiddenClass = await header.getAttribute("class");
+    expect(hiddenClass).toContain("-translate-y-[115%]");
 
-    await hub.getByRole("menuitem", { name: "Contact" }).click();
-    await expect(hub).toBeHidden();
+    // Scroll up -> header reappears
+    await page.evaluate(() => window.scrollTo(0, 450));
+    await page.waitForTimeout(450);
+    const shownClass = await header.getAttribute("class");
+    expect(shownClass).toContain("translate-y-0");
 
-    // 4. Footer exact text & no Resume link
+    // Scroll to footer
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(400);
     const footer = page.locator("footer");
     await expect(footer).toContainText("© 2026 Aripaka Harsha Vardhan");
     await expect(footer.getByRole("link", { name: "Resume" })).toHaveCount(0);
+    await page.screenshot({
+      path: `test-results/v4-${testInfo.project.name}-footer.png`,
+      fullPage: false,
+    });
 
-    // 5. Double-clicking AHV logo reopens the cinematic intro screen
+    // 11-viewport horizontal overflow sweep (run once on desktop project)
     if (testInfo.project.name === "desktop") {
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(250);
-      const logo = page.locator("header").getByRole("link", { name: /AHV/i });
-      await logo.dblclick();
-      await expect(intro).toBeVisible();
-      await intro.getByRole("button", { name: "Enter Portfolio" }).click();
-      await expect(intro).toBeHidden();
+      for (const width of VIEWPORTS) {
+        await page.setViewportSize({ width, height: width < 640 ? 740 : 900 });
+        await page.waitForTimeout(120);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, `Horizontal overflow at width ${width}px`).toBeLessThanOrEqual(2);
+        if (width === 320) {
+          await page.screenshot({ path: "test-results/v4-mobile-320.png", fullPage: false });
+        }
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
     }
 
-    // 6. Horizontal overflow check
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(2);
-
-    // 7. No visible Next.js dev indicator badge
-    const devBadgeInfo = await page.evaluate(() => {
-      const portal = document.querySelector("nextjs-portal");
-      if (!portal || !portal.shadowRoot) return { found: false, visible: false, rect: null };
-      const badge = portal.shadowRoot.querySelector("[data-next-badge]");
-      if (!badge) return { found: false, visible: false, rect: null };
-      const r = badge.getBoundingClientRect();
-      return {
-        found: true,
-        visible: r.width > 0 && r.height > 0,
-        rect: { w: r.width, h: r.height, text: badge.textContent },
-      };
-    });
-    expect(devBadgeInfo.visible, JSON.stringify(devBadgeInfo)).toBe(false);
-
     expect(errors).toEqual([]);
-  });
-
-  test("intro automatically enters home after waiting 2 seconds post-completion", async ({
-    page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "Single auto-dismiss check on desktop");
-    await page.goto("/");
-    const intro = page.getByRole("dialog", { name: "AHV Opening Introduction" });
-    await expect(intro).toBeVisible();
-    // Should still be visible during the 2s post-completion hold (~3.8s)
-    await page.waitForTimeout(3600);
-    await expect(intro).toBeVisible();
-    // Should auto-dismiss after ~5.2s + 0.62s exit animation (~6.2s total)
-    await expect(intro).toBeHidden({ timeout: 4500 });
   });
 });

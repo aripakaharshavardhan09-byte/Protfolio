@@ -34,7 +34,7 @@ export function AboutSection() {
   const { motionEnabled } = usePreferences();
 
   return (
-    <section id="about" aria-labelledby="about-heading" className="relative overflow-x-clip py-20 lg:py-28">
+    <section id="about" aria-labelledby="about-heading" className="relative scroll-mt-24 overflow-x-clip py-16 sm:py-20 lg:py-24">
       <SectionBackdrop variant="about" />
       <LayoutContainer>
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
