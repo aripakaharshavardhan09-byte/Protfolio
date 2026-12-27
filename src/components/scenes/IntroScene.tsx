@@ -24,7 +24,7 @@ function createGlowSprite(): THREE.CanvasTexture | null {
   if (!ctx) return null;
   const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.32, "rgba(255,255,255,0.65)");
+  grad.addColorStop(0.32, "rgba(255,255,255,0.62)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -33,7 +33,89 @@ function createGlowSprite(): THREE.CanvasTexture | null {
   return tex;
 }
 
-/** Converts SVG polygon points (viewBox 144x56) into centered 3D Three.js Shape */
+/** Custom GLSL shader for sculptural liquid-metal obsidian ribbons */
+const RIBBON_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform float uSeed;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    float w1 = sin(p.x * 0.42 + uTime * 0.62 + uSeed) * 0.62;
+    float w2 = cos(p.x * 0.85 - uTime * 0.44 + p.y * 0.9 + uSeed) * 0.24;
+    float twist = sin(p.x * 0.24 + uTime * 0.3 + uSeed) * 0.42;
+    p.y += w1 + w2 * 0.55;
+    p.z += cos(p.x * 0.36 + uTime * 0.5 + uSeed) * 0.85 + p.y * twist * 0.25;
+
+    vec4 worldPos = modelMatrix * vec4(p, 1.0);
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const RIBBON_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uReveal;
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying vec2 vUv;
+
+  void main() {
+    vec3 n = normalize(vNormalW);
+    vec3 v = normalize(vViewDir);
+    float fresnel = pow(1.0 - max(abs(dot(n, v)), 0.0), 2.4);
+
+    // Moving studio specular band across liquid-metal surface
+    float band = pow(max(0.0, sin(vUv.x * 10.0 - uTime * 1.15) * 0.5 + 0.5), 5.0);
+    float edgeFade = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
+    float crossFade = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+
+    vec3 obsidian = vec3(0.035, 0.035, 0.065);
+    vec3 platinum = vec3(0.92, 0.95, 0.99);
+    vec3 tint = mix(uColorA, uColorB, vUv.x);
+
+    vec3 col = mix(obsidian, tint, fresnel * 0.82);
+    col += platinum * band * 0.38 * fresnel;
+    col += tint * band * 0.25;
+
+    float alpha = (0.28 + fresnel * 0.52) * edgeFade * crossFade * uReveal;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/** Custom GLSL shader for glowing holographic orbital energy trails */
+const TRAIL_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const TRAIL_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  varying vec2 vUv;
+
+  void main() {
+    float head = fract(uTime * 0.45);
+    float dist = min(abs(vUv.x - head), 1.0 - abs(vUv.x - head));
+    float pulse = exp(-dist * 11.0);
+    float baseLine = 0.08;
+    vec3 col = mix(uColorA, uColorB, vUv.x) * (0.55 + pulse * 2.2);
+    float alpha = (baseLine + pulse * 0.9) * uOpacity;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 function makeShape(points: Array<[number, number]>, scale = 0.044): THREE.Shape {
   const cx = 72.5;
   const cy = 28;
@@ -49,18 +131,19 @@ function makeShape(points: Array<[number, number]>, scale = 0.044): THREE.Shape 
 }
 
 const EXTRUDE_SETTINGS: THREE.ExtrudeGeometryOptions = {
-  depth: 0.16,
+  depth: 0.2,
   bevelEnabled: true,
-  bevelThickness: 0.11,
+  bevelThickness: 0.12,
   bevelSize: 0.032,
-  bevelSegments: 1,
+  bevelSegments: 2,
   curveSegments: 1,
 };
 
 interface PieceDef {
   id: string;
   points: Array<[number, number]>;
-  color: string;
+  frontColor: string;
+  sideColor: string;
   emissive: string;
   emissiveIntensity: number;
   zOffset: number;
@@ -69,6 +152,7 @@ interface PieceDef {
   delay: number;
 }
 
+// Finalized diamond-cut AHV monogram: A (no crossbar), H (internal bar only), connected H–V
 const LOGO_PIECES: PieceDef[] = [
   {
     id: "A",
@@ -80,13 +164,14 @@ const LOGO_PIECES: PieceDef[] = [
       [56, 45],
       [32, 4],
     ],
-    color: "#ffffff",
+    frontColor: "#ffffff",
+    sideColor: "#334155",
     emissive: "#f8fafc",
-    emissiveIntensity: 0.05,
+    emissiveIntensity: 0.04,
     zOffset: 0,
-    startPos: [-2.4, 0.7, 1.8],
-    startRot: [0.3, -0.65, -0.2],
-    delay: 0.1,
+    startPos: [-2.8, 0.85, 2.2],
+    startRot: [0.32, -0.7, -0.2],
+    delay: 0.45,
   },
   {
     id: "H-left",
@@ -96,13 +181,14 @@ const LOGO_PIECES: PieceDef[] = [
       [65.5, 45],
       [57, 45],
     ],
-    color: "#f1f5f9",
+    frontColor: "#f8fafc",
+    sideColor: "#2d3548",
     emissive: "#cbd5e1",
     emissiveIntensity: 0.04,
     zOffset: 0,
-    startPos: [-0.7, 1.8, 1.2],
-    startRot: [-0.35, 0.35, 0.14],
-    delay: 0.24,
+    startPos: [-0.8, 2.1, 1.5],
+    startRot: [-0.36, 0.36, 0.14],
+    delay: 0.58,
   },
   {
     id: "H-bar",
@@ -112,13 +198,14 @@ const LOGO_PIECES: PieceDef[] = [
       [86, 31.2],
       [65, 31.2],
     ],
-    color: "#e2e8f0",
+    frontColor: "#e2e8f0",
+    sideColor: "#2d3548",
     emissive: "#a78bfa",
     emissiveIntensity: 0.06,
     zOffset: -0.025,
-    startPos: [0, -0.15, 2.4],
+    startPos: [0, -0.2, 2.8],
     startRot: [0.55, 0, -0.08],
-    delay: 0.36,
+    delay: 0.72,
   },
   {
     id: "H-right",
@@ -128,13 +215,14 @@ const LOGO_PIECES: PieceDef[] = [
       [94, 45],
       [85.5, 45],
     ],
-    color: "#e2e8f0",
+    frontColor: "#e2e8f0",
+    sideColor: "#2d3548",
     emissive: "#8b5cf6",
     emissiveIntensity: 0.08,
     zOffset: 0,
-    startPos: [0.7, -1.7, 1.4],
-    startRot: [0.35, -0.3, -0.12],
-    delay: 0.29,
+    startPos: [0.85, -1.9, 1.5],
+    startRot: [0.35, -0.32, -0.12],
+    delay: 0.64,
   },
   {
     id: "V",
@@ -146,13 +234,14 @@ const LOGO_PIECES: PieceDef[] = [
       [137, 11],
       [112, 52],
     ],
-    color: "#c4b5fd",
+    frontColor: "#c4b5fd",
+    sideColor: "#312e81",
     emissive: "#8b5cf6",
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.16,
     zOffset: 0.005,
-    startPos: [2.4, 0.65, 1.9],
-    startRot: [-0.3, 0.65, 0.18],
-    delay: 0.42,
+    startPos: [2.8, 0.75, 2.1],
+    startRot: [-0.32, 0.7, 0.18],
+    delay: 0.76,
   },
 ];
 
@@ -163,296 +252,383 @@ function easeOutCubic(x: number) {
 function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
   const { size, viewport } = useThree();
   const groupRef = useRef<THREE.Group>(null);
-  const sweepLightRef = useRef<THREE.PointLight>(null);
+  const cyanSweepRef = useRef<THREE.PointLight>(null);
+  const violetSweepRef = useRef<THREE.PointLight>(null);
   const pieceRefs = useRef<Array<THREE.Mesh | null>>([]);
   const elapsedRef = useRef(0);
 
-  const geometries = useMemo(() => {
-    return LOGO_PIECES.map((piece) => {
-      const geo = new THREE.ExtrudeGeometry(makeShape(piece.points), EXTRUDE_SETTINGS);
+  const pieces = useMemo(() => {
+    return LOGO_PIECES.map((def) => {
+      const geo = new THREE.ExtrudeGeometry(makeShape(def.points), EXTRUDE_SETTINGS);
       geo.computeVertexNormals();
-      return geo;
+      const frontMat = new THREE.MeshPhysicalMaterial({
+        color: def.frontColor,
+        metalness: 0.98,
+        roughness: 0.1,
+        clearcoat: 1,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.85,
+        emissive: def.emissive,
+        emissiveIntensity: def.emissiveIntensity,
+      });
+      const sideMat = new THREE.MeshStandardMaterial({
+        color: def.sideColor,
+        metalness: 0.92,
+        roughness: 0.36,
+        envMapIntensity: 1.1,
+      });
+      return { def, geo, mats: [frontMat, sideMat] };
     });
   }, []);
 
   useEffect(() => {
     return () => {
-      geometries.forEach((g) => g.dispose());
+      pieces.forEach(({ geo, mats }) => {
+        geo.dispose();
+        mats.forEach((m) => m.dispose());
+      });
     };
-  }, [geometries]);
+  }, [pieces]);
 
-  // Exact logo world width is ~5.7 units at scale=1.0 -> fit cleanly inside viewport!
+  // Responsive world-space fitting for portrait mobile vs desktop
   const isPortrait = size.width / Math.max(size.height, 1) < 0.85;
   const maxLogoWorldWidth = isPortrait ? viewport.width * 0.78 : viewport.width * 0.36;
   const baseScale = Math.min(0.62, maxLogoWorldWidth / 5.75);
-  const baseY = isPortrait ? 0.52 : 0.44;
+  const baseY = isPortrait ? 0.5 : 0.44;
 
   useFrame((_, delta) => {
     elapsedRef.current += Math.min(delta, 0.05);
     const t = elapsedRef.current;
 
-    LOGO_PIECES.forEach((piece, i) => {
+    // 0.6s -> 1.5s Chrome Formation
+    pieces.forEach(({ def }, i) => {
       const mesh = pieceRefs.current[i];
       if (!mesh) return;
-      const p = easeOutCubic((t - piece.delay) / 1.15);
+      const p = easeOutCubic((t - def.delay) / 0.88);
       mesh.position.set(
-        piece.startPos[0] * (1 - p),
-        piece.startPos[1] * (1 - p),
-        piece.startPos[2] * (1 - p) - 0.08 + piece.zOffset,
+        def.startPos[0] * (1 - p),
+        def.startPos[1] * (1 - p),
+        def.startPos[2] * (1 - p) - 0.1 + def.zOffset,
       );
       mesh.rotation.set(
-        piece.startRot[0] * (1 - p),
-        piece.startRot[1] * (1 - p),
-        piece.startRot[2] * (1 - p),
+        def.startRot[0] * (1 - p),
+        def.startRot[1] * (1 - p),
+        def.startRot[2] * (1 - p),
       );
     });
 
     if (groupRef.current) {
-      const settle = easeOutCubic(t / 1.85);
-      groupRef.current.rotation.y = (1 - settle) * 0.24 + Math.sin(t * 0.7) * 0.02;
-      groupRef.current.rotation.x = (1 - settle) * -0.1;
-      const targetScale = exiting ? baseScale * 1.3 : baseScale * (0.94 + 0.06 * settle);
+      const settle = easeOutCubic((t - 0.4) / 1.35);
+      groupRef.current.rotation.y = (1 - settle) * 0.22 + Math.sin(t * 0.65) * 0.025;
+      groupRef.current.rotation.x = (1 - settle) * -0.09;
+      const targetScale = exiting ? baseScale * 1.34 : baseScale * (0.94 + 0.06 * settle);
       groupRef.current.scale.setScalar(targetScale);
       groupRef.current.position.y = baseY;
     }
 
-    // Sweeping diamond-edge studio highlight light across the chrome bevels
-    if (sweepLightRef.current) {
-      const sweep = Math.min(1, Math.max(0, (t - 1.2) / 1.45));
-      sweepLightRef.current.position.x = -4.2 + sweep * 8.4;
-      sweepLightRef.current.intensity = Math.sin(sweep * Math.PI) * 22;
+    // 1.5s -> 2.3s Dual Cyan & Violet Signature Light Sweep across individual diamond facets
+    const sweep = Math.min(1, Math.max(0, (t - 1.35) / 1.05));
+    if (cyanSweepRef.current) {
+      cyanSweepRef.current.position.x = -4.6 + sweep * 9.2;
+      cyanSweepRef.current.intensity = Math.sin(sweep * Math.PI) * 26;
+    }
+    if (violetSweepRef.current) {
+      violetSweepRef.current.position.x = 4.6 - sweep * 9.2;
+      violetSweepRef.current.intensity = Math.sin(sweep * Math.PI) * 20;
     }
   });
 
   return (
     <>
-      <pointLight ref={sweepLightRef} position={[-5, 1.4, 3.2]} color="#22d3ee" intensity={0} distance={14} decay={2} />
+      <pointLight ref={cyanSweepRef} position={[-4.5, 1.5, 3.0]} color="#22d3ee" intensity={0} distance={14} decay={2} />
+      <pointLight ref={violetSweepRef} position={[4.5, -0.8, 2.8]} color="#8b5cf6" intensity={0} distance={14} decay={2} />
       <group ref={groupRef} position={[0, baseY, 0]}>
-        {LOGO_PIECES.map((piece, i) => (
+        {pieces.map(({ def, geo, mats }, i) => (
           <mesh
-            key={piece.id}
+            key={def.id}
             ref={(el) => {
               pieceRefs.current[i] = el;
             }}
-            geometry={geometries[i]}
-          >
-            <meshPhysicalMaterial
-              color={piece.color}
-              metalness={0.96}
-              roughness={0.14}
-              clearcoat={1}
-              clearcoatRoughness={0.08}
-              reflectivity={1}
-              emissive={piece.emissive}
-              emissiveIntensity={piece.emissiveIntensity}
-            />
-          </mesh>
+            geometry={geo}
+            material={mats}
+          />
         ))}
       </group>
     </>
   );
 }
 
-function AwakeningEnvironment({ exiting }: { exiting: boolean }) {
+function ObsidianArchitecture({ exiting }: { exiting: boolean }) {
   const { size } = useThree();
-  const dustRef = useRef<THREE.Points>(null);
-  const netRef = useRef<THREE.Group>(null);
-  const shardsRef = useRef<THREE.Group>(null);
+  const motesRef = useRef<THREE.Points>(null);
+  const prismsRef = useRef<THREE.Group>(null);
+  const ribbonARef = useRef<THREE.Mesh>(null);
+  const ribbonBRef = useRef<THREE.Mesh>(null);
+  const trailARef = useRef<THREE.Mesh>(null);
+  const trailBRef = useRef<THREE.Mesh>(null);
   const elapsedRef = useRef(0);
   const sprite = useMemo(() => createGlowSprite(), []);
+
+  const ribbonMatA = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSeed: { value: 0.4 },
+          uReveal: { value: 0 },
+          uColorA: { value: new THREE.Color("#8b5cf6") },
+          uColorB: { value: new THREE.Color("#22d3ee") },
+        },
+        vertexShader: RIBBON_VERT,
+        fragmentShader: RIBBON_FRAG,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const ribbonMatB = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSeed: { value: 2.8 },
+          uReveal: { value: 0 },
+          uColorA: { value: new THREE.Color("#cbd5e1") },
+          uColorB: { value: new THREE.Color("#8b5cf6") },
+        },
+        vertexShader: RIBBON_VERT,
+        fragmentShader: RIBBON_FRAG,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const { trailGeoA, trailGeoB, trailMatA, trailMatB } = useMemo(() => {
+    const curveA = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.2, -0.6, -0.8),
+      new THREE.Vector3(-1.8, 1.5, 0.9),
+      new THREE.Vector3(1.6, -0.4, 1.2),
+      new THREE.Vector3(4.0, 1.1, -1.0),
+      new THREE.Vector3(-1.0, 0.9, -2.1),
+    ], true);
+    const curveB = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(3.8, -0.8, -1.0),
+      new THREE.Vector3(1.2, 1.7, 0.5),
+      new THREE.Vector3(-2.1, -0.5, 1.1),
+      new THREE.Vector3(-3.9, 1.2, -0.8),
+      new THREE.Vector3(0.8, -1.2, -1.8),
+    ], true);
+
+    return {
+      trailGeoA: new THREE.TubeGeometry(curveA, 96, 0.016, 6, true),
+      trailGeoB: new THREE.TubeGeometry(curveB, 96, 0.014, 6, true),
+      trailMatA: new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+          uColorA: { value: new THREE.Color("#22d3ee") },
+          uColorB: { value: new THREE.Color("#8b5cf6") },
+        },
+        vertexShader: TRAIL_VERT,
+        fragmentShader: TRAIL_FRAG,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      trailMatB: new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 1.7 },
+          uOpacity: { value: 0 },
+          uColorA: { value: new THREE.Color("#8b5cf6") },
+          uColorB: { value: new THREE.Color("#cbd5e1") },
+        },
+        vertexShader: TRAIL_VERT,
+        fragmentShader: TRAIL_FRAG,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    };
+  }, []);
+
+  const { motesPos, prisms } = useMemo(() => {
+    const rand = seeded(9021);
+    const count = 90;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (rand() - 0.5) * 14;
+      pos[i * 3 + 1] = (rand() - 0.5) * 8;
+      pos[i * 3 + 2] = -1.2 - rand() * 5.2;
+    }
+
+    const prismList = [
+      { pos: [-4.2, 1.8, -2.1] as [number, number, number], s: 0.44, speed: 0.25 },
+      { pos: [4.3, 1.6, -2.6] as [number, number, number], s: 0.52, speed: -0.2 },
+      { pos: [-3.4, -1.6, -1.9] as [number, number, number], s: 0.36, speed: 0.3 },
+      { pos: [3.6, -1.4, -2.4] as [number, number, number], s: 0.4, speed: -0.28 },
+      { pos: [-0.8, 2.5, -3.5] as [number, number, number], s: 0.32, speed: 0.22 },
+      { pos: [1.2, -2.2, -3.1] as [number, number, number], s: 0.34, speed: -0.24 },
+    ];
+    return { motesPos: pos, prisms: prismList };
+  }, []);
 
   useEffect(() => {
     return () => {
       sprite?.dispose();
+      ribbonMatA.dispose();
+      ribbonMatB.dispose();
+      trailGeoA.dispose();
+      trailGeoB.dispose();
+      trailMatA.dispose();
+      trailMatB.dispose();
     };
-  }, [sprite]);
-
-  const { initialPos, targetPos, count, netNodes, netLines, shards } = useMemo(() => {
-    const rand = seeded(7719);
-    const n = 130;
-    const init = new Float32Array(n * 3);
-    const tgt = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const r = 4.6 + rand() * 5.2;
-      const theta = rand() * Math.PI * 2;
-      const phi = Math.acos(2 * rand() - 1);
-      init[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      init[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.72;
-      init[i * 3 + 2] = r * Math.cos(phi) - 2.6;
-
-      tgt[i * 3] = (rand() - 0.5) * 6.8;
-      tgt[i * 3 + 1] = (rand() - 0.5) * 3.8;
-      tgt[i * 3 + 2] = (rand() - 0.5) * 2.4 - 1.8;
-    }
-
-    const nodeCount = 26;
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i < nodeCount; i++) {
-      pts.push(
-        new THREE.Vector3(
-          (rand() - 0.5) * 12,
-          (rand() - 0.5) * 7,
-          -2.8 - rand() * 4.2,
-        ),
-      );
-    }
-    const nn = new Float32Array(nodeCount * 3);
-    pts.forEach((p, idx) => {
-      nn[idx * 3] = p.x;
-      nn[idx * 3 + 1] = p.y;
-      nn[idx * 3 + 2] = p.z;
-    });
-    const segs: number[] = [];
-    for (let i = 0; i < nodeCount; i++) {
-      for (let j = i + 1; j < nodeCount; j++) {
-        if (pts[i].distanceTo(pts[j]) < 3.6) {
-          segs.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
-        }
-      }
-    }
-
-    const shardData = Array.from({ length: 14 }, (_, i) => ({
-      pos: [
-        (rand() - 0.5) * 9.5,
-        (rand() - 0.5) * 5.2,
-        -1.5 - rand() * 3.2,
-      ] as [number, number, number],
-      scale: 0.08 + rand() * 0.11,
-      speed: 0.35 + (i % 4) * 0.18,
-    }));
-
-    return {
-      initialPos: init,
-      targetPos: tgt,
-      count: n,
-      netNodes: nn,
-      netLines: new Float32Array(segs),
-      shards: shardData,
-    };
-  }, []);
-
-  const initialBuffer = useMemo(() => new Float32Array(initialPos), [initialPos]);
+  }, [sprite, ribbonMatA, ribbonMatB, trailGeoA, trailGeoB, trailMatA, trailMatB]);
 
   useFrame((state, delta) => {
     elapsedRef.current += Math.min(delta, 0.05);
     const t = elapsedRef.current;
 
-    const converge = easeOutCubic((t - 0.1) / 1.5);
-
-    if (dustRef.current) {
-      const attr = dustRef.current.geometry.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < count; i++) {
-        const ix = i * 3;
-        if (exiting) {
-          attr.setXYZ(i, attr.getX(i) * 1.04, attr.getY(i) * 1.04, attr.getZ(i));
-        } else {
-          const sx = initialPos[ix];
-          const sy = initialPos[ix + 1];
-          const sz = initialPos[ix + 2];
-          attr.setXYZ(
-            i,
-            sx + (targetPos[ix] - sx) * converge,
-            sy + (targetPos[ix + 1] - sy) * converge,
-            sz + (targetPos[ix + 2] - sz) * converge,
-          );
-        }
-      }
-      attr.needsUpdate = true;
-      dustRef.current.rotation.y = t * 0.08;
+    // 0 -> 0.6s Obsidian Awakening
+    const reveal = easeOutCubic(t / 0.75);
+    const rA = ribbonARef.current?.material as THREE.ShaderMaterial | undefined;
+    if (rA) {
+      rA.uniforms.uTime.value = t;
+      rA.uniforms.uReveal.value = exiting ? Math.max(0, reveal - 0.5) : reveal;
+    }
+    const rB = ribbonBRef.current?.material as THREE.ShaderMaterial | undefined;
+    if (rB) {
+      rB.uniforms.uTime.value = t * 0.92;
+      rB.uniforms.uReveal.value = exiting ? Math.max(0, reveal - 0.5) : reveal * 0.85;
     }
 
-    if (netRef.current) {
-      netRef.current.rotation.y = t * 0.035;
-      netRef.current.position.z = exiting ? 1.8 : Math.sin(t * 0.35) * 0.25;
+    // 1.5s -> 2.2s Holographic Energy Trails activate around AHV
+    const trailReveal = easeOutCubic((t - 1.25) / 0.75);
+    const tA = trailARef.current?.material as THREE.ShaderMaterial | undefined;
+    if (tA) {
+      tA.uniforms.uTime.value = t;
+      tA.uniforms.uOpacity.value = exiting ? 0 : trailReveal * 0.78;
+    }
+    const tB = trailBRef.current?.material as THREE.ShaderMaterial | undefined;
+    if (tB) {
+      tB.uniforms.uTime.value = t + 1.1;
+      tB.uniforms.uOpacity.value = exiting ? 0 : trailReveal * 0.62;
     }
 
-    if (shardsRef.current) {
-      shardsRef.current.rotation.z = t * 0.04;
-      shardsRef.current.children.forEach((child, idx) => {
-        child.rotation.x += delta * shards[idx].speed;
-        child.rotation.y += delta * shards[idx].speed * 0.8;
+    if (prismsRef.current) {
+      prismsRef.current.children.forEach((child, i) => {
+        child.rotation.x += delta * prisms[i].speed;
+        child.rotation.y += delta * prisms[i].speed * 0.85;
       });
     }
 
-    // Responsive camera depth for portrait mobile vs desktop
+    if (motesRef.current) {
+      motesRef.current.rotation.y = t * 0.028;
+    }
+
+    // Subtle pointer-responsive 3D parallax + responsive camera depth
     const isPortrait = size.width / Math.max(size.height, 1) < 0.85;
+    const targetX = exiting ? 0 : state.pointer.x * (isPortrait ? 0.14 : 0.42);
+    const targetY = exiting ? 0 : state.pointer.y * (isPortrait ? 0.1 : 0.22);
     const restZ = isPortrait ? 7.6 : 6.4;
-    const targetZ = exiting ? 3.5 : restZ - Math.min(0.45, t * 0.12);
-    state.camera.position.z += (targetZ - state.camera.position.z) * 0.08;
+    const targetZ = exiting ? 3.2 : restZ - Math.min(0.4, t * 0.09);
+
+    state.camera.position.x += (targetX - state.camera.position.x) * 0.05;
+    state.camera.position.y += (targetY - state.camera.position.y) * 0.05;
+    state.camera.position.z += (targetZ - state.camera.position.z) * 0.06;
+    state.camera.lookAt(0, 0.12, 0);
   });
 
   return (
     <>
-      <fog attach="fog" args={["#050508", 7, 17]} />
-      <ambientLight intensity={0.28} color="#cbd5e1" />
-      <directionalLight position={[-5, 6, 7]} intensity={3.2} color="#ffffff" />
-      <directionalLight position={[5, -2, 4]} intensity={2.2} color="#8b5cf6" />
-      <directionalLight position={[0, 4, -4]} intensity={1.8} color="#22d3ee" />
+      <fog attach="fog" args={["#050508", 6.5, 18]} />
+      <ambientLight intensity={0.34} color="#e2e8f0" />
+      <directionalLight position={[-5, 6, 8]} intensity={3.8} color="#ffffff" />
+      <directionalLight position={[5, -2, 5]} intensity={2.6} color="#8b5cf6" />
+      <directionalLight position={[0, 4, -4]} intensity={2.2} color="#22d3ee" />
 
-      {/* Offline studio reflections for crisp diamond-cut chrome bevels */}
+      {/* Offline studio environment for razor-sharp platinum/titanium reflections */}
       <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={4.8} position={[-6, 5, 7]} scale={[10, 4, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={3.6} position={[6, 2, 5]} scale={[6, 6, 1]} color="#a78bfa" />
-        <Lightformer form="rect" intensity={2.8} position={[0, -5, 4]} scale={[12, 2, 1]} color="#22d3ee" />
-        <Lightformer form="rect" intensity={2.5} position={[0, 7, 2]} scale={[14, 1.5, 1]} color="#f8fafc" />
+        <Lightformer form="rect" intensity={5.2} position={[-6, 5, 7]} scale={[10, 3.5, 1]} color="#ffffff" />
+        <Lightformer form="rect" intensity={3.8} position={[6, 1.5, 5]} scale={[6, 6, 1]} color="#8b5cf6" />
+        <Lightformer form="rect" intensity={3.2} position={[0, -4, 4]} scale={[14, 1.8, 1]} color="#22d3ee" />
+        <Lightformer form="rect" intensity={2.6} position={[0, 7, 1]} scale={[14, 1.4, 1]} color="#f8fafc" />
       </Environment>
 
-      <points ref={dustRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[initialBuffer, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          color="#22d3ee"
-          map={sprite ?? undefined}
-          alphaTest={0.02}
-          depthWrite={false}
-          size={0.17}
-          sizeAttenuation
-          transparent
-          opacity={0.7}
-        />
-      </points>
+      {/* Flowing liquid-metal GLSL ribbons */}
+      <mesh ref={ribbonARef} position={[0, 0.4, -3.2]} rotation={[0.18, -0.08, -0.08]} material={ribbonMatA}>
+        <planeGeometry args={[22, 3.2, 140, 22]} />
+      </mesh>
+      <mesh ref={ribbonBRef} position={[0, -1.0, -4.4]} rotation={[-0.22, 0.12, 0.06]} material={ribbonMatB}>
+        <planeGeometry args={[24, 2.8, 140, 20]} />
+      </mesh>
 
-      {/* Floating metallic diamond fragments */}
-      <group ref={shardsRef}>
-        {shards.map((s, idx) => (
-          <mesh key={idx} position={s.pos} scale={s.scale}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color={idx % 2 === 0 ? "#cbd5e1" : "#8b5cf6"}
-              metalness={0.92}
-              roughness={0.18}
-              transparent
-              opacity={0.62}
-            />
-          </mesh>
+      {/* Subtle obsidian black-glass horizon plane catching reflections */}
+      <mesh position={[0, -2.55, -2.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[30, 18]} />
+        <meshPhysicalMaterial
+          color="#050508"
+          metalness={0.92}
+          roughness={0.24}
+          clearcoat={1}
+          clearcoatRoughness={0.18}
+          transparent
+          opacity={0.72}
+        />
+      </mesh>
+
+      {/* Holographic GLSL curved energy trails orbiting AHV */}
+      <mesh ref={trailARef} geometry={trailGeoA} material={trailMatA} position={[0, 0.35, -0.25]} />
+      <mesh ref={trailBRef} geometry={trailGeoB} material={trailMatB} position={[0, 0.35, -0.35]} />
+
+      {/* Transparent dark glass prisms with crisp edge wireframes */}
+      <group ref={prismsRef}>
+        {prisms.map((p, idx) => (
+          <group key={idx} position={p.pos} scale={p.s}>
+            <mesh>
+              <octahedronGeometry args={[1, 0]} />
+              <meshPhysicalMaterial
+                color="#0f172a"
+                metalness={0.25}
+                roughness={0.08}
+                clearcoat={1}
+                clearcoatRoughness={0.05}
+                transparent
+                opacity={0.34}
+              />
+            </mesh>
+            <mesh scale={1.015}>
+              <octahedronGeometry args={[1, 0]} />
+              <meshBasicMaterial
+                color={idx % 2 === 0 ? "#22d3ee" : "#8b5cf6"}
+                wireframe
+                transparent
+                opacity={0.24}
+              />
+            </mesh>
+          </group>
         ))}
       </group>
 
-      {/* 3D Neural network structure */}
-      <group ref={netRef}>
-        <points>
-          <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[netNodes, 3]} />
-          </bufferGeometry>
-          <pointsMaterial
-            color="#8b5cf6"
-            map={sprite ?? undefined}
-            alphaTest={0.02}
-            depthWrite={false}
-            size={0.22}
-            sizeAttenuation
-            transparent
-            opacity={0.55}
-          />
-        </points>
-        <lineSegments>
-          <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[netLines, 3]} />
-          </bufferGeometry>
-          <lineBasicMaterial color="#8b5cf6" transparent opacity={0.24} />
-        </lineSegments>
-      </group>
+      {/* Restrained atmospheric dust motes */}
+      <points ref={motesRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[motesPos, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#cbd5e1"
+          map={sprite ?? undefined}
+          alphaTest={0.02}
+          depthWrite={false}
+          size={0.11}
+          sizeAttenuation
+          transparent
+          opacity={0.42}
+        />
+      </points>
     </>
   );
 }
@@ -469,16 +645,16 @@ export function IntroScene({
       <CanvasErrorBoundary fallback={null}>
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0, 6.6], fov: 44 }}
+          camera={{ position: [0, 0, 6.4], fov: 44 }}
           gl={{
             antialias: true,
             alpha: true,
             powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.15,
+            toneMappingExposure: 1.18,
           }}
         >
-          <AwakeningEnvironment exiting={exiting} />
+          <ObsidianArchitecture exiting={exiting} />
           {show3dLogo && <ExtrudedAhvLogo exiting={exiting} />}
         </Canvas>
       </CanvasErrorBoundary>

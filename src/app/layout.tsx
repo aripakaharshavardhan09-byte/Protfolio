@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Manrope, Sora, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Manrope, Michroma, Sora, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
@@ -32,6 +32,13 @@ const manrope = Manrope({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const michroma = Michroma({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-michroma",
   display: "swap",
 });
 
@@ -78,7 +85,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme={portfolio.site.defaultTheme}
-      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} ${michroma.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text)]">

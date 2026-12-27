@@ -14,11 +14,11 @@ test.describe("AHV 3D Diamond-Cut Opening & Portfolio Verification (v5)", () => 
     await expect(intro.getByText(/AI & ML DEVELOPER/i)).toHaveCount(0);
     await expect(intro.getByRole("button", { name: /Enter Portfolio/i })).toHaveCount(0);
 
-    // Wait until 3D pieces lock into place + dimensional name finishes + energy line shines (~3.1s)
-    await page.waitForTimeout(3100);
+    // Capture live Obsidian Chrome 3D sculpture + liquid-metal ribbons + Michroma name (~2.7s)
+    await page.waitForTimeout(2700);
     await expect(intro).toBeVisible();
     await page.screenshot({
-      path: `test-results/v5-intro-${testInfo.project.name}.png`,
+      path: `test-results/v6-intro-${testInfo.project.name}.png`,
       fullPage: false,
     });
     // Wait gracefully for auto-enter or dismiss via Escape without racing click stability

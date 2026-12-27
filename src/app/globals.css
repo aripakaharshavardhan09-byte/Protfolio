@@ -112,6 +112,10 @@ h4,
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+.font-michroma {
+  font-family: var(--font-michroma), var(--font-space-grotesk), ui-sans-serif, sans-serif;
+}
+
 .gradient-accent-text {
   background: linear-gradient(120deg, var(--text) 10%, var(--violet) 52%, var(--cyan) 98%);
   -webkit-background-clip: text;
@@ -195,28 +199,35 @@ h4,
     0 10px 30px rgba(139, 92, 246, 0.28);
 }
 
-.intro-letter-silver {
-  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 52%, #64748b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(248, 250, 252, 0.22));
+/* Sculpted 3D extruded titanium + platinum bevelled Michroma letterforms */
+.obsidian-3d-extrude {
+  color: #334155;
+  text-shadow:
+    0 1px 0 #1e293b,
+    0 2px 0 #0f172a,
+    0 3px 0 #050508,
+    0 6px 14px rgba(5, 5, 8, 0.92);
 }
 
-.intro-letter-violet {
-  background: linear-gradient(180deg, #f5f3ff 0%, #a78bfa 48%, #6d28d9 100%);
-  -webkit-background-clip: text;
+.obsidian-letter-platinum {
+  background-image: linear-gradient(175deg, #ffffff 0%, #f1f5f9 26%, #94a3b8 54%, #e2e8f0 78%, #64748b 100%);
   background-clip: text;
+  -webkit-background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(139, 92, 246, 0.36));
 }
 
-.intro-letter-cyan {
-  background: linear-gradient(180deg, #ecfeff 0%, #22d3ee 52%, #0284c7 100%);
-  -webkit-background-clip: text;
+.obsidian-letter-violet {
+  background-image: linear-gradient(175deg, #f5f3ff 0%, #ddd6fe 24%, #8b5cf6 58%, #c4b5fd 82%, #4c1d95 100%);
   background-clip: text;
+  -webkit-background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(5, 5, 8, 0.85)) drop-shadow(0 6px 18px rgba(34, 211, 238, 0.36));
+}
+
+.obsidian-letter-cyan {
+  background-image: linear-gradient(175deg, #ecfeff 0%, #cffafe 24%, #22d3ee 58%, #67e8f9 82%, #0e7490 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 /* Custom portrait 3D energy ripple & translucent bubble particles */
