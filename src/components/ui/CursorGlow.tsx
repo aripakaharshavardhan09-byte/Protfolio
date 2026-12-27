@@ -31,6 +31,7 @@ export function CursorGlow() {
     let angle = 0;
     let hovering = false;
     let pressing = false;
+    let initialized = false;
     let rafId = 0;
 
     const tick = () => {
@@ -62,6 +63,11 @@ export function CursorGlow() {
     const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
+      if (!initialized) {
+        cx = tx;
+        cy = ty;
+        initialized = true;
+      }
       glow.style.opacity = "1";
       outerRing.style.opacity = "1";
       shape.style.opacity = "1";
