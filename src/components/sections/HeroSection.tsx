@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, Download, MapPin } from "lucide-react";
+import { ArrowDownRight, MapPin } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { GlassButton } from "@/components/ui/GlassButton";
@@ -50,25 +50,15 @@ export function HeroSection() {
                 "Building intelligent AI retrieval systems, full-stack web platforms, and real-time interactive 3D experiences."}
             </p>
 
-            {/* 4. Availability status FIRST, 5. Location directly BELOW */}
-            <div className="flex flex-col gap-2 pt-1 text-sm">
-              <p className="inline-flex w-fit items-center gap-2 font-tech text-xs font-medium text-[var(--cyan)] sm:text-[13px]">
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--cyan)] shadow-[0_0_8px_#22d3ee]"
-                  aria-hidden="true"
-                />
-                <span>{portfolio.profile.availability}</span>
+            {/* 4. Location */}
+            {portfolio.site.showLocation && portfolio.profile.location && (
+              <p className="inline-flex w-fit items-center gap-2 pt-1 text-xs text-[var(--muted)] sm:text-sm">
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--violet)]" aria-hidden="true" />
+                <span>{portfolio.profile.location}</span>
               </p>
+            )}
 
-              {portfolio.site.showLocation && portfolio.profile.location && (
-                <p className="inline-flex w-fit items-center gap-2 text-xs text-[var(--muted)] sm:text-sm">
-                  <MapPin className="h-4 w-4 shrink-0 text-[var(--violet)]" aria-hidden="true" />
-                  <span>{portfolio.profile.location}</span>
-                </p>
-              )}
-            </div>
-
-            {/* 6. Primary action buttons */}
+            {/* 5. Primary action button */}
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
               {portfolio.projects.length > 0 && (
                 <GlassButton
@@ -81,17 +71,6 @@ export function HeroSection() {
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                     aria-hidden="true"
                   />
-                </GlassButton>
-              )}
-              {portfolio.profile.resumePath && (
-                <GlassButton
-                  href={portfolio.profile.resumePath}
-                  download
-                  variant="secondary"
-                  className="w-full justify-center px-6 py-3 sm:w-auto"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Download Resume</span>
                 </GlassButton>
               )}
             </div>

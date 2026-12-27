@@ -46,7 +46,7 @@ export function ContactSection() {
                 <SectionHeading
                   id="contact-heading"
                   title="Let's connect"
-                  description={portfolio.profile.availability}
+                  description={portfolio.profile.availability || undefined}
                 />
 
                 <div className="flex flex-col gap-3 text-sm text-[var(--muted)] sm:text-base">

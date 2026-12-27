@@ -66,6 +66,10 @@ test.describe("AHV 3D Diamond-Cut Opening & Portfolio Verification (v5)", () => 
       fullPage: false,
     });
 
+    // Verify availability line and Hero Download Resume button are removed
+    await expect(page.getByText(/Seeking internship opportunities/i)).toHaveCount(0);
+    await expect(page.locator("#home").getByRole("link", { name: /Download Resume/i })).toHaveCount(0);
+
     // Portrait energy ripple check
     const portraitBtn = page.getByRole("button", {
       name: /Portrait of Aripaka Harsha Vardhan/i,

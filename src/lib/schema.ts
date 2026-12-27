@@ -120,7 +120,7 @@ export const PortfolioSchema = z.object({
     github: z.string().url().startsWith("https://").or(z.literal("")),
     website: httpsUrlOrNull.optional(),
     summary: z.string().min(1),
-    availability: z.string().min(1),
+    availability: z.string().optional().default(""),
     photo: z.object({
       src: safeAssetPath.nullable(),
       cutoutSrc: safeAssetPath.nullable().optional(),
