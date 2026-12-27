@@ -20,7 +20,13 @@ export function Portrait({
   overridePosition,
 }: PortraitProps) {
   const [failed, setFailed] = useState(false);
-  const src = overrideSrc !== undefined ? overrideSrc : portfolio.profile.photo.src;
+  const versionSuffix = portfolio.profile.photo.updatedAt
+    ? `?v=${portfolio.profile.photo.updatedAt}`
+    : "";
+  const defaultSrc = portfolio.profile.photo.src
+    ? `${portfolio.profile.photo.src}${versionSuffix}`
+    : null;
+  const src = overrideSrc !== undefined ? overrideSrc : defaultSrc;
   const objectPosition = overridePosition ?? portfolio.profile.photo.objectPosition;
   const showImage = Boolean(src) && !failed;
 

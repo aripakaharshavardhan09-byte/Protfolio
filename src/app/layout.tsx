@@ -6,6 +6,7 @@ import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { CinematicScene } from "@/components/scenes/CinematicScene";
 import { CursorGlow } from "@/components/ui/CursorGlow";
+import { IntroSplash } from "@/components/ui/IntroSplash";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { getSiteBaseUrl, portfolio } from "@/lib/portfolio";
 import "./globals.css";
@@ -86,6 +87,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <PreferencesProvider>
+          <IntroSplash />
           <ScrollProgress />
           <CinematicScene />
           <CursorGlow />

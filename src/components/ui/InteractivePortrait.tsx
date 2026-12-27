@@ -1,8 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { portfolio } from "@/lib/portfolio";
+
+const GlobeBehindPortrait = dynamic(
+  () =>
+    import("@/components/scenes/GlobeBehindPortrait").then(
+      (m) => m.GlobeBehindPortrait,
+    ),
+  { ssr: false },
+);
 
 interface Bubble {
   id: number;
@@ -25,6 +34,7 @@ interface Ripple {
 export function InteractivePortrait() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [failed, setFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const timersRef = useRef<number[]>([]);
@@ -95,7 +105,11 @@ export function InteractivePortrait() {
     }
   };
 
-  const cutoutSrc = portfolio.profile.photo.cutoutSrc ?? portfolio.profile.photo.src;
+  const versionSuffix = portfolio.profile.photo.updatedAt
+    ? `?v=${portfolio.profile.photo.updatedAt}`
+    : "";
+  const rawCutout = portfolio.profile.photo.cutoutSrc ?? portfolio.profile.photo.src;
+  const cutoutSrc = rawCutout ? `${rawCutout}${versionSuffix}` : null;
 
   const toneGradient: Record<Bubble["tone"], string> = {
     violet:
@@ -114,29 +128,33 @@ export function InteractivePortrait() {
       aria-label="Portrait of Aripaka Harsha Vardhan — click or tap to release translucent bubbles"
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
-      className="relative flex w-full max-w-[430px] cursor-pointer select-none justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)] sm:max-w-[470px] lg:max-w-[500px]"
+      className="relative flex w-full max-w-[360px] cursor-pointer select-none items-end justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)] sm:max-w-[440px] lg:max-w-[480px]"
     >
-      {/* Static soft ambient violet/cyan aura behind silhouette (NO frame, NO motion) */}
+      {/* Centered wireframe AI globe directly behind the portrait across all breakpoints */}
+      <GlobeBehindPortrait />
+
+      {/* Soft static violet/cyan ambient aura centered behind the portrait */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[44%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[95px] sm:h-[440px] sm:w-[440px]"
+        className="pointer-events-none absolute left-1/2 top-[48%] z-0 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[95px] sm:h-[400px] sm:w-[400px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(139,92,246,0.36) 0%, rgba(59,130,246,0.2) 44%, rgba(34,211,238,0.14) 72%, transparent 100%)",
+            "radial-gradient(circle, rgba(139,92,246,0.32) 0%, rgba(59,130,246,0.16) 44%, rgba(34,211,238,0.12) 72%, transparent 100%)",
         }}
       />
 
       {/* Completely stationary frameless cutout portrait */}
       <div className="relative z-10 aspect-[833/1200] w-full">
-        {cutoutSrc && (
+        {cutoutSrc && !failed ? (
           <Image
             src={cutoutSrc}
             alt={portfolio.profile.photo.alt}
             fill
             priority
             draggable={false}
-            sizes="(max-width: 640px) 88vw, (max-width: 1024px) 460px, 500px"
-            className="pointer-events-none object-contain object-bottom drop-shadow-[0_0_24px_rgba(139,92,246,0.3)] drop-shadow-[0_0_48px_rgba(34,211,238,0.14)]"
+            onError={() => setFailed(true)}
+            sizes="(max-width: 640px) 84vw, (max-width: 1024px) 440px, 480px"
+            className="pointer-events-none object-contain object-bottom drop-shadow-[0_0_24px_rgba(139,92,246,0.28)] drop-shadow-[0_0_46px_rgba(34,211,238,0.14)]"
             style={{
               WebkitMaskImage:
                 "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
@@ -144,10 +162,16 @@ export function InteractivePortrait() {
                 "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
             }}
           />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <span className="font-name text-6xl font-bold tracking-[0.14em] text-[var(--violet)]">
+              {portfolio.profile.photo.fallbackInitials}
+            </span>
+          </div>
         )}
       </div>
 
-      {/* Tap/Click ripple rings */}
+      {/* Tap/Click ripple rings + translucent 3D bubbles */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-visible">
         {ripples.map((r) => (
           <span
@@ -156,8 +180,6 @@ export function InteractivePortrait() {
             style={{ left: r.x, top: r.y }}
           />
         ))}
-
-        {/* Translucent 3D-shaded bubbles radiating gently outward and upward */}
         {bubbles.map((b) => (
           <span
             key={b.id}

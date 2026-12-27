@@ -24,7 +24,7 @@ export function HeroSection() {
             {/* 1. Capital block name in Space Grotesk Bold */}
             <h1
               id="hero-heading"
-              className="font-name text-[clamp(2.35rem,5vw,4.55rem)] font-bold uppercase tracking-[-0.025em] leading-[1.02] text-[var(--text)]"
+              className="font-name text-[clamp(2rem,4.9vw,4.55rem)] font-bold uppercase tracking-[-0.025em] leading-[1.03] text-[var(--text)]"
             >
               <span className="block">ARIPAKA</span>
               <span className="gradient-accent-text block sm:whitespace-nowrap">

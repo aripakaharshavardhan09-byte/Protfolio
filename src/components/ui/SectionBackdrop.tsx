@@ -7,15 +7,15 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.42]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.26]"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(139,92,246,0.28) 1px, transparent 1px), linear-gradient(to right, rgba(34,211,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(139,92,246,0.06) 1px, transparent 1px)",
-          backgroundSize: "40px 40px, 80px 80px, 80px 80px",
+            "radial-gradient(rgba(139,92,246,0.32) 1px, transparent 1px), linear-gradient(125deg, rgba(34,211,238,0.06) 1px, transparent 1px)",
+          backgroundSize: "48px 48px, 96px 96px",
           WebkitMaskImage:
-            "radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%)",
+            "radial-gradient(ellipse 82% 72% at 50% 45%, #000 28%, transparent 100%)",
           maskImage:
-            "radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%)",
+            "radial-gradient(ellipse 82% 72% at 50% 45%, #000 28%, transparent 100%)",
         }}
       />
     );
@@ -25,32 +25,32 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
     return (
       <svg
         aria-hidden="true"
-        viewBox="0 0 1440 260"
+        viewBox="0 0 1440 240"
         preserveAspectRatio="none"
-        className="animate-wave-shift pointer-events-none absolute bottom-0 left-0 z-0 h-56 w-[108%] opacity-[0.36]"
+        className="animate-wave-shift pointer-events-none absolute bottom-0 left-0 z-0 h-52 w-[108%] opacity-[0.24]"
         fill="none"
       >
         <path
-          d="M0 140 C240 40, 480 240, 720 130 C960 20, 1200 220, 1440 120"
+          d="M0 130 C260 35, 500 225, 760 120 C1020 15, 1220 205, 1440 115"
           stroke="url(#aboutWaveA)"
-          strokeWidth="1.5"
+          strokeWidth="1.2"
         />
         <path
-          d="M0 185 C300 95, 560 250, 840 160 C1100 75, 1280 210, 1440 155"
+          d="M0 175 C320 90, 560 235, 860 155 C1120 75, 1290 200, 1440 150"
           stroke="url(#aboutWaveB)"
-          strokeWidth="1.2"
-          strokeDasharray="6 6"
+          strokeWidth="1"
+          strokeDasharray="6 8"
         />
         <defs>
           <linearGradient id="aboutWaveA" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.1" />
-            <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.1" />
+            <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.08" />
+            <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.08" />
           </linearGradient>
           <linearGradient id="aboutWaveB" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.1" />
-            <stop offset="50%" stopColor="#8b5cf6" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#c0c0c0" stopOpacity="0.15" />
+            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.08" />
+            <stop offset="50%" stopColor="#8b5cf6" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#c0c0c0" stopOpacity="0.12" />
           </linearGradient>
         </defs>
       </svg>
@@ -61,15 +61,16 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.36]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.22]"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(34,211,238,0.34) 1.2px, transparent 1.2px)",
-          backgroundSize: "48px 48px",
+            "radial-gradient(rgba(34,211,238,0.34) 1px, transparent 1px), radial-gradient(rgba(139,92,246,0.22) 1px, transparent 1px)",
+          backgroundSize: "52px 52px, 104px 104px",
+          backgroundPosition: "0 0, 26px 26px",
           WebkitMaskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 100%)",
+            "radial-gradient(ellipse 74% 68% at 50% 50%, #000 26%, transparent 100%)",
           maskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent 100%)",
+            "radial-gradient(ellipse 74% 68% at 50% 50%, #000 26%, transparent 100%)",
         }}
       />
     );
@@ -81,17 +82,17 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
         aria-hidden="true"
         viewBox="0 0 1200 420"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.34]"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.22]"
         fill="none"
       >
-        <g stroke="#8b5cf6" strokeWidth="1" className="animate-data-dash" strokeDasharray="10 14">
-          <path d="M0 70 H260 L320 130 H1200" />
-          <path d="M0 240 H540 L600 180 H1200" stroke="#22d3ee" />
-          <path d="M0 360 H820 L880 300 H1200" />
+        <g stroke="#8b5cf6" strokeWidth="1" className="animate-data-dash" strokeDasharray="10 16">
+          <path d="M0 72 H280 L336 128 H1200" />
+          <path d="M0 246 H560 L616 190 H1200" stroke="#22d3ee" />
+          <path d="M0 364 H820 L876 308 H1200" />
         </g>
-        <circle cx="320" cy="130" r="3.5" fill="#8b5cf6" />
-        <circle cx="600" cy="180" r="3.5" fill="#22d3ee" />
-        <circle cx="880" cy="300" r="3.5" fill="#c0c0c0" />
+        <circle cx="336" cy="128" r="3" fill="#8b5cf6" />
+        <circle cx="616" cy="190" r="3" fill="#22d3ee" />
+        <circle cx="876" cy="308" r="3" fill="#c0c0c0" />
       </svg>
     );
   }
@@ -100,11 +101,11 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.32]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.18]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(139,92,246,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.14) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
+            "linear-gradient(45deg, rgba(139,92,246,0.16) 1px, transparent 1px), linear-gradient(-45deg, rgba(34,211,238,0.12) 1px, transparent 1px)",
+          backgroundSize: "68px 68px",
           WebkitMaskImage:
             "linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%)",
           maskImage:
@@ -117,10 +118,10 @@ export function SectionBackdrop({ variant }: SectionBackdropProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.38]"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.26]"
       style={{
         background:
-          "radial-gradient(ellipse 65% 55% at 50% 60%, rgba(139,92,246,0.28), rgba(34,211,238,0.12) 45%, transparent 78%)",
+          "radial-gradient(ellipse 62% 52% at 50% 60%, rgba(139,92,246,0.28), rgba(34,211,238,0.12) 45%, transparent 78%)",
       }}
     />
   );

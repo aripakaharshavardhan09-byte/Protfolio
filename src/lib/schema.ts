@@ -102,13 +102,14 @@ export const PortfolioSchema = z.object({
     availability: z.string().min(1),
     photo: z.object({
       src: safeAssetPath.nullable(),
-      cutoutSrc: safeAssetPath.optional(),
+      cutoutSrc: safeAssetPath.nullable().optional(),
       targetPath: safeAssetPath,
       alt: z.string().min(1),
       objectPosition: z
         .string()
         .regex(/^\d{1,3}% \d{1,3}%$/, "objectPosition must look like '50% 20%'"),
       fallbackInitials: z.string().min(1).max(4),
+      updatedAt: z.number().optional(),
     }),
     resumePath: safeAssetPath,
   }),

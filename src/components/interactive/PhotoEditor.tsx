@@ -157,16 +157,18 @@ export function PhotoEditor({ initialSrc, initialPosition }: PhotoEditorProps) {
         </Link>
       </div>
 
-      <header className="space-y-2 border-b border-[var(--border)] pb-6">
-        <span className="inline-flex rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-amber-300">
+      <header className="space-y-2 border-b border-[var(--glass-rim)] pb-6">
+        <span className="inline-flex rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-0.5 font-tech text-[11px] uppercase tracking-wider text-amber-300">
           Development Only · Loopback Protected
         </span>
-        <h1 className="font-display text-3xl font-bold text-[var(--text)]">
+        <h1 className="font-heading text-3xl font-bold text-[var(--text)]">
           Local Profile Photo Editor
         </h1>
         <p className="text-sm text-[var(--muted)]">
-          Upload a JPEG, PNG, or WebP portrait (max 5 MB). Saved files are auto-oriented, resized up to 1200 px, EXIF-stripped, encoded as optimized WebP, and written locally to{" "}
-          <code className="font-mono text-xs text-[var(--text-secondary)]">public/images/profile.webp</code>.
+          Upload a JPEG, PNG, or WebP portrait (max 5 MB). Saved files are auto-oriented, resized, metadata-stripped, encoded to WebP, and persisted locally to{" "}
+          <code className="font-tech text-xs text-[var(--text)]">public/images/profile.webp</code>
+          {" "}plus an updated transparent hero cutout{" "}
+          <code className="font-tech text-xs text-[var(--text)]">public/images/profile-cutout.webp</code>.
           This route and API return HTTP 404 in production.
         </p>
       </header>

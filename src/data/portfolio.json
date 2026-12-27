@@ -26,7 +26,8 @@
       "targetPath": "/images/profile.webp",
       "alt": "Portrait of Aripaka Harsha Vardhan",
       "objectPosition": "50% 20%",
-      "fallbackInitials": "AHV"
+      "fallbackInitials": "AHV",
+      "updatedAt": 1798372577017
     },
     "resumePath": "/resume/Aripaka_Harsha_Vardhan_Resume.pdf"
   },
@@ -44,53 +45,88 @@
       "category": "Programming Languages",
       "shortLabel": "Languages",
       "items": [
-        { "name": "Python" },
-        { "name": "JavaScript" },
-        { "name": "Java", "level": "Basics" }
+        {
+          "name": "Python"
+        },
+        {
+          "name": "JavaScript"
+        },
+        {
+          "name": "Java",
+          "level": "Basics"
+        }
       ]
     },
     {
       "category": "Frontend Development",
       "shortLabel": "Frontend",
       "items": [
-        { "name": "HTML" },
-        { "name": "CSS" },
-        { "name": "React.js" }
+        {
+          "name": "HTML"
+        },
+        {
+          "name": "CSS"
+        },
+        {
+          "name": "React.js"
+        }
       ]
     },
     {
       "category": "Backend Development",
       "shortLabel": "Backend",
       "items": [
-        { "name": "Node.js" },
-        { "name": "Express.js" },
-        { "name": "REST APIs" }
+        {
+          "name": "Node.js"
+        },
+        {
+          "name": "Express.js"
+        },
+        {
+          "name": "REST APIs"
+        }
       ]
     },
     {
       "category": "Databases",
       "shortLabel": "Databases",
       "items": [
-        { "name": "MongoDB" },
-        { "name": "Neon DB" }
+        {
+          "name": "MongoDB"
+        },
+        {
+          "name": "Neon DB"
+        }
       ]
     },
     {
       "category": "AI/ML Fundamentals",
       "shortLabel": "AI / ML",
       "items": [
-        { "name": "Machine Learning" },
-        { "name": "Large Language Models (LLMs)" },
-        { "name": "Retrieval-Augmented Generation (RAG)" }
+        {
+          "name": "Machine Learning"
+        },
+        {
+          "name": "Large Language Models (LLMs)"
+        },
+        {
+          "name": "Retrieval-Augmented Generation (RAG)"
+        }
       ]
     },
     {
       "category": "Tools",
       "shortLabel": "Tools",
       "items": [
-        { "name": "Git" },
-        { "name": "GitHub" },
-        { "name": "Docker" }
+        {
+          "name": "Git"
+        },
+        {
+          "name": "GitHub"
+        },
+        {
+          "name": "Docker"
+        }
       ]
     }
   ],
@@ -117,7 +153,11 @@
       "name": "Warehouse Pro",
       "subtitle": "SmartFulfill X — AI-Powered 3D Warehouse Management System",
       "featured": true,
-      "categories": ["AI/ML", "Full Stack", "3D"],
+      "categories": [
+        "AI/ML",
+        "Full Stack",
+        "3D"
+      ],
       "stack": [
         "Next.js",
         "React",
@@ -159,7 +199,10 @@
       "name": "CHATBOT+",
       "subtitle": "AI Document Intelligence Platform",
       "featured": false,
-      "categories": ["AI/ML", "Full Stack"],
+      "categories": [
+        "AI/ML",
+        "Full Stack"
+      ],
       "stack": [
         "React",
         "TypeScript",
@@ -204,7 +247,9 @@
       "name": "SpinClean",
       "subtitle": "Laundry Service Platform",
       "featured": false,
-      "categories": ["Full Stack"],
+      "categories": [
+        "Full Stack"
+      ],
       "stack": [
         "Next.js",
         "React",
@@ -255,7 +300,10 @@
       "name": "NEON RUSH ARENA",
       "subtitle": "Multiplayer 3D Racing Game",
       "featured": false,
-      "categories": ["3D", "Real-Time"],
+      "categories": [
+        "3D",
+        "Real-Time"
+      ],
       "stack": [
         "JavaScript",
         "Three.js",
@@ -298,7 +346,10 @@
       "name": "Student Academic Management System",
       "subtitle": "CTPO Module · K-HUB Team 08",
       "featured": false,
-      "categories": ["Full Stack", "Education"],
+      "categories": [
+        "Full Stack",
+        "Education"
+      ],
       "stack": [
         "React.js",
         "Tailwind CSS",
