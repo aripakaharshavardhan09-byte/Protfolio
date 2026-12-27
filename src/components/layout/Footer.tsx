@@ -16,7 +16,7 @@ export function Footer() {
           <div className="flex flex-col gap-2">
             <AhvLogo className="h-6 w-auto" />
             <p className="font-tech text-xs text-[var(--subtle)]">
-              © {year} {portfolio.profile.name}. All rights reserved.
+              © {year} {portfolio.profile.name}
             </p>
           </div>
 
@@ -46,12 +46,6 @@ export function Footer() {
               <GitHubIcon className="h-4 w-4" />
               <span>GitHub</span>
             </a>
-            <Link
-              href="/recruiter"
-              className="transition-colors hover:text-[var(--text)]"
-            >
-              Resume
-            </Link>
             {isDev && (
               <Link
                 href="/owner/photo"

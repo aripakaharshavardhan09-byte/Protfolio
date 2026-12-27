@@ -2,7 +2,20 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Briefcase,
+  Code2,
+  Download,
+  FileText,
+  FolderKanban,
+  GraduationCap,
+  Mail,
+  User,
+  X,
+} from "lucide-react";
 import { portfolio } from "@/lib/portfolio";
 
 const GlobeBehindPortrait = dynamic(
@@ -13,95 +26,45 @@ const GlobeBehindPortrait = dynamic(
   { ssr: false },
 );
 
-interface Bubble {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-  dx: number;
-  dy: number;
-  scale: number;
-  duration: number;
-  tone: "violet" | "cyan" | "silver";
-}
-
-interface Ripple {
-  id: number;
-  x: number;
-  y: number;
-}
+const QUICK_FEATURES = [
+  { label: "About", href: "/#about", icon: User },
+  { label: "Skills", href: "/#skills", icon: Code2 },
+  { label: "Experience", href: "/#experience", icon: Briefcase },
+  { label: "Projects", href: "/#projects", icon: FolderKanban },
+  { label: "Education", href: "/#education", icon: GraduationCap },
+  { label: "Contact", href: "/#contact", icon: Mail },
+  { label: "Recruiter View", href: "/recruiter", icon: FileText },
+];
 
 export function InteractivePortrait() {
-  const [bubbles, setBubbles] = useState<Bubble[]>([]);
-  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const nextId = useRef(1);
-  const timersRef = useRef<number[]>([]);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, []);
-
-  const spawnBurst = (clientX: number, clientY: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = Math.max(24, Math.min(rect.width - 24, clientX - rect.left));
-    const y = Math.max(24, Math.min(rect.height - 24, clientY - rect.top));
-
-    const rippleId = nextId.current++;
-    setRipples((prev) => [...prev.slice(-2), { id: rippleId, x, y }]);
-    const rippleTimer = window.setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== rippleId));
-    }, 780);
-    timersRef.current.push(rippleTimer);
-
-    const tones: Array<Bubble["tone"]> = ["violet", "cyan", "silver"];
-    const count = 11;
-    const batch: Bubble[] = [];
-    const batchIds: number[] = [];
-
-    for (let i = 0; i < count; i++) {
-      const id = nextId.current++;
-      batchIds.push(id);
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-      const spread = 46 + Math.random() * 76;
-      batch.push({
-        id,
-        x,
-        y,
-        size: 14 + Math.random() * 24,
-        dx: Math.cos(angle) * spread,
-        dy: -55 - Math.random() * 105 + Math.sin(angle) * 28,
-        scale: 0.9 + Math.random() * 0.5,
-        duration: 900 + Math.random() * 480,
-        tone: tones[i % tones.length],
-      });
-    }
-
-    setBubbles((prev) => [...prev.slice(-24), ...batch]);
-
-    const bubbleTimer = window.setTimeout(() => {
-      setBubbles((prev) => prev.filter((b) => !batchIds.includes(b.id)));
-    }, 1500);
-    timersRef.current.push(bubbleTimer);
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    spawnBurst(event.clientX, event.clientY);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (rect) {
-        spawnBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.62);
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!wrapperRef.current?.contains(e.target as Node)) {
+        setMenuOpen(false);
       }
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleToggle = () => setMenuOpen((prev) => !prev);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleToggle();
     }
   };
 
@@ -111,40 +74,35 @@ export function InteractivePortrait() {
   const rawCutout = portfolio.profile.photo.cutoutSrc ?? portfolio.profile.photo.src;
   const cutoutSrc = rawCutout ? `${rawCutout}${versionSuffix}` : null;
 
-  const toneGradient: Record<Bubble["tone"], string> = {
-    violet:
-      "radial-gradient(circle at 32% 28%, rgba(248,250,252,0.72) 0%, rgba(139,92,246,0.34) 36%, rgba(139,92,246,0.08) 72%, rgba(255,255,255,0.28) 100%)",
-    cyan:
-      "radial-gradient(circle at 32% 28%, rgba(248,250,252,0.74) 0%, rgba(34,211,238,0.34) 36%, rgba(34,211,238,0.08) 72%, rgba(255,255,255,0.26) 100%)",
-    silver:
-      "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.8) 0%, rgba(192,192,192,0.3) 38%, rgba(148,163,184,0.08) 74%, rgba(248,250,252,0.3) 100%)",
-  };
-
   return (
     <div
-      ref={containerRef}
-      role="button"
-      tabIndex={0}
-      aria-label="Portrait of Aripaka Harsha Vardhan — click or tap to release translucent bubbles"
-      onPointerDown={handlePointerDown}
-      onKeyDown={handleKeyDown}
-      className="relative flex w-full max-w-[360px] cursor-pointer select-none items-end justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)] sm:max-w-[440px] lg:max-w-[480px]"
+      ref={wrapperRef}
+      className="relative flex w-full max-w-[360px] flex-col items-center justify-end sm:max-w-[440px] lg:max-w-[490px]"
     >
-      {/* Centered wireframe AI globe directly behind the portrait across all breakpoints */}
+      {/* Enlarged centered wireframe AI globe + hex/octa geometric cage directly behind portrait */}
       <GlobeBehindPortrait />
 
       {/* Soft static violet/cyan ambient aura centered behind the portrait */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[48%] z-0 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[95px] sm:h-[400px] sm:w-[400px]"
+        className="pointer-events-none absolute left-1/2 top-[48%] z-0 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[105px] sm:h-[460px] sm:w-[460px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(139,92,246,0.32) 0%, rgba(59,130,246,0.16) 44%, rgba(34,211,238,0.12) 72%, transparent 100%)",
+            "radial-gradient(circle, rgba(139,92,246,0.34) 0%, rgba(59,130,246,0.18) 44%, rgba(34,211,238,0.14) 72%, transparent 100%)",
         }}
       />
 
-      {/* Completely stationary frameless cutout portrait */}
-      <div className="relative z-10 aspect-[833/1200] w-full">
+      {/* Completely stationary frameless cutout portrait (click/tap opens Feature Hub) */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={menuOpen}
+        aria-controls="portrait-feature-hub"
+        aria-label="Portrait of Aripaka Harsha Vardhan — click or tap to open portfolio quick navigator"
+        onClick={handleToggle}
+        onKeyDown={handleKeyDown}
+        className="relative z-10 aspect-[833/1200] w-full cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)]"
+      >
         {cutoutSrc && !failed ? (
           <Image
             src={cutoutSrc}
@@ -153,8 +111,8 @@ export function InteractivePortrait() {
             priority
             draggable={false}
             onError={() => setFailed(true)}
-            sizes="(max-width: 640px) 84vw, (max-width: 1024px) 440px, 480px"
-            className="pointer-events-none object-contain object-bottom drop-shadow-[0_0_24px_rgba(139,92,246,0.28)] drop-shadow-[0_0_46px_rgba(34,211,238,0.14)]"
+            sizes="(max-width: 640px) 84vw, (max-width: 1024px) 440px, 490px"
+            className="pointer-events-none object-contain object-bottom drop-shadow-[0_0_26px_rgba(139,92,246,0.3)] drop-shadow-[0_0_52px_rgba(34,211,238,0.14)]"
             style={{
               WebkitMaskImage:
                 "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
@@ -171,37 +129,76 @@ export function InteractivePortrait() {
         )}
       </div>
 
-      {/* Tap/Click ripple rings + translucent 3D bubbles */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-visible">
-        {ripples.map((r) => (
-          <span
-            key={r.id}
-            className="ahv-tap-ripple absolute h-24 w-24 rounded-full border border-[var(--cyan)]/60 shadow-[0_0_18px_rgba(139,92,246,0.35)]"
-            style={{ left: r.x, top: r.y }}
-          />
-        ))}
-        {bubbles.map((b) => (
-          <span
-            key={b.id}
-            className="ahv-bubble absolute rounded-full border border-white/40 backdrop-blur-[2px]"
-            style={
-              {
-                left: b.x,
-                top: b.y,
-                width: b.size,
-                height: b.size,
-                background: toneGradient[b.tone],
-                boxShadow:
-                  "inset 0 2px 4px rgba(255,255,255,0.45), 0 4px 14px rgba(139,92,246,0.22)",
-                "--bx": `${b.dx}px`,
-                "--by": `${b.dy}px`,
-                "--bs": b.scale,
-                "--bd": `${b.duration}ms`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
+      {/* Advanced Quick-Navigate Feature Hub (appears on click/tap, stays clear of face!) */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="portrait-feature-hub"
+            role="menu"
+            aria-label="Portfolio features quick navigation"
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="glass-panel absolute bottom-2 left-1/2 z-30 w-[min(92vw,360px)] -translate-x-1/2 rounded-3xl p-4 shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-[var(--glass-rim)] pb-2.5">
+              <span className="font-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--cyan)]">
+                Quick Navigate
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close feature navigator"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--violet-soft)] hover:text-[var(--text)]"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {QUICK_FEATURES.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.03, duration: 0.2 }}
+                  >
+                    <Link
+                      href={item.href}
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl border border-[var(--glass-rim)] bg-[var(--elevated)]/85 px-3 py-2 text-xs font-medium text-[var(--text)] transition-all hover:border-[var(--cyan)] hover:bg-[var(--violet-soft)]"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--violet)]" aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: QUICK_FEATURES.length * 0.03, duration: 0.2 }}
+              >
+                <a
+                  href={portfolio.profile.resumePath}
+                  download
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-xl bg-[image:var(--btn-primary-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-primary-text)] shadow-md shadow-[#8b5cf6]/25 transition-transform hover:scale-[1.02]"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Resume PDF</span>
+                </a>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

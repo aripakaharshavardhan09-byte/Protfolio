@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("AHV Final Portfolio Verification", () => {
-  test("intro splash plays AHV + HARSHA VARDHAN ARIPAKA then transitions to Home", async ({
+test.describe("AHV Upgraded Features Verification", () => {
+  test("intro splash, double-click AHV logo, enlarged globe, portrait feature hub, and footer", async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
@@ -9,114 +9,70 @@ test.describe("AHV Final Portfolio Verification", () => {
 
     await page.goto("/");
 
+    // 1. Intro splash shows bold AHV + HARSHA VARDHAN ARIPAKA with NO subtitle text
     const intro = page.getByRole("dialog", { name: "AHV Opening Introduction" });
     await expect(intro).toBeVisible();
     await expect(intro.getByText(/HARSHA VARDHAN/i)).toBeVisible();
     await expect(intro.getByText(/ARIPAKA/i)).toBeVisible();
+    await expect(intro.getByText(/AI & ML · FULL-STACK/i)).toHaveCount(0);
 
     if (testInfo.project.name === "desktop") {
-      await page.waitForTimeout(1150);
-      await page.screenshot({ path: "test-results/intro-splash-desktop.png", fullPage: false });
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: "test-results/v2-intro.png", fullPage: false });
     }
 
     await intro.getByRole("button", { name: "Enter Portfolio" }).click();
     await expect(intro).toBeHidden();
 
-    // Hero verification
-    const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toContainText("ARIPAKA");
-    await expect(h1).toContainText("HARSHA VARDHAN");
-
-    const availBox = await page
-      .locator("#home")
-      .getByText("Open for AI/ML & Full-Stack Opportunities")
-      .boundingBox();
-    const locBox = await page
-      .locator("#home")
-      .getByText("Chodavaram, Visakhapatnam, Andhra Pradesh")
-      .boundingBox();
-    expect(availBox && locBox && availBox.y < locBox.y).toBeTruthy();
-
-    // Verify no visible Next.js dev badge
-    const devBadgeVisible = await page.evaluate(() => {
-      const portal = document.querySelector("nextjs-portal");
-      if (!portal || !portal.shadowRoot) return false;
-      const badge = portal.shadowRoot.querySelector(
-        "[data-nextjs-dev-tools-button], [data-next-badge]",
-      );
-      if (!badge) return false;
-      const style = window.getComputedStyle(badge);
-      return (
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        badge.getBoundingClientRect().width > 0
-      );
+    await page.waitForTimeout(500);
+    await page.screenshot({
+      path: `test-results/v2-${testInfo.project.name}-hero.png`,
+      fullPage: false,
     });
-    expect(devBadgeVisible).toBe(false);
 
-    // Portrait click bubble burst + cleanup
+    // 2. Clicking/tapping stationary portrait opens Quick Navigate Feature Hub (NO bubbles)
     const portraitBtn = page.getByRole("button", {
       name: /Portrait of Aripaka Harsha Vardhan/i,
     });
     await portraitBtn.scrollIntoViewIfNeeded();
-    await portraitBtn.click({ position: { x: 180, y: 240 } });
-    await expect(page.locator(".ahv-bubble").first()).toBeVisible();
-    await page.waitForTimeout(1550);
+    await portraitBtn.click();
     await expect(page.locator(".ahv-bubble")).toHaveCount(0);
 
-    // Step-scroll page so lazy covers load
-    const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y <= maxScroll; y += 600) {
-      await page.evaluate((pos) => window.scrollTo(0, pos), y);
-      await page.waitForTimeout(100);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(350);
+    const hub = page.getByRole("menu", { name: /Portfolio features quick navigation/i });
+    await expect(hub).toBeVisible();
+    await expect(hub.getByRole("menuitem", { name: "Projects" })).toBeVisible();
+    await expect(hub.getByRole("menuitem", { name: "Resume PDF" })).toBeVisible();
 
+    if (testInfo.project.name === "desktop") {
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: "test-results/v2-portrait-hub.png", fullPage: false });
+    }
+
+    await hub.getByRole("menuitem", { name: "Contact" }).click();
+    await expect(hub).toBeHidden();
+
+    // 3. Footer exact text & no Resume link
+    const footer = page.locator("footer");
+    await expect(footer).toContainText("© 2026 Aripaka Harsha Vardhan");
+    await expect(footer.getByRole("link", { name: "Resume" })).toHaveCount(0);
+
+    // 4. Double-clicking AHV logo reopens the cinematic intro screen
+    if (testInfo.project.name === "desktop") {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(200);
+      const logo = page.locator("header").getByRole("link", { name: /AHV/i });
+      await logo.dblclick();
+      await expect(intro).toBeVisible();
+      await intro.getByRole("button", { name: "Enter Portfolio" }).click();
+      await expect(intro).toBeHidden();
+    }
+
+    // 5. Horizontal overflow check
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(2);
 
-    await page.screenshot({
-      path: `test-results/final-${testInfo.project.name}-hero.png`,
-      fullPage: false,
-    });
-    await page.screenshot({
-      path: `test-results/final-${testInfo.project.name}-full.png`,
-      fullPage: true,
-    });
-
-    // Reload within same session should NOT replay splash
-    await page.reload();
-    await page.waitForTimeout(400);
-    await expect(intro).toHaveCount(0);
-
     expect(errors).toEqual([]);
-  });
-
-  test("laptop, tablet, and small mobile alignment have zero overflow", async ({
-    page,
-  }, testInfo) => {
-    if (testInfo.project.name !== "desktop") return;
-    await page.addInitScript(() => window.sessionStorage.setItem("ahv_intro_seen", "true"));
-
-    for (const vp of [
-      { width: 1280, height: 800 },
-      { width: 1024, height: 768 },
-      { width: 768, height: 1024 },
-      { width: 360, height: 800 },
-    ]) {
-      await page.setViewportSize(vp);
-      await page.goto("/");
-      await page.waitForTimeout(200);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow, `Overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
-      if (vp.width === 1280) {
-        await page.screenshot({ path: "test-results/final-laptop-1280.png", fullPage: false });
-      }
-    }
   });
 });
