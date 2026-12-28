@@ -22,6 +22,7 @@ const CATEGORY_ICONS: Record<string, typeof Code2> = {
   "Frontend Development": LayoutTemplate,
   "Backend Development": Server,
   Databases: Database,
+  "AI/ML Basics": Brain,
   "AI/ML Fundamentals": Brain,
   Tools: Wrench,
 };

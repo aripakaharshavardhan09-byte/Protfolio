@@ -117,10 +117,65 @@ h4,
 }
 
 .gradient-accent-text {
-  background: linear-gradient(120deg, var(--text) 10%, var(--violet) 52%, var(--cyan) 98%);
+  background: linear-gradient(120deg, var(--text) 0%, var(--violet) 38%, var(--cyan) 68%, var(--text) 100%);
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: textShimmer 7s linear infinite;
+}
+
+@keyframes textShimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+@keyframes marqueeLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marqueeLeft 32s linear infinite;
+}
+
+.marquee-track-reverse {
+  animation: marqueeRight 38s linear infinite;
+}
+
+.marquee-mask:hover .marquee-track,
+.marquee-mask:hover .marquee-track-reverse {
+  animation-play-state: paused;
+}
+
+[data-reduced-motion="true"] .marquee-track,
+[data-reduced-motion="true"] .marquee-track-reverse,
+[data-reduced-motion="true"] .gradient-accent-text,
+[data-mode="lite"] .marquee-track,
+[data-mode="lite"] .marquee-track-reverse {
+  animation: none !important;
 }
 
 [data-theme="light"] .gradient-accent-text {

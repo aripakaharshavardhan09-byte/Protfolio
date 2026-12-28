@@ -1,5 +1,9 @@
 {
   "schemaVersion": 2,
+  "brand": {
+    "initials": "AHV",
+    "name": "Aripaka Harsha Vardhan"
+  },
   "site": {
     "title": "Harsha Vardhan",
     "canonicalUrl": null,
@@ -12,13 +16,14 @@
     "name": "Aripaka Harsha Vardhan",
     "displayName": "AHV",
     "headline": "AI & ML Undergraduate | Aspiring Full-Stack Developer",
+    "heroIntro": "Skilled in Python, JavaScript, React.js, Node.js, LLMs, and RAG — building document intelligence, 3D digital twins, and real-time multiplayer systems.",
     "location": "Chodavaram, Visakhapatnam, Andhra Pradesh",
     "phone": "+91 9701368489",
     "phoneHref": "tel:+919701368489",
     "email": "aripakaharshavardhan09@gmail.com",
     "linkedIn": "https://linkedin.com/in/harsha-vardhan-aripaka-992381350",
     "github": "https://github.com/aripakaharshavardhan09-byte",
-    "summary": "B.Tech undergraduate in Artificial Intelligence and Machine Learning with a foundation in Python, web fundamentals, and applied software development. Project experience includes AI document retrieval, full-stack web applications, AI-powered warehouse management, and real-time 3D games.",
+    "summary": "B.Tech undergraduate in Artificial Intelligence and Machine Learning with hands-on experience in full-stack development, AI-driven solutions, and modern web technologies. Skilled in Python, JavaScript, React.js, Node.js, LLMs, and RAG, with practical experience in document intelligence, 3D digital twins, and real-time multiplayer systems. Passionate about turning complex challenges into innovative, scalable, and user-centric software solutions.",
     "availability": "",
     "photo": {
       "src": "/images/profile.webp",
@@ -84,6 +89,12 @@
         },
         {
           "name": "REST APIs"
+        },
+        {
+          "name": "Socket.IO"
+        },
+        {
+          "name": "JWT"
         }
       ]
     },
@@ -100,7 +111,7 @@
       ]
     },
     {
-      "category": "AI/ML Fundamentals",
+      "category": "AI/ML Basics",
       "shortLabel": "AI / ML",
       "items": [
         {
@@ -133,17 +144,17 @@
   "experience": [
     {
       "title": "Junior Developer Intern",
-      "organization": "K-HUB (KIET)",
+      "organization": "C4GT-HUB (KIET)",
       "project": "Student Academic Management System",
       "team": "08",
       "module": "CTPO (Chief Training and Placement Officer)",
       "startDate": null,
       "endDate": null,
       "bullets": [
-        "Contributed to the CTPO module of the Student Academic Management System.",
+        "Contributed to the development of the Student Academic Management System, focusing on the Chief Training and Placement Officer (CTPO) module.",
         "Developed responsive and reusable frontend interfaces using React.js, Tailwind CSS, and shadcn/ui.",
         "Implemented branch-wise student management, academic marks tracking, timetable management, and student risk analysis.",
-        "Collaborated with the development team to debug issues, improve UI usability and enhance application functionality."
+        "Collaborated with the development team to debug issues, improve UI usability, and enhance application functionality."
       ]
     }
   ],
@@ -151,7 +162,7 @@
     {
       "slug": "warehouse-pro",
       "name": "Warehouse Pro",
-      "subtitle": "SmartFulfill X — AI-Powered 3D Warehouse Management System",
+      "subtitle": "SmartFulfill X — AI 3D Warehouse Management",
       "featured": true,
       "categories": [
         "AI/ML",
@@ -169,12 +180,12 @@
         "Gemini AI",
         "Tailwind CSS"
       ],
-      "summary": "Interactive 3D warehouse digital twin paired with operational dashboards for orders, inventory, smart allocation, fulfillment stages, exceptions, analytics, and a Gemini-powered AI copilot.",
+      "summary": "Developed a warehouse command center with a 3D digital twin, order and inventory management, smart allocation, and fulfillment workflows. Integrated a Gemini-powered AI copilot for decision support and operational exception monitoring.",
       "features": [
-        "Interactive 3D warehouse digital twin visualization",
-        "Operational command center for orders, inventory, and smart allocation",
-        "Picking, packing, quality, dispatch, and exception workflows",
-        "Analytics views and an integrated Gemini-powered AI copilot"
+        "Warehouse command center with a 3D digital twin visualization",
+        "Order and inventory management, smart allocation, and fulfillment workflows",
+        "Gemini-powered AI copilot for decision support",
+        "Operational exception monitoring and analytics"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/WareHouse-pro",
       "liveUrl": "https://mywarehousepro.vercel.app/",
@@ -210,19 +221,14 @@
         "FastAPI",
         "PostgreSQL",
         "pgvector",
-        "Groq SDK",
-        "Express.js",
-        "Neon DB",
-        "Tailwind CSS",
-        "shadcn/ui",
-        "JWT"
+        "Groq"
       ],
-      "summary": "Multi-user Retrieval-Augmented Generation (RAG) workspace for document question answering with OCR, embeddings, semantic search, REST APIs, JWT auth, and a Python processing service.",
+      "summary": "Built a multi-user RAG workspace for document question answering with OCR, embeddings, and semantic search. Combined REST APIs, JWT-based authentication, and a Python document-processing service.",
       "features": [
         "Multi-user RAG workspace for document question answering",
-        "OCR text extraction, embeddings, and semantic search",
-        "Node.js / Express REST APIs with JWT-based authentication",
-        "Python / FastAPI document-processing microservice"
+        "OCR, embeddings, and semantic search pipelines",
+        "REST APIs with JWT-based authentication",
+        "Python / FastAPI document-processing service"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/CHATBOT-0",
       "liveUrl": "https://chatbot-0-1akf.onrender.com/",
@@ -255,16 +261,14 @@
         "React",
         "Express.js",
         "MongoDB",
-        "Tailwind CSS",
-        "Node.js",
-        "JWT"
+        "Tailwind CSS"
       ],
-      "summary": "Mobile-first laundry service platform featuring customer and admin dashboards, dynamic garment pricing, a ten-stage order tracking workflow, and documented payment and maps integrations.",
+      "summary": "Developed a mobile-first application with customer and admin dashboards, dynamic garment pricing, and a ten-stage order tracking workflow. Documented integrations for Razorpay payment workflows, Google Maps, and coupon management.",
       "features": [
         "Mobile-first customer and admin dashboards",
         "Dynamic garment pricing and coupon management",
         "Ten-stage order tracking workflow from pickup to delivery",
-        "Documented Razorpay payment workflows and Google Maps integration"
+        "Documented integrations for Razorpay payment workflows and Google Maps"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/LAUNDRY",
       "liveUrl": null,
@@ -311,12 +315,12 @@
         "Express.js",
         "Vite"
       ],
-      "summary": "Interactive 3D racing game with QR-code smartphone pairing, local-network multiplayer, touch and gyroscope steering, procedural circuits, host controls, and automated exhibition mode.",
+      "summary": "Developed an interactive racing game with QR-code smartphone pairing, local-network multiplayer, and touch and gyroscope controls. Implemented procedural racing circuits, host controls, and an automated exhibition mode.",
       "features": [
-        "QR-code smartphone pairing over local network",
+        "QR-code smartphone pairing and local-network multiplayer",
         "Touch and gyroscope steering controls",
         "Procedural racing circuits built with Three.js",
-        "Host controls, bot testing, and automated exhibition mode"
+        "Host controls and automated exhibition mode"
       ],
       "githubUrl": "https://github.com/aripakaharshavardhan09-byte/NEON-RUSH--CAR-RACING-",
       "liveUrl": "https://neon-rush-car-racing.onrender.com",
@@ -344,7 +348,7 @@
     {
       "slug": "student-academic-management",
       "name": "Student Academic Management System",
-      "subtitle": "CTPO Module · K-HUB Team 08",
+      "subtitle": "CTPO Module · C4GT-HUB Team 08",
       "featured": false,
       "categories": [
         "Full Stack",
@@ -355,10 +359,10 @@
         "Tailwind CSS",
         "shadcn/ui"
       ],
-      "summary": "Academic system built during the K-HUB (KIET) internship to manage student records, courses, attendance, and marks with branch-wise views, timetables, and student risk analysis.",
+      "summary": "Developed record, course, attendance, and marks management with add, update, search, and view workflows. Implemented branch-wise student management, academic marks tracking, timetable management, and student risk analysis.",
       "features": [
-        "Student records, courses, attendance, and marks workflows",
-        "Add, update, search, and view interfaces",
+        "Record, course, attendance, and marks management",
+        "Add, update, search, and view workflows",
         "Branch-wise student management and academic marks tracking",
         "Timetable management and student risk analysis"
       ],
@@ -379,5 +383,7 @@
         "note": "Academic login page reached; public GitHub repository not supplied."
       }
     }
-  ]
+  ],
+  "certifications": [],
+  "achievements": []
 }

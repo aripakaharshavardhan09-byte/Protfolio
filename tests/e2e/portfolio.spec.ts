@@ -70,6 +70,20 @@ test.describe("AHV 3D Diamond-Cut Opening & Portfolio Verification (v5)", () => 
     await expect(page.getByText(/Seeking internship opportunities/i)).toHaveCount(0);
     await expect(page.locator("#home").getByRole("link", { name: /Download Resume/i })).toHaveCount(0);
 
+    // Verify new resume content is rendered cleanly + kinetic TechMarquee is visible
+    await expect(page.getByLabel("Technology showcase ticker")).toBeVisible();
+    await expect(page.locator("#skills").getByText("Socket.IO")).toBeVisible();
+    await expect(page.locator("#skills").getByText("JWT")).toBeVisible();
+    await expect(page.locator("#skills").getByText("AI/ML Basics")).toBeVisible();
+    await expect(page.locator("#experience").getByText("C4GT-HUB (KIET)")).toBeVisible();
+
+    if (testInfo.project.name === "desktop") {
+      await page.screenshot({ path: "test-results/v7-hero-desktop.png", fullPage: false });
+      await page.locator("#skills").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: "test-results/v7-skills-desktop.png", fullPage: false });
+    }
+
     // Portrait energy ripple check
     const portraitBtn = page.getByRole("button", {
       name: /Portrait of Aripaka Harsha Vardhan/i,

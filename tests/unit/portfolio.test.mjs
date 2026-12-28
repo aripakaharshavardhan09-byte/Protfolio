@@ -29,10 +29,14 @@ describe("Liquid-glass portfolio data integrity", () => {
         "Frontend Development",
         "Backend Development",
         "Databases",
-        "AI/ML Fundamentals",
+        "AI/ML Basics",
         "Tools",
       ],
     );
+    const backend = data.skills.find((s) => s.category === "Backend Development");
+    assert.ok(backend.items.some((i) => i.name === "Socket.IO"));
+    assert.ok(backend.items.some((i) => i.name === "JWT"));
+    assert.equal(data.experience[0].organization, "C4GT-HUB (KIET)");
     assert.equal(data.additionalProjectTech, undefined);
   });
 
