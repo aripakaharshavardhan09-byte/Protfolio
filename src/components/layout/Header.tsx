@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { AhvLogo } from "@/components/ui/AhvLogo";
-import { MotionSettings } from "@/components/ui/MotionSettings";
 import { portfolio } from "@/lib/portfolio";
 
 export function Header() {
@@ -153,14 +152,13 @@ export function Header() {
           })}
         </nav>
 
-        {/* Desktop controls */}
+        {/* Desktop resume CTA (Display menu removed — animations & dark theme run automatically) */}
         <div className="hidden items-center gap-2.5 lg:flex">
-          <MotionSettings />
           {portfolio.profile.resumePath && (
             <a
               href={portfolio.profile.resumePath}
               download
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[image:var(--btn-primary-bg)] px-4 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8b5cf6]/25 transition-transform hover:scale-[1.03]"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[image:var(--btn-primary-bg)] px-5 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 transition-transform hover:scale-[1.03]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Resume</span>
@@ -170,7 +168,6 @@ export function Header() {
 
         {/* Mobile controls */}
         <div className="flex items-center gap-2 lg:hidden">
-          <MotionSettings />
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePreferences } from "@/components/layout/PreferencesProvider";
+import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 import { AhvLogoMark } from "@/components/ui/AhvLogoMark";
-import { OPEN_INTRO_EVENT } from "@/components/ui/IntroSplash";
 import { portfolio } from "@/lib/portfolio";
 
 interface AhvLogoProps {
@@ -17,28 +17,31 @@ export function AhvLogo({
   onClick,
   variant = "flat",
 }: AhvLogoProps) {
-  const { theme } = usePreferences();
+  const pathname = usePathname();
   const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
 
-  const handleDoubleClick = () => {
-    window.dispatchEvent(new Event(OPEN_INTRO_EVENT));
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.();
+    if (pathname === "/") {
+      e.preventDefault();
+      window.history.replaceState(null, "", "/#home");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
     <Link
       href="/#home"
-      onClick={onClick}
-      onDoubleClick={handleDoubleClick}
-      title={`Click for Home · Double-click for ${initials} Intro`}
-      aria-label={`${initials} — Home (double-click to open logo intro)`}
+      onClick={handleClick}
+      aria-label={`${initials} — Return to home`}
       className="group relative inline-flex items-center justify-center overflow-hidden px-1 py-1 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cyan)]"
     >
       <AhvLogoMark
         variant={variant}
-        tone={theme === "dark" ? "dark" : "light"}
+        tone="dark"
         initials={initials}
         label={initials}
-        className={`${className} transition-[filter,transform] duration-300 group-hover:scale-[1.05] group-hover:drop-shadow-[0_0_16px_rgba(139,92,246,0.65)]`}
+        className={`${className} transition-[filter,transform] duration-300 group-hover:scale-[1.05] group-hover:drop-shadow-[0_0_16px_rgba(134,85,255,0.65)]`}
       />
 
       <span

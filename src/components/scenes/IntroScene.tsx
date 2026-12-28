@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { CanvasErrorBoundary } from "@/components/scenes/CanvasErrorBoundary";
@@ -250,7 +250,6 @@ function easeOutCubic(x: number) {
 }
 
 function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
-  const { size, viewport } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const cyanSweepRef = useRef<THREE.PointLight>(null);
   const violetSweepRef = useRef<THREE.PointLight>(null);
@@ -290,15 +289,15 @@ function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
     };
   }, [pieces]);
 
-  // Responsive world-space fitting for portrait mobile vs desktop
-  const isPortrait = size.width / Math.max(size.height, 1) < 0.85;
-  const maxLogoWorldWidth = isPortrait ? viewport.width * 0.78 : viewport.width * 0.36;
-  const baseScale = Math.min(0.62, maxLogoWorldWidth / 5.75);
-  const baseY = isPortrait ? 0.5 : 0.44;
-
-  useFrame(() => {
+  useFrame((state) => {
     if (startWallRef.current === null) startWallRef.current = performance.now();
     const t = (performance.now() - startWallRef.current) / 1000;
+
+    // Responsive world-space fitting read directly from useFrame state (avoids useThree HMR context split)
+    const isPortrait = state.size.width / Math.max(state.size.height, 1) < 0.85;
+    const maxLogoWorldWidth = isPortrait ? state.viewport.width * 0.78 : state.viewport.width * 0.36;
+    const baseScale = Math.min(0.62, maxLogoWorldWidth / 5.75);
+    const baseY = isPortrait ? 0.5 : 0.44;
 
     // 0.6s -> 1.5s Chrome Formation
     pieces.forEach(({ def }, i) => {
@@ -342,7 +341,7 @@ function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
     <>
       <pointLight ref={cyanSweepRef} position={[-4.5, 1.5, 3.0]} color="#22d3ee" intensity={0} distance={14} decay={2} />
       <pointLight ref={violetSweepRef} position={[4.5, -0.8, 2.8]} color="#8b5cf6" intensity={0} distance={14} decay={2} />
-      <group ref={groupRef} position={[0, baseY, 0]}>
+      <group ref={groupRef} position={[0, 0.44, 0]}>
         {pieces.map(({ def, geo, mats }, i) => (
           <mesh
             key={def.id}
@@ -359,7 +358,6 @@ function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
 }
 
 function ObsidianArchitecture({ exiting }: { exiting: boolean }) {
-  const { size } = useThree();
   const motesRef = useRef<THREE.Points>(null);
   const prismsRef = useRef<THREE.Group>(null);
   const ribbonARef = useRef<THREE.Mesh>(null);
@@ -529,8 +527,8 @@ function ObsidianArchitecture({ exiting }: { exiting: boolean }) {
       motesRef.current.rotation.y = t * 0.028;
     }
 
-    // Subtle pointer-responsive 3D parallax + responsive camera depth
-    const isPortrait = size.width / Math.max(size.height, 1) < 0.85;
+    // Subtle pointer-responsive 3D parallax + responsive camera depth (via useFrame state)
+    const isPortrait = state.size.width / Math.max(state.size.height, 1) < 0.85;
     const targetX = exiting ? 0 : state.pointer.x * (isPortrait ? 0.14 : 0.42);
     const targetY = exiting ? 0 : state.pointer.y * (isPortrait ? 0.1 : 0.22);
     const restZ = isPortrait ? 7.6 : 6.4;

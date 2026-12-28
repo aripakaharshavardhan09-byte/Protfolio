@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Manrope, Michroma, Sora, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Manrope, Michroma, Sora, Space_Grotesk, Unbounded } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
@@ -40,6 +40,13 @@ const michroma = Michroma({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-michroma",
+  display: "swap",
+});
+
+const unbounded = Unbounded({
+  subsets: ["latin"],
+  weight: ["700", "800", "900"],
+  variable: "--font-unbounded",
   display: "swap",
 });
 
@@ -88,8 +95,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme={portfolio.site.defaultTheme}
-      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} ${michroma.variable} antialiased`}
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} ${michroma.variable} ${unbounded.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text)]">

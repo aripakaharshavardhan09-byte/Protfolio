@@ -2,33 +2,19 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import {
-  isValidMode,
-  isValidThemePreference,
-  PREFERENCE_KEYS,
-  type ExperienceMode,
-  type ResolvedTheme,
-  type ThemePreference,
-} from "@/lib/preferences";
-import { portfolio } from "@/lib/portfolio";
+import type { ExperienceMode, ResolvedTheme, ThemePreference } from "@/lib/preferences";
 
 interface PreferencesContextValue {
   themePreference: ThemePreference;
   theme: ResolvedTheme;
-  setThemePreference: (pref: ThemePreference) => void;
   mode: ExperienceMode;
-  setMode: (mode: ExperienceMode) => void;
   prefersReducedMotion: boolean;
-  reducedMotionOverride: boolean;
-  setReducedMotionOverride: (value: boolean) => void;
   motionEnabled: boolean;
   webglSupported: boolean;
   canRender3D: boolean;
@@ -49,15 +35,6 @@ function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function subscribeSystemDark(cb: () => void) {
-  const m = window.matchMedia("(prefers-color-scheme: dark)");
-  m.addEventListener("change", cb);
-  return () => m.removeEventListener("change", cb);
-}
-function getSystemDarkSnapshot() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
 let cachedWebGL: boolean | null = null;
 function getWebGLSnapshot(): boolean {
   if (cachedWebGL !== null) return cachedWebGL;
@@ -74,35 +51,6 @@ function getWebGLSnapshot(): boolean {
   return cachedWebGL;
 }
 
-function readStoredThemePref(): ThemePreference {
-  if (typeof window === "undefined") return "dark";
-  try {
-    const val = window.localStorage.getItem(PREFERENCE_KEYS.theme);
-    return isValidThemePreference(val) ? val : portfolio.site.defaultTheme;
-  } catch {
-    return portfolio.site.defaultTheme;
-  }
-}
-
-function readStoredMode(): ExperienceMode {
-  if (typeof window === "undefined") return portfolio.site.defaultMode;
-  try {
-    const val = window.localStorage.getItem(PREFERENCE_KEYS.mode);
-    return isValidMode(val) ? val : portfolio.site.defaultMode;
-  } catch {
-    return portfolio.site.defaultMode;
-  }
-}
-
-function readStoredReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(PREFERENCE_KEYS.reducedMotion) === "true";
-  } catch {
-    return false;
-  }
-}
-
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const hydrated = useSyncExternalStore(
     noopSubscribe,
@@ -114,108 +62,35 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     getReducedMotionSnapshot,
     () => false,
   );
-  const systemDark = useSyncExternalStore(
-    subscribeSystemDark,
-    getSystemDarkSnapshot,
-    () => true,
-  );
   const webglSupported = useSyncExternalStore(
     noopSubscribe,
     getWebGLSnapshot,
     () => false,
   );
 
-  const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
-  const [modeOverride, setModeOverride] = useState<ExperienceMode | null>(null);
-  const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
-
-  const themePreference = hydrated
-    ? (themeOverride ?? readStoredThemePref())
-    : portfolio.site.defaultTheme;
-  const theme: ResolvedTheme =
-    themePreference === "system" ? (systemDark ? "dark" : "light") : themePreference;
-  const mode = hydrated ? (modeOverride ?? readStoredMode()) : portfolio.site.defaultMode;
-  const reducedMotionOverride = hydrated
-    ? (motionOverride ?? readStoredReducedMotion())
-    : false;
-
-  const isReduced = prefersReducedMotion || reducedMotionOverride;
-  const motionEnabled = !isReduced && mode !== "lite" && mode !== "recruiter";
+  // V6: Always dark obsidian theme + interactive animations enabled automatically,
+  // while silently honoring OS prefers-reduced-motion accessibility preference.
+  const theme: ResolvedTheme = "dark";
+  const mode: ExperienceMode = "cinematic";
+  const motionEnabled = !prefersReducedMotion;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    if (hydrated) {
-      try {
-        window.localStorage.setItem(PREFERENCE_KEYS.theme, themePreference);
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [theme, themePreference, hydrated]);
-
-  useEffect(() => {
     document.documentElement.dataset.mode = mode;
-    if (hydrated) {
-      try {
-        window.localStorage.setItem(PREFERENCE_KEYS.mode, mode);
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [mode, hydrated]);
-
-  useEffect(() => {
-    document.documentElement.dataset.reducedMotion = String(isReduced);
-    if (hydrated) {
-      try {
-        window.localStorage.setItem(
-          PREFERENCE_KEYS.reducedMotion,
-          String(reducedMotionOverride),
-        );
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [isReduced, reducedMotionOverride, hydrated]);
-
-  const setThemePreference = useCallback(
-    (next: ThemePreference) => setThemeOverride(next),
-    [],
-  );
-  const setMode = useCallback((next: ExperienceMode) => setModeOverride(next), []);
-  const setReducedMotionOverride = useCallback(
-    (next: boolean) => setMotionOverride(next),
-    [],
-  );
+    document.documentElement.dataset.reducedMotion = String(prefersReducedMotion);
+  }, [prefersReducedMotion]);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
-      themePreference,
+      themePreference: "dark",
       theme,
-      setThemePreference,
       mode,
-      setMode,
       prefersReducedMotion,
-      reducedMotionOverride,
-      setReducedMotionOverride,
       motionEnabled,
       webglSupported,
-      canRender3D: hydrated && webglSupported && mode === "cinematic" && !isReduced,
+      canRender3D: hydrated && webglSupported && motionEnabled,
     }),
-    [
-      themePreference,
-      theme,
-      setThemePreference,
-      mode,
-      setMode,
-      prefersReducedMotion,
-      reducedMotionOverride,
-      setReducedMotionOverride,
-      motionEnabled,
-      webglSupported,
-      hydrated,
-      isReduced,
-    ],
+    [prefersReducedMotion, motionEnabled, webglSupported, hydrated],
   );
 
   return (

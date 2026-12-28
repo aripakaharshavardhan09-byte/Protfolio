@@ -5,6 +5,13 @@ import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
 import { portfolio } from "@/lib/portfolio";
 
 export function SocialSidebar() {
+  const handleEmailClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href === "/#contact" && window.location.pathname === "/") {
+      e.preventDefault();
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   const items = [
     {
       label: "GitHub",
@@ -19,8 +26,8 @@ export function SocialSidebar() {
       icon: LinkedInIcon,
     },
     {
-      label: "Email",
-      href: `mailto:${portfolio.profile.email}`,
+      label: "Contact",
+      href: "/#contact",
       external: false,
       icon: Mail,
     },
@@ -43,6 +50,7 @@ export function SocialSidebar() {
           <a
             key={item.label}
             href={item.href}
+            onClick={(e) => handleEmailClick(e, item.href)}
             target={item.external ? "_blank" : undefined}
             rel={item.external ? "noopener noreferrer" : undefined}
             aria-label={item.label}

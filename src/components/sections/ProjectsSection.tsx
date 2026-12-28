@@ -19,7 +19,7 @@ export function ProjectsSection() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative scroll-mt-24 overflow-x-clip py-20 lg:py-28"
+      className="relative scroll-mt-24 overflow-x-clip pb-10 pt-20 lg:pb-14 lg:pt-24"
     >
       <SectionBackdrop variant="projects" />
       <LayoutContainer>
@@ -42,7 +42,7 @@ export function ProjectsSection() {
         </motion.div>
 
         {/* Scroll-driven glowing opaque stacked deck */}
-        <div className="relative space-y-10 pb-12 md:space-y-24">
+        <div className="relative space-y-10 pb-2 md:space-y-16">
           {portfolio.projects.map((project, idx) => {
             const topOffset = 84 + Math.min(idx, 4) * 14;
             const indexLabel = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
