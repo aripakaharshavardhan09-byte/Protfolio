@@ -1,202 +1,139 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDownRight, MapPin } from "lucide-react";
+import { useRef, useState, type PointerEvent } from "react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { motion } from "motion/react";
-import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
-import { AnimatedLink } from "@/components/ui/AnimatedLink";
+import { DeveloperCharacter } from "@/components/ui/DeveloperCharacter";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { InteractivePortrait } from "@/components/ui/InteractivePortrait";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
-import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
 
-function MagneticNameLine({
-  text,
-  accent = false,
-  enabled = true,
-  baseDelay = 0,
-}: {
-  text: string;
-  accent?: boolean;
-  enabled?: boolean;
-  baseDelay?: number;
-}) {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-
+function ExtrudedWord({ word }: { word: string }) {
   return (
-    <motion.span
-      initial={enabled ? { y: "100%", opacity: 0 } : false}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.68, delay: baseDelay, ease: [0.22, 1, 0.36, 1] }}
-      onMouseLeave={() => setHoveredIdx(null)}
-      className="flex flex-wrap sm:whitespace-nowrap"
-    >
-      {text.split("").map((char, idx) => {
-        const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
-        const lift = dist === 0 ? -10 : dist === 1 ? -5 : dist === 2 ? -2 : 0;
-        const scale = dist === 0 ? 1.14 : dist === 1 ? 1.06 : 1;
-
-        return (
-          <motion.span
-            key={`${char}-${idx}`}
-            onMouseEnter={() => enabled && setHoveredIdx(idx)}
-            animate={
-              enabled
-                ? {
-                    y: lift,
-                    scale,
-                    filter:
-                      dist === 0
-                        ? "drop-shadow(0 0 18px rgba(34,211,238,0.85))"
-                        : dist === 1
-                          ? "drop-shadow(0 0 10px rgba(139,92,246,0.55))"
-                          : "none",
-                  }
-                : undefined
-            }
-            transition={{ type: "spring", stiffness: 460, damping: 18 }}
-            className={`inline-block cursor-default select-none ${
-              accent ? "gradient-accent-text" : "text-[var(--text)]"
-            }`}
-          >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
-        );
-      })}
-    </motion.span>
+    <span className="relative block whitespace-nowrap leading-[0.92]">
+      {/* Dark violet-indigo 3D extrusion layer behind front metallic face */}
+      <span aria-hidden="true" className="hero-3d-extrude pointer-events-none block select-none">
+        {word}
+      </span>
+      {/* Bright metallic white-cyan-violet front surface */}
+      <span className="hero-3d-face absolute inset-0 block">{word}</span>
+    </span>
   );
 }
 
 export function HeroSection() {
   const { motionEnabled } = usePreferences();
-  const fullNameUpper = portfolio.profile.name.toUpperCase();
-  const nameParts = fullNameUpper.split(" ");
-  const line1 = nameParts[0] ?? fullNameUpper;
-  const line2 = nameParts.slice(1).join(" ");
+  const nameRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  const handleNameMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!motionEnabled || e.pointerType !== "mouse" || !nameRef.current) return;
+    const rect = nameRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+    setTilt({
+      ry: Math.max(-7.5, Math.min(7.5, nx * 7.5)),
+      rx: Math.max(-4.5, Math.min(4.5, -ny * 4.5)),
+    });
+  };
+
+  const handleNameLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
 
   return (
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[calc(100dvh-80px)] scroll-mt-24 items-center overflow-x-clip py-8 sm:py-14 lg:py-8"
+      className="relative flex min-h-[calc(100dvh-80px)] scroll-mt-24 items-center overflow-x-clip py-8 sm:py-12 lg:py-6"
     >
-      <SectionBackdrop variant="home" />
-      <LayoutContainer>
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
-          {/* Left column — interactive cursor-reactive magnetic name */}
+      <LayoutContainer className="max-w-[1460px] lg:pl-20 xl:pl-24">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* Left column (~54%): Exact Reference 01 layout */}
           <div className="z-10 flex flex-col gap-4 sm:gap-5 lg:col-span-7">
-            <h1
-              id="hero-heading"
-              aria-label={fullNameUpper}
-              className="font-name text-[clamp(2rem,4.9vw,4.55rem)] font-bold uppercase leading-[1.06] tracking-[-0.02em]"
+            {/* Cursor-responsive 3D Name Block (straight at rest, returns smoothly) */}
+            <div
+              ref={nameRef}
+              onPointerMove={handleNameMove}
+              onPointerLeave={handleNameLeave}
+              style={{ perspective: "1000px" }}
+              className="w-fit"
             >
-              <span className="block overflow-hidden pb-1">
-                <MagneticNameLine text={line1} enabled={motionEnabled} baseDelay={0} />
-              </span>
-              {line2 && (
-                <span className="block overflow-hidden pb-2">
-                  <MagneticNameLine
-                    text={line2}
-                    accent
-                    enabled={motionEnabled}
-                    baseDelay={0.1}
-                  />
+              <motion.h1
+                id="hero-heading"
+                animate={{
+                  rotateX: motionEnabled ? tilt.rx : 0,
+                  rotateY: motionEnabled ? tilt.ry : 0,
+                }}
+                transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                style={{ transformStyle: "preserve-3d" }}
+                className="font-name cursor-default uppercase"
+              >
+                {/* ARIPAKA — smaller, compact, bright metallic white */}
+                <span className="mb-1.5 block text-[clamp(1.25rem,2.1vw,2.1rem)] font-bold tracking-[0.06em] text-[var(--metallic)]">
+                  ARIPAKA
                 </span>
-              )}
-            </h1>
+                {/* HARSHA / VARDHAN — two massive metallic 3D extruded lines */}
+                <span className="block text-[clamp(3.15rem,7.8vw,6.95rem)] font-extrabold tracking-[-0.025em]">
+                  <ExtrudedWord word="HARSHA" />
+                  <ExtrudedWord word="VARDHAN" />
+                </span>
+              </motion.h1>
+            </div>
 
             {/* Designation */}
-            <motion.p
-              initial={motionEnabled ? { y: 14, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.55, delay: 0.2 }}
-              className="font-heading text-base font-medium text-[var(--metallic-light)] sm:text-xl"
-            >
+            <p className="font-heading text-lg font-medium text-[var(--text)] sm:text-[22px] lg:text-[25px]">
               {portfolio.profile.headline}
-            </motion.p>
+            </p>
 
-            {/* Professional introduction */}
-            <motion.p
-              initial={motionEnabled ? { y: 14, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.55, delay: 0.28 }}
-              className="max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-[17px]"
-            >
-              {portfolio.profile.heroIntro ??
-                "Skilled in Python, JavaScript, React.js, Node.js, LLMs, and RAG — building document intelligence, 3D digital twins, and real-time multiplayer systems."}
-            </motion.p>
+            {/* Exact approved homepage description */}
+            <p className="max-w-xl text-sm leading-relaxed text-[var(--secondary)] sm:text-[17px]">
+              Building intelligent applications, 3D digital twins and real-time systems.
+            </p>
 
             {/* Location */}
             {portfolio.site.showLocation && portfolio.profile.location && (
-              <motion.p
-                initial={motionEnabled ? { y: 10, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.34 }}
-                className="inline-flex w-fit items-center gap-2 pt-1 text-xs text-[var(--muted)] sm:text-sm"
-              >
-                <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                  <span
-                    aria-hidden="true"
-                    className="absolute h-4 w-4 animate-ping rounded-full bg-[var(--violet)]/35"
-                  />
-                  <MapPin className="relative h-4 w-4 text-[var(--violet)]" aria-hidden="true" />
-                </span>
+              <p className="inline-flex w-fit items-center gap-2 pt-0.5 text-sm text-[var(--secondary)]">
+                <MapPin className="h-4 w-4 shrink-0 text-[#a855f7]" aria-hidden="true" />
                 <span>{portfolio.profile.location}</span>
-              </motion.p>
+              </p>
             )}
 
-            {/* Primary action button */}
-            <motion.div
-              initial={motionEnabled ? { y: 12, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.42 }}
-              className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center"
-            >
-              {portfolio.projects.length > 0 && (
-                <GlassButton
-                  href="#projects"
-                  variant="primary"
-                  className="w-full justify-center px-6 py-3 sm:w-auto"
+            {/* Exact two approved Hero buttons */}
+            <div className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+              <GlassButton
+                href="#projects"
+                variant="primary"
+                className="w-full justify-center px-7 py-3.5 text-sm sm:w-auto sm:text-[15px]"
+              >
+                <span>Explore Projects</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </GlassButton>
+
+              {portfolio.profile.resumePath && (
+                <a
+                  href={portfolio.profile.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-dual-border group inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-[var(--text)] transition-transform duration-200 hover:scale-[1.03] sm:w-auto sm:text-[15px]"
                 >
-                  <span>Explore Projects</span>
-                  <ArrowDownRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                  <span>Resume</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
                     aria-hidden="true"
                   />
-                </GlassButton>
+                </a>
               )}
-            </motion.div>
-
-            {/* Social links */}
-            <motion.div
-              initial={motionEnabled ? { y: 10, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.48 }}
-              className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1"
-            >
-              {portfolio.profile.github && (
-                <AnimatedLink href={portfolio.profile.github} external>
-                  <GitHubIcon className="h-4 w-4" />
-                  <span>GitHub</span>
-                </AnimatedLink>
-              )}
-              {portfolio.profile.linkedIn && (
-                <AnimatedLink href={portfolio.profile.linkedIn} external>
-                  <LinkedInIcon className="h-4 w-4" />
-                  <span>LinkedIn</span>
-                </AnimatedLink>
-              )}
-              <AnimatedLink href="/recruiter">
-                <span>Recruiter Summary</span>
-              </AnimatedLink>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right column — Large rotating 3D AI Robot centered inside the wireframe globe */}
-          <div className="relative flex min-h-[360px] items-center justify-center sm:min-h-[460px] lg:col-span-5 lg:min-h-[540px]">
-            <InteractivePortrait />
+          {/* Right column (~46%): Approved half-body waving developer character + orbital rings */}
+          <div className="relative flex items-center justify-center lg:col-span-5">
+            <DeveloperCharacter />
           </div>
         </div>
       </LayoutContainer>

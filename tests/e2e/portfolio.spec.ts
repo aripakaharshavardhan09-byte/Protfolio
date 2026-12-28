@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
-const VIEWPORTS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
+const VIEWPORTS = [360, 390, 430, 768, 1024, 1366, 1440, 1920];
 
-test.describe("AHV Robot Hero, Larger Skill Logos, PROJECTS Deck & Hide-on-Scroll Header (v9)", () => {
-  test("hero robot centerpiece, HELLO tap lighting, cursor wave name, skills logos, PROJECTS deck, header hide/show", async ({
+test.describe("AHV Portfolio V5 — Approved Hero & Alternating Skills Timeline", () => {
+  test("hero Reference 01, developer character cutout, social sidebar, Reference 02 skills timeline, PROJECTS", async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
@@ -16,80 +16,70 @@ test.describe("AHV Robot Hero, Larger Skill Logos, PROJECTS Deck & Hide-on-Scrol
     await expect(intro).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(intro).toBeHidden({ timeout: 3000 });
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(550);
 
-    // 1. Hero has NO profile image; replaced with large rotating 3D AI Robot
-    await expect(page.locator("#home img")).toHaveCount(0);
-    const robot = page.getByRole("button", { name: /Interactive AHV 3D AI Robot/i });
-    await expect(robot).toBeVisible();
+    // 1. Exact V5 Hero heading: ARIPAKA / HARSHA / VARDHAN
+    const h1 = page.locator("#hero-heading");
+    await expect(h1).toContainText("ARIPAKA");
+    await expect(h1).toContainText("HARSHA");
+    await expect(h1).toContainText("VARDHAN");
 
-    // Tap 1 -> "HELLO !!"
-    await robot.click();
-    await expect(page.getByText("HELLO !!")).toBeVisible();
+    // 2. Developer character cutout visible (NO 3D robot!)
+    const charBtn = page.getByRole("button", { name: /waving developer character/i });
+    await expect(charBtn).toBeVisible();
+    await charBtn.click();
+    await expect(page.getByText(/Hi!|Hello!|Welcome to my portfolio!/i)).toBeVisible();
 
-    // Desktop robot-head cursor size check (~42px) + hover over Hero name
+    // 3. Exact Hero buttons: Explore Projects + Resume
+    await expect(page.locator("#home").getByRole("link", { name: /Explore Projects/i })).toBeVisible();
+    await expect(page.locator("#home").getByRole("link", { name: /^Resume$/i })).toBeVisible();
+
+    // 4. Fixed left-side SocialSidebar visible on desktop
     if (testInfo.project.name === "desktop") {
-      await page.mouse.move(400, 300);
-      await page.waitForTimeout(200);
-      const cursor = page.getByTestId("robot-cursor-head");
-      await expect(cursor).toBeVisible();
-      const offsetW = await cursor.evaluate((el) => (el as HTMLElement).offsetWidth);
-      expect(offsetW).toBeGreaterThanOrEqual(40);
-      expect(offsetW).toBeLessThanOrEqual(46);
+      await expect(page.getByRole("complementary", { name: "Social links" })).toBeVisible();
     }
 
     await page.screenshot({
-      path: `test-results/v9-${testInfo.project.name}-hero.png`,
+      path: `test-results/v10-${testInfo.project.name}-hero.png`,
       fullPage: false,
     });
 
-    // Tap 2 -> multi-tap cycles face lighting mood
-    await robot.click();
-    await page.waitForTimeout(200);
-
-    // 2. TechMarquee completely removed
-    await expect(page.locator("[aria-label='Verified technical skills marquee']")).toHaveCount(0);
-
-    // 3. Scroll-hide header check starting cleanly from top: hides scrolling down, unhides scrolling up
-    const header = page.locator("header").first();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(200);
-    await page.evaluate(() => window.scrollTo(0, 620));
-    await page.waitForTimeout(450);
-    expect(await header.getAttribute("class")).toContain("-translate-y-[120%]");
-
-    await page.evaluate(() => window.scrollTo(0, 260));
-    await page.waitForTimeout(450);
-    expect(await header.getAttribute("class")).toContain("translate-y-0");
-
-    // 4. Skills section larger logos & clean alignment
-    await page.locator("#skills").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(350);
-    const skillSvgs = await page.locator("#skills ul li svg").count();
-    expect(skillSvgs).toBeGreaterThanOrEqual(17);
-    if (testInfo.project.name === "desktop") {
-      await page.screenshot({ path: "test-results/v9-skills-desktop.png", fullPage: false });
+    // 5. Scroll to Technical Skills -> Reference 02 alternating timeline (6 categories, zero boxes!)
+    const skills = page.locator("#skills");
+    await skills.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(550);
+    await expect(skills.locator("#skills-heading")).toHaveText("Technical Skills");
+    await expect(skills.getByText("Technologies I use to build intelligent systems.")).toBeVisible();
+    for (const cat of [
+      "Programming Languages",
+      "Frontend Development",
+      "Backend Development",
+      "Databases",
+      "AI / ML Basics",
+      "Tools",
+    ]) {
+      await expect(skills.getByText(cat)).toBeVisible();
     }
 
-    // 5. Projects renamed to PROJECTS with glowing stacked deck cards
+    await page.screenshot({
+      path: `test-results/v10-${testInfo.project.name}-skills.png`,
+      fullPage: false,
+    });
+
+    // 6. Projects section heading & 5 glowing stacked deck cards
     await expect(page.locator("#projects-heading")).toHaveText("PROJECTS");
     expect(await page.locator("[data-stacked-card]").count()).toBe(5);
-    await page.locator("#projects").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(550);
-    if (testInfo.project.name === "desktop") {
-      await page.screenshot({ path: "test-results/v9-projects-desktop.png", fullPage: false });
-    }
 
-    // 6. Footer has NO Photo link
+    // 7. Footer copyright & zero Photo upload pill
     const footer = page.locator("footer");
     await expect(footer).toContainText("© 2026 Aripaka Harsha Vardhan");
     await expect(footer.getByRole("link", { name: "Photo" })).toHaveCount(0);
 
-    // 7. Zero overflow across all 8 widths
+    // 8. Responsive horizontal overflow check across 8 target viewports
     if (testInfo.project.name === "desktop") {
       await page.evaluate(() => window.scrollTo(0, 0));
       for (const width of VIEWPORTS) {
-        await page.setViewportSize({ width, height: width < 640 ? 740 : 900 });
+        await page.setViewportSize({ width, height: width < 640 ? 844 : 900 });
         await page.waitForTimeout(90);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,

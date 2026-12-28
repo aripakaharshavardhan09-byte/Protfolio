@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { SocialSidebar } from "@/components/layout/SocialSidebar";
 import { CinematicScene } from "@/components/scenes/CinematicScene";
 import { CursorGlow } from "@/components/ui/CursorGlow";
 import { IntroSplash } from "@/components/ui/IntroSplash";
@@ -47,19 +48,22 @@ const siteBaseUrl = getSiteBaseUrl();
 export const metadata: Metadata = {
   metadataBase: siteBaseUrl ? new URL(siteBaseUrl) : undefined,
   title: {
-    default: `${portfolio.profile.name} | ${portfolio.brand?.initials ?? portfolio.profile.displayName}`,
-    template: `%s | ${portfolio.brand?.initials ?? portfolio.profile.displayName}`,
+    default: "Aripaka Harsha Vardhan | AI & ML Undergraduate & Full-Stack Developer Portfolio",
+    template: "%s | AHV",
   },
-  description: portfolio.profile.summary,
+  description:
+    "Personal portfolio of Aripaka Harsha Vardhan, showcasing AI, full-stack development, document intelligence, 3D digital twins and real-time applications.",
   openGraph: {
-    title: `${portfolio.profile.name} — ${portfolio.profile.headline}`,
-    description: portfolio.profile.summary,
+    title: "Aripaka Harsha Vardhan — AI & ML Undergraduate | Aspiring Full-Stack Developer",
+    description:
+      "Personal portfolio of Aripaka Harsha Vardhan, showcasing AI, full-stack development, document intelligence, 3D digital twins and real-time applications.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${portfolio.profile.name} — ${portfolio.profile.headline}`,
-    description: portfolio.profile.summary,
+    title: "Aripaka Harsha Vardhan — AI & ML Undergraduate | Aspiring Full-Stack Developer",
+    description:
+      "Personal portfolio of Aripaka Harsha Vardhan, showcasing AI, full-stack development, document intelligence, 3D digital twins and real-time applications.",
   },
 };
 
@@ -99,6 +103,7 @@ export default function RootLayout({
           <CinematicScene />
           <CursorGlow />
           <SkipLink />
+          <SocialSidebar />
           <Header />
           <main id="main-content" className="relative z-10 flex-1 pt-[78px]">
             {children}

@@ -1,26 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import {
   Brain,
   Code2,
   Database,
-  LayoutTemplate,
+  Monitor,
   Server,
   Wrench,
 } from "lucide-react";
 import { TechLogo } from "@/components/icons/TechIcons";
-import { GlassSurface } from "@/components/ui/GlassSurface";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
-import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
 
 const CATEGORY_ICONS: Record<string, typeof Code2> = {
   "Programming Languages": Code2,
-  "Frontend Development": LayoutTemplate,
+  "Frontend Development": Monitor,
   "Backend Development": Server,
   Databases: Database,
   "AI/ML Basics": Brain,
@@ -28,155 +25,206 @@ const CATEGORY_ICONS: Record<string, typeof Code2> = {
   Tools: Wrench,
 };
 
+const NODE_COLORS = [
+  "#38dfff",
+  "#22b8ff",
+  "#168bff",
+  "#6366f1",
+  "#9333ea",
+  "#a855f7",
+];
+
+/**
+ * Approved Reference 02: Alternating vertical central timeline.
+ * ZERO rectangular category cards, ZERO boxed skill tiles.
+ */
 export function SkillsSection() {
   const { motionEnabled } = usePreferences();
-  const [filter, setFilter] = useState("All");
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start 78%", "end 68%"],
+  });
+  const lineScale = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
+  const orbTop = useTransform(scrollYProgress, [0, 1], ["4%", "96%"]);
 
   if (portfolio.skills.length === 0) return null;
-
-  const filterLabels = [
-    "All",
-    ...portfolio.skills.map((s) => s.shortLabel ?? s.category),
-  ];
-
-  const visibleGroups =
-    filter === "All"
-      ? portfolio.skills
-      : portfolio.skills.filter((s) => (s.shortLabel ?? s.category) === filter);
 
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative scroll-mt-24 overflow-x-clip py-20 lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip py-20 lg:py-28"
     >
-      <SectionBackdrop variant="skills" />
-      <LayoutContainer>
-        <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHeading
+      <LayoutContainer className="max-w-[1260px]">
+        {/* Centered heading + subtitle matching Reference 02 */}
+        <motion.div
+          initial={motionEnabled ? { opacity: 0, y: 18 } : false}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55 }}
+          className="mb-16 text-center sm:mb-20"
+        >
+          <h2
             id="skills-heading"
-            title="Technical Skills"
-            description="Verified technologies across AI/ML, full-stack engineering, databases, and developer tooling."
+            className="font-heading text-[clamp(2.4rem,4.6vw,3.9rem)] font-bold tracking-[-0.025em] text-[var(--text)]"
+          >
+            Technical Skills
+          </h2>
+          <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            Technologies I use to build intelligent systems.
+          </p>
+        </motion.div>
+
+        {/* Central alternating vertical timeline */}
+        <div ref={trackRef} className="relative mx-auto max-w-[1060px] pb-4 pt-2">
+          {/* Base dim spine */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-5 top-0 w-[2.5px] rounded-full bg-[#dce5f5]/12 md:left-1/2 md:-translate-x-1/2"
           />
 
-          <div
-            role="group"
-            aria-label="Filter skill categories"
-            className="flex flex-wrap gap-2"
-          >
-            {filterLabels.map((label) => {
-              const active = filter === label;
+          {/* Scroll-driven gradient spine (Cyan -> Electric Blue -> Violet -> Purple) */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: motionEnabled ? lineScale : 1 }}
+            className="absolute bottom-0 left-5 top-0 w-[2.5px] origin-top rounded-full bg-gradient-to-b from-[#38dfff] via-[#168bff] to-[#a855f7] shadow-[0_0_16px_rgba(56,223,255,0.5)] md:left-1/2 md:-translate-x-1/2"
+          />
+
+          {/* Travelling glowing energy particle tracking scroll */}
+          {motionEnabled && (
+            <motion.span
+              aria-hidden="true"
+              style={{ top: orbTop }}
+              className="pointer-events-none absolute left-5 z-20 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f8fafc] shadow-[0_0_16px_#38dfff,0_0_28px_#a855f7] md:left-1/2"
+            />
+          )}
+
+          <div className="space-y-14 md:space-y-8">
+            {portfolio.skills.map((group, idx) => {
+              const Icon = CATEGORY_ICONS[group.category] ?? Code2;
+              const isLeft = idx % 2 === 0;
+              const nodeColor = NODE_COLORS[idx % NODE_COLORS.length];
+              const displayCat =
+                group.category === "AI/ML Basics" ? "AI / ML Basics" : group.category;
+
               return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setFilter(label)}
-                  aria-pressed={active}
-                  className={`rounded-full border px-4 py-1.5 font-tech text-xs font-medium transition-all ${
-                    active
-                      ? "border-[var(--cyan)] bg-gradient-to-r from-[#8b5cf6]/25 to-[#22d3ee]/20 text-[var(--text)] shadow-[0_0_20px_rgba(34,211,238,0.28)]"
-                      : "border-[var(--glass-rim)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--glass-rim-strong)] hover:text-[var(--text)]"
-                  }`}
+                <div
+                  key={group.category}
+                  className="relative grid grid-cols-1 md:grid-cols-2 md:items-center"
                 >
-                  {label}
-                </button>
+                  {/* Timeline center node */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={motionEnabled ? { scale: 0.4, opacity: 0.2 } : false}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{ duration: 0.35 }}
+                    style={{
+                      backgroundColor: "#f8fafc",
+                      boxShadow: `0 0 0 4px ${nodeColor}55, 0 0 20px ${nodeColor}`,
+                    }}
+                    className="absolute left-5 top-3 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full md:left-1/2 md:top-1/2 md:-translate-y-1/2"
+                  />
+
+                  {/* Horizontal connector line extending alternately left or right (desktop) */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: isLeft
+                        ? `linear-gradient(to left, ${nodeColor}, ${nodeColor}25)`
+                        : `linear-gradient(to right, ${nodeColor}, ${nodeColor}25)`,
+                    }}
+                    className={`pointer-events-none absolute top-1/2 hidden h-[1.5px] w-16 -translate-y-1/2 md:block ${
+                      isLeft ? "right-1/2 mr-[7px]" : "left-1/2 ml-[7px]"
+                    }`}
+                  />
+
+                  {/* Mobile horizontal stub */}
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: `${nodeColor}90` }}
+                    className="pointer-events-none absolute left-5 top-[18px] h-[1.5px] w-7 md:hidden"
+                  />
+
+                  {/* Open borderless category block placed left or right */}
+                  <motion.div
+                    initial={
+                      motionEnabled
+                        ? { opacity: 0, x: isLeft ? -24 : 24, y: 12 }
+                        : false
+                    }
+                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    className={`pl-14 md:pl-0 ${
+                      isLeft
+                        ? "md:col-start-1 md:pr-20 md:text-right"
+                        : "md:col-start-2 md:pl-20 md:text-left"
+                    }`}
+                  >
+                    {/* Category Icon + Heading */}
+                    <div
+                      className={`mb-5 inline-flex items-center gap-3 ${
+                        isLeft ? "md:flex-row-reverse" : "flex-row"
+                      }`}
+                    >
+                      <Icon
+                        className="h-7 w-7 shrink-0"
+                        style={{ color: nodeColor }}
+                        aria-hidden="true"
+                      />
+                      <h3 className="font-heading text-xl font-bold text-[var(--text)] sm:text-[23px]">
+                        {displayCat}
+                      </h3>
+                    </div>
+
+                    {/* Clean borderless logos with labels directly underneath */}
+                    <ul
+                      className={`flex flex-wrap items-start gap-x-5 gap-y-5 md:flex-nowrap ${
+                        isLeft ? "md:justify-end" : "md:justify-start"
+                      }`}
+                    >
+                      {group.items.map((item, sIdx) => {
+                        const shortName =
+                          item.name === "Large Language Models (LLMs)"
+                            ? "LLMs"
+                            : item.name === "Retrieval-Augmented Generation (RAG)"
+                              ? "RAG"
+                              : item.name;
+                        const labelText = item.level
+                          ? `${shortName} (${item.level})`
+                          : shortName;
+
+                        return (
+                          <motion.li
+                            key={item.name}
+                            initial={motionEnabled ? { opacity: 0, y: 10 } : false}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{
+                              duration: 0.35,
+                              delay: sIdx * 0.05,
+                            }}
+                            whileHover={motionEnabled ? { scale: 1.12, y: -3 } : undefined}
+                            title={item.name}
+                            className="group/skill flex w-[68px] shrink-0 cursor-default flex-col items-center gap-2 text-center"
+                          >
+                            <span className="inline-flex h-11 w-11 items-center justify-center transition-all duration-200 group-hover/skill:drop-shadow-[0_0_16px_rgba(56,223,255,0.55)]">
+                              <TechLogo name={item.name} className="h-9 w-9 sm:h-10 sm:w-10" />
+                            </span>
+                            <span className="text-xs font-medium leading-tight text-[var(--secondary)] transition-colors group-hover/skill:text-[var(--text)]">
+                              {labelText}
+                            </span>
+                          </motion.li>
+                        );
+                      })}
+                    </ul>
+                  </motion.div>
+                </div>
               );
             })}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {visibleGroups.map((group, idx) => {
-            const Icon = CATEGORY_ICONS[group.category] ?? Code2;
-            return (
-              <motion.div
-                key={group.category}
-                layout
-                initial={motionEnabled ? { opacity: 0, y: 26, scale: 0.96 } : false}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.18 }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <GlassSurface
-                  interactive
-                  radiusClassName="rounded-[28px]"
-                  className="group/card relative flex h-full flex-col border-[var(--glass-rim)] p-7 transition-all duration-300 hover:border-[#22d3ee]/45 hover:shadow-[0_18px_48px_-14px_rgba(139,92,246,0.34)] sm:p-8"
-                >
-                  {/* Decorative glowing corner accent */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-[#8b5cf6]/22 to-[#22d3ee]/16 blur-2xl transition-opacity duration-500 group-hover/card:opacity-100"
-                  />
-
-                  <div className="relative mb-6 flex items-center gap-4 border-b border-[var(--glass-rim)] pb-4">
-                    <motion.span
-                      animate={motionEnabled ? { y: [0, -3, 0] } : undefined}
-                      transition={{
-                        duration: 3.4 + (idx % 3) * 0.5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#8b5cf6]/40 bg-gradient-to-br from-[#8b5cf6]/20 to-[#22d3ee]/10 text-[var(--cyan)] shadow-[0_0_20px_rgba(139,92,246,0.22)]"
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </motion.span>
-                    <div>
-                      <p className="font-tech text-[10px] uppercase tracking-[0.2em] text-[var(--subtle)]">
-                        0{idx + 1} · Stack
-                      </p>
-                      <h3 className="font-heading text-lg font-semibold text-[var(--text)]">
-                        {group.category}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* Larger animated logo tiles aligned cleanly in balanced responsive grid */}
-                  <ul className="relative grid grid-cols-2 gap-3 sm:grid-cols-2">
-                    {group.items.map((item, sIdx) => (
-                      <motion.li
-                        key={item.name}
-                        whileHover={motionEnabled ? { scale: 1.06, y: -4 } : undefined}
-                        whileTap={motionEnabled ? { scale: 0.94, rotate: -3 } : undefined}
-                        transition={{ type: "spring", stiffness: 420, damping: 20 }}
-                        className="group/skill flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border border-[var(--glass-rim)] bg-[var(--elevated)]/85 px-3 py-4 text-center transition-colors duration-200 hover:border-[#22d3ee]/60 hover:bg-[#14172b]/90 hover:shadow-[0_0_22px_rgba(34,211,238,0.22)]"
-                      >
-                        <motion.span
-                          animate={
-                            motionEnabled
-                              ? { rotate: [0, 3, -3, 0], y: [0, -2, 0] }
-                              : undefined
-                          }
-                          transition={{
-                            duration: 4.5 + (sIdx % 3) * 0.7,
-                            delay: sIdx * 0.25,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                          }}
-                          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[var(--bg)]/85 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_20px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover/skill:scale-110"
-                        >
-                          <TechLogo name={item.name} className="h-7 w-7" />
-                        </motion.span>
-                        <div className="space-y-0.5">
-                          <span className="block font-tech text-xs font-semibold leading-tight text-[var(--text)]">
-                            {item.name}
-                          </span>
-                          {item.level ? (
-                            <span className="block font-tech text-[10px] text-[var(--cyan)]">
-                              {item.level}
-                            </span>
-                          ) : null}
-                        </div>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </GlassSurface>
-              </motion.div>
-            );
-          })}
         </div>
       </LayoutContainer>
     </section>

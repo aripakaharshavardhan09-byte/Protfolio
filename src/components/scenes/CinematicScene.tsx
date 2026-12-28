@@ -1,458 +1,133 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
-import { CanvasErrorBoundary } from "@/components/scenes/CanvasErrorBoundary";
+import { useEffect, useRef } from "react";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 
-function seeded(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function createCircleTexture(): THREE.CanvasTexture | null {
-  if (typeof document === "undefined") return null;
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.35, "rgba(255,255,255,0.72)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-interface NeuralEdge {
-  from: THREE.Vector3;
-  to: THREE.Vector3;
-  speed: number;
-  phase: number;
-}
-
-function NeuralNetworkWithPulses({
-  theme,
-  motionEnabled,
-  isMobile,
-}: {
-  theme: "dark" | "light";
-  motionEnabled: boolean;
-  isMobile: boolean;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const pulseRef = useRef<THREE.Points>(null);
-  const dotMap = useMemo(() => createCircleTexture(), []);
-
-  useEffect(() => {
-    return () => {
-      dotMap?.dispose();
-    };
-  }, [dotMap]);
-
-  const { nodePositions, linePositions, edges } = useMemo(() => {
-    const rand = seeded(2026);
-    const count = isMobile ? 24 : 42;
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i < count; i++) {
-      pts.push(
-        new THREE.Vector3(
-          (rand() - 0.5) * 15.5,
-          (rand() - 0.5) * 8.4,
-          -2.5 - rand() * 5.0,
-        ),
-      );
-    }
-
-    const nodes = new Float32Array(count * 3);
-    pts.forEach((p, idx) => {
-      nodes[idx * 3] = p.x;
-      nodes[idx * 3 + 1] = p.y;
-      nodes[idx * 3 + 2] = p.z;
-    });
-
-    const segments: number[] = [];
-    const edgeList: NeuralEdge[] = [];
-    for (let i = 0; i < count; i++) {
-      for (let j = i + 1; j < count; j++) {
-        if (pts[i].distanceTo(pts[j]) < 3.15) {
-          segments.push(
-            pts[i].x,
-            pts[i].y,
-            pts[i].z,
-            pts[j].x,
-            pts[j].y,
-            pts[j].z,
-          );
-          if (edgeList.length < (isMobile ? 16 : 32)) {
-            edgeList.push({
-              from: pts[i],
-              to: pts[j],
-              speed: 0.14 + rand() * 0.2,
-              phase: rand(),
-            });
-          }
-        }
-      }
-    }
-
-    return {
-      nodePositions: nodes,
-      linePositions: new Float32Array(segments),
-      edges: edgeList,
-    };
-  }, [isMobile]);
-
-  const pulsePositions = useMemo(() => new Float32Array(edges.length * 3), [edges]);
-
-  useFrame((state, delta) => {
-    if (!motionEnabled) return;
-    const t = state.clock.elapsedTime;
-    if (groupRef.current) {
-      groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.016;
-      groupRef.current.position.y = Math.sin(t * 0.24) * 0.12;
-    }
-    if (pulseRef.current) {
-      const attr = pulseRef.current.geometry.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < edges.length; i++) {
-        const edge = edges[i];
-        const progress = (t * edge.speed + edge.phase) % 1;
-        attr.setXYZ(
-          i,
-          edge.from.x + (edge.to.x - edge.from.x) * progress,
-          edge.from.y + (edge.to.y - edge.from.y) * progress,
-          edge.from.z + (edge.to.z - edge.from.z) * progress,
-        );
-      }
-      attr.needsUpdate = true;
-    }
-  });
-
-  const dark = theme === "dark";
-
-  return (
-    <group ref={groupRef}>
-      <points>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[nodePositions, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          color={dark ? "#22d3ee" : "#6d28d9"}
-          map={dotMap ?? undefined}
-          alphaTest={0.02}
-          depthWrite={false}
-          size={0.18}
-          sizeAttenuation
-          transparent
-          opacity={dark ? 0.42 : 0.24}
-        />
-      </points>
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[linePositions, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial
-          color={dark ? "#8b5cf6" : "#4f46e5"}
-          transparent
-          opacity={dark ? 0.16 : 0.1}
-        />
-      </lineSegments>
-      <points ref={pulseRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[pulsePositions, 3]} />
-        </bufferGeometry>
-        <pointsMaterial
-          color={dark ? "#cbd5e1" : "#0891b2"}
-          map={dotMap ?? undefined}
-          alphaTest={0.02}
-          depthWrite={false}
-          size={0.22}
-          sizeAttenuation
-          transparent
-          opacity={dark ? 0.5 : 0.28}
-        />
-      </points>
-    </group>
-  );
-}
-
-function ProceduralWaveGrid({
-  theme,
-  motionEnabled,
-}: {
-  theme: "dark" | "light";
-  motionEnabled: boolean;
-}) {
-  const meshRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state) => {
-    if (!motionEnabled || !meshRef.current) return;
-    const geo = meshRef.current.geometry as THREE.PlaneGeometry;
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const t = state.clock.elapsedTime * 0.52;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      pos.setZ(i, Math.sin(x * 0.36 + t) * 0.18 + Math.cos(y * 0.4 + t * 0.78) * 0.14);
-    }
-    pos.needsUpdate = true;
-  });
-
-  const dark = theme === "dark";
-
-  return (
-    <mesh ref={meshRef} rotation={[-Math.PI / 2.32, 0, 0]} position={[0, -3.2, -4.2]}>
-      <planeGeometry args={[28, 18, 28, 16]} />
-      <meshBasicMaterial
-        color={dark ? "#22d3ee" : "#6d28d9"}
-        wireframe
-        transparent
-        opacity={dark ? 0.095 : 0.06}
-      />
-    </mesh>
-  );
-}
-
-function SubtleFloatingAccentPolyhedra({
-  theme,
-  motionEnabled,
-  pointerRef,
-  scrollRef,
-}: {
-  theme: "dark" | "light";
-  motionEnabled: boolean;
-  pointerRef: React.MutableRefObject<{ x: number; y: number }>;
-  scrollRef: React.MutableRefObject<number>;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const cubeRef = useRef<THREE.Mesh>(null);
-  const octaRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
-    const scrollProgress = Math.min(1.5, scrollRef.current / 1200);
-
-    if (groupRef.current) {
-      groupRef.current.position.y = scrollProgress * 0.65;
-      groupRef.current.rotation.y +=
-        (pointerRef.current.x * 0.09 - groupRef.current.rotation.y) * 0.03;
-    }
-    if (!motionEnabled) return;
-    if (cubeRef.current) {
-      cubeRef.current.rotation.x += dt * 0.15;
-      cubeRef.current.rotation.y -= dt * 0.12;
-      cubeRef.current.position.y = -1.25 + Math.cos(t * 0.6) * 0.2;
-    }
-    if (octaRef.current) {
-      octaRef.current.rotation.y += dt * 0.18;
-      octaRef.current.position.y = 1.7 + Math.sin(t * 0.68) * 0.18;
-    }
-  });
-
-  const dark = theme === "dark";
-
-  // Clean subtle geometric accents — NO torus semi-circles, globe is rendered dead-center behind portrait!
-  return (
-    <group ref={groupRef}>
-      <mesh ref={cubeRef} position={[-3.4, -1.25, -3.0]}>
-        <boxGeometry args={[0.48, 0.48, 0.48]} />
-        <meshStandardMaterial
-          color={dark ? "#cbd5e1" : "#64748b"}
-          metalness={0.8}
-          roughness={0.25}
-          wireframe
-          transparent
-          opacity={dark ? 0.26 : 0.16}
-        />
-      </mesh>
-      <mesh ref={octaRef} position={[-2.6, 1.7, -3.2]}>
-        <octahedronGeometry args={[0.44, 0]} />
-        <meshBasicMaterial
-          color={dark ? "#22d3ee" : "#0891b2"}
-          wireframe
-          transparent
-          opacity={dark ? 0.24 : 0.14}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function AmbientParticles({
-  count,
-  theme,
-  motionEnabled,
-}: {
-  count: number;
-  theme: "dark" | "light";
-  motionEnabled: boolean;
-}) {
-  const ref = useRef<THREE.Points>(null);
-  const dotMap = useMemo(() => createCircleTexture(), []);
-
-  useEffect(() => {
-    return () => {
-      dotMap?.dispose();
-    };
-  }, [dotMap]);
-
-  const positions = useMemo(() => {
-    const rand = seeded(777);
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (rand() - 0.5) * 20;
-      arr[i * 3 + 1] = (rand() - 0.5) * 12;
-      arr[i * 3 + 2] = (rand() - 0.5) * 10 - 2.5;
-    }
-    return arr;
-  }, [count]);
-
-  useFrame((_state, delta) => {
-    if (!motionEnabled || !ref.current) return;
-    ref.current.rotation.y += Math.min(delta, 0.05) * 0.012;
-  });
-
-  const dark = theme === "dark";
-
-  return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        color={dark ? "#c0c0c0" : "#64748b"}
-        map={dotMap ?? undefined}
-        alphaTest={0.02}
-        depthWrite={false}
-        size={0.095}
-        sizeAttenuation
-        transparent
-        opacity={dark ? 0.3 : 0.16}
-      />
-    </points>
-  );
-}
-
-function CameraRig({
-  pointerRef,
-}: {
-  pointerRef: React.MutableRefObject<{ x: number; y: number }>;
-}) {
-  useFrame((state) => {
-    const tx = pointerRef.current.x * 0.36;
-    const ty = -pointerRef.current.y * 0.18;
-    state.camera.position.x += (tx - state.camera.position.x) * 0.03;
-    state.camera.position.y += (ty - state.camera.position.y) * 0.03;
-    state.camera.lookAt(0, 0, -2.5);
-  });
-  return null;
-}
-
-function CssAtmosphericFallback() {
-  return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-      <div
-        className="animate-mesh-shift absolute -left-[16%] -top-[18%] h-[60vmax] w-[60vmax] rounded-full opacity-22 blur-[125px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(139,92,246,0.38) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="animate-mesh-shift absolute -bottom-[20%] -right-[14%] h-[56vmax] w-[56vmax] rounded-full opacity-20 blur-[130px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(34,211,238,0.3) 0%, transparent 70%)",
-        }}
-      />
-    </div>
-  );
-}
-
+/**
+ * Minimal universe-inspired starfield background matching Reference 01 & 02:
+ * Deep obsidian-navy canvas with subtle blue/violet glows and slow depth-layered star particles.
+ * Zero rotating wireframe boxes or dense distracting grids.
+ */
 export function CinematicScene() {
-  const { canRender3D, motionEnabled, theme } = usePreferences();
-  const pointerRef = useRef({ x: 0, y: 0 });
-  const scrollRef = useRef(0);
-  const [tabVisible, setTabVisible] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
+  const { motionEnabled, mode, theme } = usePreferences();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      pointerRef.current = {
-        x: (e.clientX / window.innerWidth) * 2 - 1,
-        y: (e.clientY / window.innerHeight) * 2 - 1,
-      };
-    };
-    const onScroll = () => {
-      scrollRef.current = window.scrollY;
-    };
-    const onVis = () => setTabVisible(!document.hidden);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const isLight = theme === "light";
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const isMobile = width < 768;
+    const starCount = isMobile ? 110 : mode === "lite" ? 90 : 280;
+
+    let seed = 202612;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    const stars = Array.from({ length: starCount }, () => ({
+      x: rand() * width,
+      y: rand() * height,
+      r: 0.45 + rand() * 1.45,
+      speed: 0.04 + rand() * 0.14,
+      depth: 0.2 + rand() * 0.8,
+      twinkle: rand() * Math.PI * 2,
+      color: rand() > 0.72 ? "#38dfff" : rand() > 0.5 ? "#a855f7" : "#f8fafc",
+    }));
+
+    let mx = 0;
+    let my = 0;
+    let tx = 0;
+    let ty = 0;
+    let rafId = 0;
+    let paused = false;
+
+    const onResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      tx = (e.clientX / Math.max(width, 1) - 0.5) * 26;
+      ty = (e.clientY / Math.max(height, 1) - 0.5) * 18;
+    };
+
+    const onVis = () => {
+      paused = document.hidden;
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("visibilitychange", onVis);
+
+    const draw = (time: number) => {
+      if (!paused) {
+        mx += (tx - mx) * 0.04;
+        my += (ty - my) * 0.04;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (motionEnabled) {
+            s.y -= s.speed;
+            if (s.y < -6) {
+              s.y = height + 6;
+              s.x = rand() * width;
+            }
+          }
+          const px = s.x + mx * s.depth;
+          const py = s.y + my * s.depth;
+          const alpha =
+            (isLight ? 0.14 : 0.28 + s.depth * 0.52) *
+            (0.75 + Math.sin(time * 0.0014 + s.twinkle) * 0.25);
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = isLight ? "#475569" : s.color;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      if (motionEnabled) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
+
+    draw(0);
+
     return () => {
-      window.removeEventListener("resize", checkMobile);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [motionEnabled, mode, theme]);
 
   return (
     <div
       aria-hidden="true"
       className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      <CssAtmosphericFallback />
-
-      {canRender3D && (
-        <CanvasErrorBoundary fallback={<CssAtmosphericFallback />}>
-          <Canvas
-            dpr={[1, 1.5]}
-            camera={{ position: [0, 0, 6.0], fov: 48 }}
-            frameloop={tabVisible ? "always" : "demand"}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          >
-            <ambientLight intensity={theme === "dark" ? 0.55 : 0.9} />
-            <directionalLight position={[5, 6, 4]} intensity={1.15} color="#f8fafc" />
-            <pointLight position={[-4, 2, 2]} intensity={0.75} color="#8b5cf6" />
-            <pointLight position={[4, -2, 1]} intensity={0.65} color="#22d3ee" />
-            <CameraRig pointerRef={pointerRef} />
-            <NeuralNetworkWithPulses
-              theme={theme}
-              motionEnabled={motionEnabled}
-              isMobile={isMobile}
-            />
-            <AmbientParticles
-              count={isMobile ? 55 : 110}
-              theme={theme}
-              motionEnabled={motionEnabled}
-            />
-            <ProceduralWaveGrid theme={theme} motionEnabled={motionEnabled} />
-            <SubtleFloatingAccentPolyhedra
-              theme={theme}
-              motionEnabled={motionEnabled}
-              pointerRef={pointerRef}
-              scrollRef={scrollRef}
-            />
-          </Canvas>
-        </CanvasErrorBoundary>
-      )}
+      {/* Subtle universe-inspired electric blue & royal violet atmospheric gradients */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            theme === "light"
+              ? "radial-gradient(ellipse 65% 55% at 78% 28%, rgba(22,139,255,0.08), transparent 65%), radial-gradient(ellipse 55% 50% at 15% 75%, rgba(147,51,234,0.07), transparent 65%)"
+              : "radial-gradient(ellipse 58% 52% at 74% 42%, rgba(22,139,255,0.16), transparent 65%), radial-gradient(ellipse 52% 48% at 92% 38%, rgba(147,51,234,0.18), transparent 62%), radial-gradient(ellipse 46% 42% at 10% 85%, rgba(16,26,48,0.6), transparent 72%)",
+        }}
+      />
+      <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   );
 }
