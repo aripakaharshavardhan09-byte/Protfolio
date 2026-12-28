@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { Check, Copy, Download, Mail, MapPin, Phone } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
@@ -22,24 +22,14 @@ const COSMIC_DOTS = [
 ];
 
 /**
- * Balanced two-column creative Let's Connect showcase:
- * - Desktop: Left column holds cleanly aligned heading, contact rows & liquid-fill buttons;
- *            Right column showcases the holographic-envelope developer character seamlessly edge-to-edge.
- * - Mobile:  Character stacks cleanly on top with zero horizontal seams, details & buttons aligned below.
- * - Send mail / Send Message form feature removed as requested.
+ * Balanced two-column creative Let's Connect showcase.
+ * Tap greeting popup removed as requested — keeps clean subtle parallax & cosmic particles.
+ * Fixed button dimensions (zero expanding/scaling on hover or tap).
  */
 export function ContactSection() {
   const { motionEnabled } = usePreferences();
   const [copied, setCopied] = useState(false);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [greeting, setGreeting] = useState(false);
-  const greetTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (greetTimerRef.current) window.clearTimeout(greetTimerRef.current);
-    };
-  }, []);
 
   const handleCopy = async () => {
     try {
@@ -62,12 +52,6 @@ export function ContactSection() {
     });
   };
 
-  const handleCharacterTap = () => {
-    if (greetTimerRef.current) window.clearTimeout(greetTimerRef.current);
-    setGreeting(true);
-    greetTimerRef.current = window.setTimeout(() => setGreeting(false), 2400);
-  };
-
   return (
     <section
       id="contact"
@@ -77,10 +61,10 @@ export function ContactSection() {
       <SectionBackdrop variant="contact" />
       <LayoutContainer className="max-w-[1380px] lg:pl-20 xl:pl-24">
         <motion.div
-          initial={motionEnabled ? { opacity: 0, y: 26 } : false}
+          initial={motionEnabled ? { opacity: 0, y: 24 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="glow-box-border relative overflow-hidden rounded-[30px]"
         >
           <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
@@ -140,55 +124,32 @@ export function ContactSection() {
                 }}
               />
 
-              {/* Greeting bubble on tap */}
-              <AnimatePresence>
-                {greeting && (
-                  <motion.span
-                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.92 }}
-                    transition={{ duration: 0.24 }}
-                    className="glow-box-border pointer-events-none absolute right-4 top-4 z-30 rounded-full px-4 py-1.5 font-heading text-xs font-semibold text-white sm:right-6 sm:top-6 sm:text-sm"
-                  >
-                    Let&apos;s build something great! ✨
-                  </motion.span>
-                )}
-              </AnimatePresence>
-
-              <button
-                type="button"
-                onClick={handleCharacterTap}
-                aria-label="Developer character holding a floating holographic envelope — click or tap to say hi"
-                className="relative block h-full min-h-[250px] w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 outline-none sm:min-h-[340px] lg:min-h-[430px] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#32e5ff]"
-              >
+              {/* Stationary non-clickable character showcase (no tap popup message) */}
+              <div className="relative h-full min-h-[240px] w-full overflow-hidden sm:min-h-[340px] lg:min-h-[430px]">
                 <motion.div
                   animate={
                     motionEnabled
-                      ? {
-                          x: parallax.x * 8,
-                          y: parallax.y * 5,
-                          scale: greeting ? 1.035 : 1.01,
-                        }
+                      ? { x: parallax.x * 7, y: parallax.y * 4 }
                       : undefined
                   }
-                  transition={{ type: "spring", stiffness: 200, damping: 22 }}
-                  className="relative h-full w-full"
+                  transition={{ type: "spring", stiffness: 200, damping: 24 }}
+                  className="relative h-full w-full scale-[1.03]"
                 >
                   <Image
                     src="/images/contact-character.webp"
                     alt="Smiling developer character holding a glowing floating holographic envelope"
                     fill
                     sizes="(max-width: 1024px) 100vw, 720px"
-                    className="pointer-events-none object-cover object-[54%_22%]"
+                    className="pointer-events-none select-none object-cover object-[54%_22%]"
                   />
                 </motion.div>
 
-                {/* Seamless directional blend into the left info column (desktop) & bottom edge (mobile) */}
+                {/* Seamless directional blend into left info panel (desktop) & bottom edge (mobile) */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1126] via-[#0b1126]/20 to-transparent lg:bg-gradient-to-r lg:from-[#0b1126] lg:via-transparent lg:to-transparent"
                 />
-              </button>
+              </div>
             </div>
 
             {/* Info column — cleanly aligned left on desktop, centered on mobile */}
@@ -196,7 +157,7 @@ export function ContactSection() {
               <div className="space-y-3 text-center lg:text-left">
                 <h2
                   id="contact-heading"
-                  className="font-heading text-[clamp(2.35rem,4.5vw,3.55rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
+                  className="font-heading text-[clamp(2.25rem,4.5vw,3.55rem)] font-bold leading-[1.06] tracking-[-0.03em] text-white"
                 >
                   Let&apos;s <span className="gradient-accent-text">Connect</span>
                 </h2>
@@ -207,7 +168,6 @@ export function ContactSection() {
 
               {/* Clean verified contact details */}
               <div className="flex flex-col gap-4 text-sm text-[#f4f7ff] sm:text-base">
-                {/* Email row with Copy button */}
                 <div className="flex items-center justify-center gap-2.5 lg:justify-start">
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#32e5ff]/35 bg-[#32e5ff]/10 text-[#32e5ff]">
                     <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -224,7 +184,7 @@ export function ContactSection() {
                     onClick={handleCopy}
                     aria-label={copied ? "Email copied" : "Copy email address"}
                     title={copied ? "Copied!" : "Copy email"}
-                    className="btn-liquid inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8655ff]/55 bg-[#0e152c] text-[#dfe7f5] transition-all hover:scale-105 hover:text-white"
+                    className="btn-liquid inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8655ff]/55 bg-[#0e152c] text-[#dfe7f5] transition-colors hover:text-white"
                   >
                     {copied ? (
                       <Check className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
@@ -234,7 +194,6 @@ export function ContactSection() {
                   </button>
                 </div>
 
-                {/* Phone row */}
                 {portfolio.site.showPhone && portfolio.profile.phone && (
                   <div className="flex items-center justify-center gap-2.5 lg:justify-start">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#168bff]/38 bg-[#168bff]/12 text-[#32e5ff]">
@@ -249,7 +208,6 @@ export function ContactSection() {
                   </div>
                 )}
 
-                {/* Location row */}
                 {portfolio.site.showLocation && portfolio.profile.location && (
                   <div className="flex items-center justify-center gap-2.5 text-left lg:justify-start">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ab4dff]/38 bg-[#ab4dff]/12 text-[#ab4dff]">
@@ -262,16 +220,16 @@ export function ContactSection() {
                 )}
               </div>
 
-              {/* Liquid-fill action buttons (NO send mail button!) */}
+              {/* Uniform fixed-size liquid-fill action buttons (no expanding or shifting) */}
               <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
                 {portfolio.profile.github && (
                   <a
                     href={portfolio.profile.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-dual-border btn-liquid inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                    className="btn-dual-border btn-liquid inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white whitespace-nowrap"
                   >
-                    <GitHubIcon className="h-4 w-4" />
+                    <GitHubIcon className="h-4 w-4 shrink-0" />
                     <span>GitHub</span>
                   </a>
                 )}
@@ -280,9 +238,9 @@ export function ContactSection() {
                     href={portfolio.profile.linkedIn}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-dual-border btn-liquid inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                    className="btn-dual-border btn-liquid inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white whitespace-nowrap"
                   >
-                    <LinkedInIcon className="h-4 w-4" />
+                    <LinkedInIcon className="h-4 w-4 shrink-0" />
                     <span>LinkedIn</span>
                   </a>
                 )}
@@ -290,9 +248,9 @@ export function ContactSection() {
                   <a
                     href={portfolio.profile.resumePath}
                     download
-                    className="btn-dual-border btn-liquid inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+                    className="btn-dual-border btn-liquid inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white whitespace-nowrap"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Download Resume</span>
                   </a>
                 )}

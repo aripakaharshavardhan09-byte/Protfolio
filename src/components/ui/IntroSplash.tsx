@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AHV_SHAPES, AHV_VIEWBOX } from "@/components/ui/AhvLogoMark";
 
@@ -60,7 +60,6 @@ function IntroParticlesCanvas() {
       const cy = height * 0.44;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Attractive pulsing dot-matrix wave field matching site color pattern
       const cols = Math.ceil(width / spacing);
       const rows = Math.ceil(height / spacing);
       for (let r = 0; r <= rows; r++) {
@@ -73,7 +72,9 @@ function IntroParticlesCanvas() {
 
           const t = x / Math.max(width, 1);
           const color = t < 0.36 ? "#32e5ff" : t < 0.66 ? "#168bff" : "#ab4dff";
-          const alpha = Math.max(0, (wave + 0.25) * 0.16) * Math.max(0.18, 1 - dist / (Math.max(width, height) * 0.72));
+          const alpha =
+            Math.max(0, (wave + 0.25) * 0.16) *
+            Math.max(0.18, 1 - dist / (Math.max(width, height) * 0.72));
           const rad = 1.1 + (wave + 0.25) * 0.9;
 
           ctx.globalAlpha = alpha;
@@ -84,7 +85,6 @@ function IntroParticlesCanvas() {
         }
       }
 
-      // 2. Moving orbital luminous particles
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.angle += p.speed;
@@ -197,14 +197,68 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
   );
 }
 
+/** 3D character-by-character entrance reveal word */
+function RevealWord3D({
+  text,
+  baseDelay,
+  className,
+  faceClass,
+  active,
+}: {
+  text: string;
+  baseDelay: number;
+  className: string;
+  faceClass?: string;
+  active: boolean;
+}) {
+  return (
+    <span className={`inline-flex whitespace-nowrap ${className}`} style={{ perspective: "900px" }}>
+      {Array.from(text).map((char, idx) => (
+        <motion.span
+          key={`${char}-${idx}`}
+          className="relative inline-block"
+          style={{ transformStyle: "preserve-3d" }}
+          initial={{ opacity: 0, y: 24, z: -80, rotateX: -68 }}
+          animate={
+            active
+              ? { opacity: 1, y: 0, z: 0, rotateX: 0 }
+              : { opacity: 0, y: 24, z: -80, rotateX: -68 }
+          }
+          transition={{
+            delay: active ? baseDelay + idx * 0.035 : 0,
+            duration: 0.48,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          {faceClass ? (
+            <>
+              <span aria-hidden="true" className="hero-3d-extrude pointer-events-none block select-none">
+                {char === " " ? "\u00A0" : char}
+              </span>
+              <span className={`${faceClass} absolute inset-0 block`}>
+                {char === " " ? "\u00A0" : char}
+              </span>
+            </>
+          ) : char === " " ? (
+            "\u00A0"
+          ) : (
+            char
+          )}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
 /**
- * Aurora Ring + Water-Fill AHV Logo Interface with moving particles & pulsing dot-matrix wave backdrop.
- * Zero WebGL/R3F crash risk — opens once per session & on double-click / double-tap of AHV logo.
+ * Aurora Ring + Water-Fill AHV Logo Interface with 3D motion, micro-interactions,
+ * moving particles, pulsing dot-matrix waves, and 3D letter-by-letter entrance reveal.
  */
 export function IntroSplash() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<IntroPhase>("idle");
   const [runKey, setRunKey] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const timersRef = useRef<number[]>([]);
   const phaseRef = useRef<IntroPhase>("idle");
 
@@ -259,20 +313,21 @@ export function IntroSplash() {
   const launchSequence = useCallback(() => {
     clearAllTimers();
     setRunKey((k) => k + 1);
+    setTilt({ rx: 0, ry: 0 });
     setIntroPhase("logo-animating");
     document.body.style.overflow = "hidden";
 
     const nameTimer = window.setTimeout(() => {
       setIntroPhase("name-revealing");
-    }, 1500);
+    }, 1150);
 
     const readyTimer = window.setTimeout(() => {
       setIntroPhase("ready");
-    }, 2650);
+    }, 2700);
 
     const autoTimer = window.setTimeout(() => {
       enterPortfolio();
-    }, 4450);
+    }, 4550);
 
     timersRef.current.push(nameTimer, readyTimer, autoTimer);
   }, [setIntroPhase, enterPortfolio]);
@@ -334,6 +389,16 @@ export function IntroSplash() {
     };
   }, []);
 
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+    const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+    setTilt({
+      ry: Math.max(-14, Math.min(14, nx * 14)),
+      rx: Math.max(-10, Math.min(10, -ny * 10)),
+    });
+  };
+
   const visible =
     phase === "logo-animating" ||
     phase === "name-revealing" ||
@@ -341,6 +406,7 @@ export function IntroSplash() {
     phase === "entering";
   const exiting = phase === "entering";
   const isReady = phase === "ready";
+  const showName = phase === "name-revealing" || isReady || exiting;
 
   return (
     <AnimatePresence>
@@ -355,6 +421,7 @@ export function IntroSplash() {
               : "AHV Opening Introduction — animating"
           }
           onClick={enterPortfolio}
+          onPointerMove={handlePointerMove}
           initial={{ opacity: 1 }}
           animate={{
             opacity: exiting ? 0 : 1,
@@ -370,7 +437,7 @@ export function IntroSplash() {
           {/* Moving particles & pulsing dot-matrix wave backdrop */}
           <IntroParticlesCanvas />
 
-          {/* Transparent silk atmospheric waves */}
+          {/* Subtle silk atmospheric waves */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-x-[15%] top-[24%] h-[32vh] -rotate-[8deg] opacity-32 blur-[70px]"
@@ -379,21 +446,21 @@ export function IntroSplash() {
                 "linear-gradient(90deg, transparent 0%, rgba(50,229,255,0.45) 26%, rgba(22,139,255,0.4) 50%, rgba(171,77,255,0.48) 76%, transparent 100%)",
             }}
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-[15%] bottom-[16%] h-[24vh] rotate-[6deg] opacity-24 blur-[80px]"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent 0%, rgba(171,77,255,0.45) 30%, rgba(134,85,255,0.38) 54%, rgba(50,229,255,0.42) 80%, transparent 100%)",
-            }}
-          />
 
-          {/* Aurora Ring surrounding the centered water-fill AHV monogram */}
-          <div className="relative z-10 flex items-center justify-center">
-            <div className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[320px] sm:w-[320px]">
+          {/* 3D tilted Aurora Ring + Water-Fill AHV Medallion */}
+          <div className="relative z-10 flex items-center justify-center" style={{ perspective: "1100px" }}>
+            <motion.div
+              animate={{
+                rotateX: tilt.rx,
+                rotateY: tilt.ry,
+              }}
+              transition={{ type: "spring", stiffness: 160, damping: 20 }}
+              style={{ transformStyle: "preserve-3d" }}
+              className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[320px] sm:w-[320px]"
+            >
               <div
                 aria-hidden="true"
-                className="animate-aurora-spin absolute inset-0 rounded-full blur-[16px] opacity-85"
+                className="animate-aurora-spin absolute inset-0 rounded-full blur-[16px] opacity-88"
                 style={{
                   background:
                     "conic-gradient(from 0deg, #32e5ff, #168bff, #8655ff, #ab4dff, transparent 58%, #32e5ff)",
@@ -413,41 +480,47 @@ export function IntroSplash() {
               />
               <div className="absolute inset-[14px] rounded-full bg-[#050918]/86 backdrop-blur-xl shadow-[inset_0_0_40px_rgba(50,229,255,0.14)]" />
 
+              {/* Forward-depth water-fill AHV monogram */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.84 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, scale: 0.78, rotateY: -22 }}
+                animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transform: "translateZ(36px)" }}
                 className="relative z-10 px-4"
               >
                 <WaterFillAhvMark restartKey={runKey} />
               </motion.div>
-            </div>
+            </motion.div>
           </div>
 
-          {/* Exact Homepage-style liquid metallic 3D Name Lettering */}
+          {/* 3D letter-by-letter entrance reveal using exact homepage typography */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
             animate={{
-              opacity: phase === "name-revealing" || isReady || exiting ? 1 : 0,
-              y: phase === "name-revealing" || isReady || exiting ? 0 : 20,
+              rotateX: tilt.rx * 0.45,
+              rotateY: tilt.ry * 0.45,
             }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ type: "spring", stiffness: 150, damping: 22 }}
             className="relative z-10 mt-8 flex flex-col items-center text-center"
+            style={{ perspective: "960px", transformStyle: "preserve-3d" }}
           >
-            <span className="font-aripaka mb-1.5 text-[clamp(1rem,1.9vw,1.65rem)] font-bold uppercase tracking-[0.14em] text-[#f4f7ff]">
-              ARIPAKA
-            </span>
-            <p className="font-name text-[clamp(1.7rem,4.7vw,3.85rem)] font-black uppercase tracking-[-0.025em]">
-              <span className="relative inline-block whitespace-nowrap">
-                <span aria-hidden="true" className="hero-3d-extrude pointer-events-none block select-none">
-                  HARSHA VARDHAN
-                </span>
-                <span className="hero-liquid-face absolute inset-0 block">
-                  HARSHA VARDHAN
-                </span>
-              </span>
+            <RevealWord3D
+              text="ARIPAKA"
+              baseDelay={0.05}
+              active={showName}
+              className="font-aripaka mb-1.5 text-[clamp(1rem,1.9vw,1.65rem)] font-bold uppercase tracking-[0.14em] text-[#f4f7ff]"
+            />
+
+            <p className="font-name text-[clamp(1.65rem,4.6vw,3.85rem)] font-black uppercase tracking-[-0.025em]">
+              <RevealWord3D
+                text="HARSHA VARDHAN"
+                baseDelay={0.22}
+                active={showName}
+                className=""
+                faceClass="hero-liquid-face"
+              />
             </p>
 
+            {/* Minimal cyan-violet energy progress line */}
             <div
               aria-hidden="true"
               className="relative mt-6 h-[2.5px] w-48 overflow-hidden rounded-full bg-white/10 sm:w-72"
@@ -458,7 +531,7 @@ export function IntroSplash() {
                   scaleX: isReady || exiting ? 1 : 0,
                   opacity: isReady || exiting ? 1 : 0,
                 }}
-                transition={{ duration: isReady ? 1.75 : 0.25, ease: "linear" }}
+                transition={{ duration: isReady ? 1.8 : 0.25, ease: "linear" }}
                 className="h-full w-full origin-left bg-gradient-to-r from-[#32e5ff] via-[#168bff] to-[#ab4dff] shadow-[0_0_16px_rgba(50,229,255,0.85)]"
               />
             </div>

@@ -111,6 +111,16 @@ export function TechLogo({ name, className = "h-4 w-4" }: { name: string; classN
     );
   }
 
+  if (key === "sql") {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <ellipse cx="12" cy="5.5" rx="8" ry="3" fill="#32E5FF" fillOpacity="0.22" stroke="#32E5FF" strokeWidth="1.5" />
+        <path d="M4 5.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="#168BFF" strokeWidth="1.5" />
+        <path d="M4 11.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="#AB4DFF" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+
   if (key === "git") {
     return (
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">

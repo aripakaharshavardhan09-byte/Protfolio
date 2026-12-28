@@ -158,7 +158,7 @@ export function Header() {
             <a
               href={portfolio.profile.resumePath}
               download
-              className="btn-liquid inline-flex h-10 items-center gap-2 rounded-full border border-[#32e5ff]/40 bg-[image:var(--btn-primary-bg)] px-5 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 transition-transform hover:scale-[1.03]"
+              className="btn-liquid inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-[#32e5ff]/40 bg-[image:var(--btn-primary-bg)] px-5 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 transition-shadow hover:shadow-[#32e5ff]/40"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Resume</span>

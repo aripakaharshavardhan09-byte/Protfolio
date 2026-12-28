@@ -36,6 +36,8 @@ describe("Liquid-glass portfolio data integrity", () => {
     const backend = data.skills.find((s) => s.category === "Backend Development");
     assert.ok(backend.items.some((i) => i.name === "Socket.IO"));
     assert.ok(backend.items.some((i) => i.name === "JWT"));
+    const databases = data.skills.find((s) => s.category === "Databases");
+    assert.ok(databases.items.some((i) => i.name === "SQL"));
     assert.equal(data.experience[0].organization, "C4GT-HUB (KIET)");
     assert.equal(data.additionalProjectTech, undefined);
   });

@@ -17,53 +17,9 @@ interface Star {
   color: string;
 }
 
-interface SilkWaveConfig {
-  yRatio: number;
-  amp: number;
-  freq: number;
-  speed: number;
-  phase: number;
-  thickness: number;
-  opacity: number;
-  colors: [string, string, string];
-}
-
-const SILK_WAVES: SilkWaveConfig[] = [
-  {
-    yRatio: 0.28,
-    amp: 46,
-    freq: 0.0022,
-    speed: 0.00055,
-    phase: 0,
-    thickness: 150,
-    opacity: 0.085,
-    colors: ["#32e5ff", "#168bff", "#ab4dff"],
-  },
-  {
-    yRatio: 0.52,
-    amp: 58,
-    freq: 0.0018,
-    speed: -0.00042,
-    phase: 2.2,
-    thickness: 190,
-    opacity: 0.08,
-    colors: ["#ab4dff", "#8655ff", "#32e5ff"],
-  },
-  {
-    yRatio: 0.78,
-    amp: 42,
-    freq: 0.0025,
-    speed: 0.00048,
-    phase: 4.1,
-    thickness: 145,
-    opacity: 0.075,
-    colors: ["#168bff", "#32e5ff", "#8655ff"],
-  },
-];
-
 /**
- * Minimal universe-inspired starfield + subtle Milky Way cosmic dust patches
- * + translucent flowing silk wave ribbons matching the cyan / electric-blue / violet palette.
+ * Minimal universe-inspired starfield + subtle Milky Way cosmic dust patches.
+ * Silk waves removed globally — rendered exclusively inside Home hero (HeroSilkWaves).
  */
 export function CinematicScene() {
   const { motionEnabled } = usePreferences();
@@ -151,72 +107,12 @@ export function CinematicScene() {
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVis);
 
-    const drawSilkWave = (w: SilkWaveConfig, time: number) => {
-      const grad = ctx.createLinearGradient(0, 0, width, 0);
-      grad.addColorStop(0, "transparent");
-      grad.addColorStop(0.22, w.colors[0]);
-      grad.addColorStop(0.52, w.colors[1]);
-      grad.addColorStop(0.78, w.colors[2]);
-      grad.addColorStop(1, "transparent");
-
-      const step = isMobile ? 28 : 22;
-      const baseY = height * w.yRatio - ((scrollY * 0.04) % (height * 0.4)) + my * 14;
-      const t = motionEnabled ? time * w.speed : 0;
-
-      // Soft translucent silk ribbon fill
-      ctx.save();
-      ctx.globalAlpha = w.opacity;
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      for (let x = -step; x <= width + step; x += step) {
-        const yTop =
-          baseY +
-          Math.sin(x * w.freq + t + w.phase) * w.amp +
-          Math.cos(x * w.freq * 1.9 - t * 0.7) * (w.amp * 0.34);
-        if (x === -step) ctx.moveTo(x, yTop);
-        else ctx.lineTo(x, yTop);
-      }
-      for (let x = width + step; x >= -step; x -= step) {
-        const waveThickness =
-          w.thickness * (0.45 + 0.35 * Math.sin(x * 0.002 + t * 1.2 + w.phase));
-        const yBot =
-          baseY +
-          waveThickness +
-          Math.sin(x * w.freq + t + w.phase + 0.8) * (w.amp * 0.75);
-        ctx.lineTo(x, yBot);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      // Delicate glowing crest line
-      ctx.globalAlpha = w.opacity * 2.2;
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      for (let x = -step; x <= width + step; x += step) {
-        const yTop =
-          baseY +
-          Math.sin(x * w.freq + t + w.phase) * w.amp +
-          Math.cos(x * w.freq * 1.9 - t * 0.7) * (w.amp * 0.34);
-        if (x === -step) ctx.moveTo(x, yTop);
-        else ctx.lineTo(x, yTop);
-      }
-      ctx.stroke();
-      ctx.restore();
-    };
-
     const draw = (time: number) => {
       if (!paused) {
         mx += (tx - mx) * 0.035;
         my += (ty - my) * 0.035;
         ctx.clearRect(0, 0, width, height);
 
-        // Layered transparent silk waves behind stars
-        for (let i = 0; i < SILK_WAVES.length; i++) {
-          drawSilkWave(SILK_WAVES[i], time);
-        }
-
-        // Three-layer depth twinkling starfield
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           if (motionEnabled) {
@@ -292,14 +188,6 @@ export function CinematicScene() {
             "radial-gradient(ellipse 48% 32% at 86% 86%, rgba(22,139,255,0.12), transparent 66%)",
             "radial-gradient(ellipse 58% 44% at 6% 84%, rgba(13,22,48,0.62), transparent 74%)",
           ].join(", "),
-        }}
-      />
-      {/* Diagonal wispy Milky Way band */}
-      <div
-        className="absolute -inset-x-[20%] top-[18%] h-[36vh] -rotate-[14deg] opacity-[0.14] blur-[90px]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(22,139,255,0.45) 26%, rgba(50,229,255,0.3) 44%, rgba(134,85,255,0.45) 68%, rgba(171,77,255,0.35) 82%, transparent 100%)",
         }}
       />
       <canvas ref={canvasRef} className="h-full w-full" />

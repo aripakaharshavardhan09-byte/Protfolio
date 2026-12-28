@@ -5,6 +5,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { motion } from "motion/react";
 import { DeveloperCharacter } from "@/components/ui/DeveloperCharacter";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { HeroSilkWaves } from "@/components/ui/HeroSilkWaves";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
@@ -67,7 +68,9 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[calc(100dvh-82px)] scroll-mt-24 items-center overflow-x-clip py-6 sm:py-10 lg:py-4"
     >
-      <LayoutContainer className="max-w-[1620px] lg:pl-20 xl:pl-24">
+      {/* Translucent silk waves exclusively on the Home section */}
+      <HeroSilkWaves />
+      <LayoutContainer className="relative z-10 max-w-[1620px] lg:pl-20 xl:pl-24">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-6 xl:gap-8">
           {/* Left column (55%): Wide metallic 3D name + balanced concise copy */}
           <div className="z-10 flex flex-col gap-4 sm:gap-5">
@@ -124,7 +127,7 @@ export function HeroSection() {
               <GlassButton
                 href="#projects"
                 variant="primary"
-                className="w-full justify-center px-7 py-3.5 text-sm sm:w-auto sm:text-[15px]"
+                className="h-11 w-full justify-center px-7 text-sm sm:h-12 sm:w-auto sm:text-[15px]"
               >
                 <span>Explore Projects</span>
                 <ArrowRight
@@ -138,7 +141,7 @@ export function HeroSection() {
                   href={portfolio.profile.resumePath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-dual-border btn-liquid group inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-[var(--text)] transition-transform duration-200 hover:scale-[1.03] sm:w-auto sm:text-[15px]"
+                  className="btn-dual-border btn-liquid group inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full px-8 text-sm font-semibold text-[var(--text)] whitespace-nowrap sm:h-12 sm:w-auto sm:text-[15px]"
                 >
                   <span>Resume</span>
                   <ArrowRight
