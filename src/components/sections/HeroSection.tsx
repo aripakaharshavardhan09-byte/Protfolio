@@ -19,8 +19,8 @@ function ExtrudedWord({ word }: { word: string }) {
       >
         {word}
       </span>
-      {/* Bright platinum-white / cyan-left / violet-right front surface */}
-      <span className="hero-3d-face absolute inset-0 block">{word}</span>
+      {/* Bright liquid-flow platinum-cyan-violet front surface */}
+      <span className="hero-liquid-face absolute inset-0 block">{word}</span>
       {/* Subtle cursor-tracked specular sheen overlay */}
       <span
         aria-hidden="true"
@@ -138,7 +138,7 @@ export function HeroSection() {
                   href={portfolio.profile.resumePath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-dual-border group inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-[var(--text)] transition-transform duration-200 hover:scale-[1.03] sm:w-auto sm:text-[15px]"
+                  className="btn-dual-border btn-liquid group inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-[var(--text)] transition-transform duration-200 hover:scale-[1.03] sm:w-auto sm:text-[15px]"
                 >
                   <span>Resume</span>
                   <ArrowRight

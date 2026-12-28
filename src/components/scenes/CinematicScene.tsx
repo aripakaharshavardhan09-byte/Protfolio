@@ -17,11 +17,53 @@ interface Star {
   color: string;
 }
 
+interface SilkWaveConfig {
+  yRatio: number;
+  amp: number;
+  freq: number;
+  speed: number;
+  phase: number;
+  thickness: number;
+  opacity: number;
+  colors: [string, string, string];
+}
+
+const SILK_WAVES: SilkWaveConfig[] = [
+  {
+    yRatio: 0.28,
+    amp: 46,
+    freq: 0.0022,
+    speed: 0.00055,
+    phase: 0,
+    thickness: 150,
+    opacity: 0.085,
+    colors: ["#32e5ff", "#168bff", "#ab4dff"],
+  },
+  {
+    yRatio: 0.52,
+    amp: 58,
+    freq: 0.0018,
+    speed: -0.00042,
+    phase: 2.2,
+    thickness: 190,
+    opacity: 0.08,
+    colors: ["#ab4dff", "#8655ff", "#32e5ff"],
+  },
+  {
+    yRatio: 0.78,
+    amp: 42,
+    freq: 0.0025,
+    speed: 0.00048,
+    phase: 4.1,
+    thickness: 145,
+    opacity: 0.075,
+    colors: ["#168bff", "#32e5ff", "#8655ff"],
+  },
+];
+
 /**
- * Minimal universe-inspired starfield + subtle Milky Way cosmic dust patches.
- * Three depth layers with natural slow twinkling (2–6s), subtle cursor & scroll parallax,
- * paused automatically when the browser tab is hidden.
- * Zero planets, cubes, wireframes, or extra distracting geometry.
+ * Minimal universe-inspired starfield + subtle Milky Way cosmic dust patches
+ * + translucent flowing silk wave ribbons matching the cyan / electric-blue / violet palette.
  */
 export function CinematicScene() {
   const { motionEnabled } = usePreferences();
@@ -49,7 +91,7 @@ export function CinematicScene() {
     resize();
 
     const isMobile = width < 768;
-    const starCount = isMobile ? 130 : 320;
+    const starCount = isMobile ? 120 : 300;
 
     let seed = 20261206;
     const rand = () => {
@@ -63,7 +105,6 @@ export function CinematicScene() {
       const depth = layer === 0 ? 0.16 + rand() * 0.14 : layer === 1 ? 0.42 + rand() * 0.2 : 0.78 + rand() * 0.22;
       const r = layer === 0 ? 0.45 + rand() * 0.55 : layer === 1 ? 0.75 + rand() * 0.75 : 1.15 + rand() * 0.9;
       const speed = layer === 0 ? 0.015 + rand() * 0.025 : layer === 1 ? 0.03 + rand() * 0.055 : 0.05 + rand() * 0.09;
-      // Independent twinkle period between ~2s and ~6s
       const twinklePeriodSec = 2 + rand() * 4;
       const colorRoll = rand();
       const color =
@@ -110,12 +151,72 @@ export function CinematicScene() {
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVis);
 
+    const drawSilkWave = (w: SilkWaveConfig, time: number) => {
+      const grad = ctx.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, "transparent");
+      grad.addColorStop(0.22, w.colors[0]);
+      grad.addColorStop(0.52, w.colors[1]);
+      grad.addColorStop(0.78, w.colors[2]);
+      grad.addColorStop(1, "transparent");
+
+      const step = isMobile ? 28 : 22;
+      const baseY = height * w.yRatio - ((scrollY * 0.04) % (height * 0.4)) + my * 14;
+      const t = motionEnabled ? time * w.speed : 0;
+
+      // Soft translucent silk ribbon fill
+      ctx.save();
+      ctx.globalAlpha = w.opacity;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      for (let x = -step; x <= width + step; x += step) {
+        const yTop =
+          baseY +
+          Math.sin(x * w.freq + t + w.phase) * w.amp +
+          Math.cos(x * w.freq * 1.9 - t * 0.7) * (w.amp * 0.34);
+        if (x === -step) ctx.moveTo(x, yTop);
+        else ctx.lineTo(x, yTop);
+      }
+      for (let x = width + step; x >= -step; x -= step) {
+        const waveThickness =
+          w.thickness * (0.45 + 0.35 * Math.sin(x * 0.002 + t * 1.2 + w.phase));
+        const yBot =
+          baseY +
+          waveThickness +
+          Math.sin(x * w.freq + t + w.phase + 0.8) * (w.amp * 0.75);
+        ctx.lineTo(x, yBot);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Delicate glowing crest line
+      ctx.globalAlpha = w.opacity * 2.2;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let x = -step; x <= width + step; x += step) {
+        const yTop =
+          baseY +
+          Math.sin(x * w.freq + t + w.phase) * w.amp +
+          Math.cos(x * w.freq * 1.9 - t * 0.7) * (w.amp * 0.34);
+        if (x === -step) ctx.moveTo(x, yTop);
+        else ctx.lineTo(x, yTop);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
     const draw = (time: number) => {
       if (!paused) {
         mx += (tx - mx) * 0.035;
         my += (ty - my) * 0.035;
         ctx.clearRect(0, 0, width, height);
 
+        // Layered transparent silk waves behind stars
+        for (let i = 0; i < SILK_WAVES.length; i++) {
+          drawSilkWave(SILK_WAVES[i], time);
+        }
+
+        // Three-layer depth twinkling starfield
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           if (motionEnabled) {
@@ -126,10 +227,9 @@ export function CinematicScene() {
             }
           }
 
-          // Subtle cursor parallax (distant 2px, mid 7px, near 13px) + gentle scroll perspective
           const parallaxX = mx * (s.layer === 0 ? 2 : s.layer === 1 ? 7 : 13);
           const parallaxY = my * (s.layer === 0 ? 1.5 : s.layer === 1 ? 5 : 10);
-          const scrollOffset = ((scrollY * s.depth * 0.08) % (height + 16));
+          const scrollOffset = (scrollY * s.depth * 0.08) % (height + 16);
 
           let px = s.x + parallaxX;
           let py = (s.y + parallaxY - scrollOffset) % (height + 16);
@@ -149,7 +249,6 @@ export function CinematicScene() {
           ctx.arc(px, py, s.r, 0, Math.PI * 2);
           ctx.fill();
 
-          // Soft pinpoint halo only on brightest foreground stars
           if (s.layer === 2 && alpha > 0.62) {
             ctx.globalAlpha = (alpha - 0.55) * 0.35;
             ctx.beginPath();
@@ -181,7 +280,7 @@ export function CinematicScene() {
       aria-hidden="true"
       className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Subtle Milky Way-inspired blue & violet cosmic dust bands (opacity 0.08–0.20) */}
+      {/* Subtle Milky Way-inspired blue & violet cosmic dust bands */}
       <div
         className="absolute inset-0"
         style={{
@@ -195,7 +294,7 @@ export function CinematicScene() {
           ].join(", "),
         }}
       />
-      {/* Diagonal wispy Milky Way band across deep obsidian canvas */}
+      {/* Diagonal wispy Milky Way band */}
       <div
         className="absolute -inset-x-[20%] top-[18%] h-[36vh] -rotate-[14deg] opacity-[0.14] blur-[90px]"
         style={{

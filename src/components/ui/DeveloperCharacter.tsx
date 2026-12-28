@@ -144,6 +144,36 @@ export function DeveloperCharacter() {
         }}
       />
 
+      {/* Color-patterned dot matrix directly behind character (cyan -> electric blue -> violet) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-4 rounded-full opacity-75"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(50,229,255,0.85) 1.45px, transparent 1.7px)",
+          backgroundSize: "18px 18px",
+          WebkitMaskImage:
+            "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.68) 48%, transparent 74%)",
+          maskImage:
+            "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.68) 48%, transparent 74%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-4 rounded-full opacity-65 mix-blend-screen"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(171,77,255,0.9) 1.45px, transparent 1.7px)",
+          backgroundSize: "18px 18px",
+          backgroundPosition: "9px 9px",
+          WebkitMaskImage:
+            "linear-gradient(125deg, transparent 12%, rgba(0,0,0,0.85) 56%, rgba(0,0,0,0.95) 100%), radial-gradient(circle at 50% 50%, #000 0%, transparent 72%)",
+          WebkitMaskComposite: "source-in",
+          maskImage:
+            "radial-gradient(circle at 68% 48%, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.5) 45%, transparent 74%)",
+        }}
+      />
+
       {/* Exact existing SVG orbital ring count (outer dashed ring + inner glowing arc + fine perimeter hairline) */}
       <svg
         aria-hidden="true"

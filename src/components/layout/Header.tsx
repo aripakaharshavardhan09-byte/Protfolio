@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { AhvLogo } from "@/components/ui/AhvLogo";
+import { NavEyes } from "@/components/ui/NavEyes";
 import { portfolio } from "@/lib/portfolio";
 
 export function Header() {
@@ -12,6 +13,7 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const [focusedInside, setFocusedInside] = useState(false);
   const [activeId, setActiveId] = useState("home");
+  const [eyeTarget, setEyeTarget] = useState<{ x: number; y: number } | null>(null);
   const lastYRef = useRef(0);
   const tickingRef = useRef(false);
 
@@ -124,8 +126,11 @@ export function Header() {
           scrolled ? "glass-nav" : "border border-transparent bg-transparent"
         }`}
       >
-        {/* Standardized corrected AHV geometric monogram */}
-        <AhvLogo className="h-7 w-auto sm:h-8" onClick={() => setActiveId("home")} />
+        {/* Standardized AHV geometric monogram + interactive eyes widget */}
+        <div className="flex items-center gap-3">
+          <AhvLogo className="h-7 w-auto sm:h-8" onClick={() => setActiveId("home")} />
+          <NavEyes targetX={eyeTarget?.x ?? null} targetY={eyeTarget?.y ?? null} />
+        </div>
 
         {/* Desktop floating links */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
@@ -136,6 +141,11 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setActiveId(item.id)}
+                onMouseEnter={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setEyeTarget({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                }}
+                onMouseLeave={() => setEyeTarget(null)}
                 className={`group relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
                   active ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"
                 }`}
@@ -143,7 +153,7 @@ export function Header() {
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute bottom-1 left-3.5 right-3.5 h-[2px] origin-left rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#22d3ee] transition-transform duration-300 ${
+                  className={`absolute bottom-1 left-3.5 right-3.5 h-[2px] origin-left rounded-full bg-gradient-to-r from-[#32e5ff] to-[#ab4dff] transition-transform duration-300 ${
                     active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                   }`}
                 />
@@ -152,13 +162,13 @@ export function Header() {
           })}
         </nav>
 
-        {/* Desktop resume CTA (Display menu removed — animations & dark theme run automatically) */}
+        {/* Desktop liquid-fill resume CTA */}
         <div className="hidden items-center gap-2.5 lg:flex">
           {portfolio.profile.resumePath && (
             <a
               href={portfolio.profile.resumePath}
               download
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[image:var(--btn-primary-bg)] px-5 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 transition-transform hover:scale-[1.03]"
+              className="btn-liquid inline-flex h-10 items-center gap-2 rounded-full border border-[#32e5ff]/40 bg-[image:var(--btn-primary-bg)] px-5 text-xs font-semibold text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 transition-transform hover:scale-[1.03]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Resume</span>

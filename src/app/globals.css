@@ -36,7 +36,7 @@
   --btn-primary-text: #ffffff;
   --surface-gradient: linear-gradient(135deg, #0b1428 0%, #19122d 100%);
   --border-gradient: linear-gradient(95deg, #37e8ff 0%, #a855f7 100%);
-  --nav-bg: rgba(3, 6, 17, 0.8);
+  --nav-bg: rgba(3, 6, 17, 0.78);
   --shadow-card: 0 24px 64px -22px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color-scheme: dark;
 }
@@ -88,11 +88,7 @@ h4,
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-.font-michroma {
-  font-family: var(--font-michroma), var(--font-space-grotesk), ui-sans-serif, sans-serif;
-}
-
-/* Heavy wide platinum-chrome 3D extruded Hero Name matching Reference 01 */
+/* Heavy wide platinum-chrome 3D extruded Hero Name + Liquid Animated Text */
 .hero-3d-extrude {
   color: #161433;
   text-shadow:
@@ -106,27 +102,44 @@ h4,
     0 14px 28px rgba(3, 6, 17, 0.94);
 }
 
-.hero-3d-face {
+@keyframes liquidTextFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-3d-face,
+.hero-liquid-face {
   background: linear-gradient(
-    98deg,
-    #b6f2ff 0%,
-    #f4f7ff 22%,
-    #ffffff 42%,
-    #d7e2f8 62%,
-    #d8c2ff 82%,
-    #aa72ff 100%
+    110deg,
+    #7eeeff 0%,
+    #f4f7ff 18%,
+    #32e5ff 32%,
+    #ffffff 48%,
+    #c084fc 64%,
+    #168bff 80%,
+    #ab4dff 92%,
+    #7eeeff 100%
   );
+  background-size: 260% 260%;
+  animation: liquidTextFlow 6.5s ease-in-out infinite;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 18px rgba(50, 229, 255, 0.14));
+  filter: drop-shadow(0 0 20px rgba(50, 229, 255, 0.22));
 }
 
 .hero-3d-sheen {
   background: radial-gradient(
     circle 180px at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.42),
-    rgba(50, 229, 255, 0.14) 40%,
+    rgba(255, 255, 255, 0.44),
+    rgba(50, 229, 255, 0.16) 40%,
     transparent 70%
   );
   -webkit-background-clip: text;
@@ -136,48 +149,156 @@ h4,
 }
 
 .gradient-accent-text {
-  background: linear-gradient(96deg, #32e5ff 0%, #ffffff 42%, #ab4dff 100%);
+  background: linear-gradient(100deg, #32e5ff 0%, #ffffff 38%, #168bff 68%, #ab4dff 100%);
+  background-size: 220% 220%;
+  animation: liquidTextFlow 7s ease-in-out infinite;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Dual-shade outlined Resume button matching Reference 01 */
+/* Consistent glowing dual-shade border for all boxes & cards */
+.glow-box-border {
+  position: relative;
+  background:
+    linear-gradient(155deg, rgba(10, 16, 36, 0.86) 0%, rgba(21, 19, 43, 0.82) 100%) padding-box,
+    linear-gradient(135deg, rgba(50, 229, 255, 0.56) 0%, rgba(22, 139, 255, 0.34) 48%, rgba(171, 77, 255, 0.6) 100%) border-box;
+  border: 1.25px solid transparent;
+  box-shadow:
+    0 22px 58px -22px rgba(0, 0, 0, 0.85),
+    0 0 28px -12px rgba(50, 229, 255, 0.28),
+    0 0 36px -14px rgba(171, 77, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: box-shadow 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glow-box-border:hover {
+  box-shadow:
+    0 26px 64px -20px rgba(0, 0, 0, 0.9),
+    0 0 36px -8px rgba(50, 229, 255, 0.42),
+    0 0 44px -10px rgba(171, 77, 255, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-panel {
+  background:
+    linear-gradient(148deg, rgba(11, 20, 40, 0.8), rgba(25, 18, 45, 0.74)) padding-box,
+    linear-gradient(135deg, rgba(50, 229, 255, 0.52) 0%, rgba(22, 139, 255, 0.28) 46%, rgba(171, 77, 255, 0.56) 100%) border-box;
+  border: 1.25px solid transparent;
+  box-shadow:
+    0 24px 64px -22px rgba(0, 0, 0, 0.84),
+    0 0 26px -12px rgba(50, 229, 255, 0.24),
+    0 0 32px -14px rgba(171, 77, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+.glass-panel:hover {
+  box-shadow:
+    0 26px 68px -20px rgba(0, 0, 0, 0.88),
+    0 0 34px -8px rgba(50, 229, 255, 0.38),
+    0 0 42px -10px rgba(171, 77, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-nav {
+  background: var(--nav-bg);
+  border: 1px solid rgba(50, 229, 255, 0.22);
+  box-shadow:
+    0 18px 48px -20px rgba(0, 0, 0, 0.72),
+    0 0 28px -16px rgba(134, 85, 255, 0.35);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* Liquid Fill Wave Hover Effect for ALL buttons */
+.btn-liquid {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-liquid::before {
+  content: "";
+  position: absolute;
+  left: -30%;
+  top: 105%;
+  width: 160%;
+  height: 260%;
+  border-radius: 42%;
+  background: linear-gradient(125deg, #32e5ff 0%, #168bff 42%, #8655ff 74%, #ab4dff 100%);
+  opacity: 0.92;
+  transform: rotate(0deg);
+  transition: top 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.btn-liquid:hover::before,
+.btn-liquid:focus-visible::before {
+  top: -45%;
+  transform: rotate(16deg);
+}
+
+.btn-liquid > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dual-shade outlined Resume button matching Reference 01 + liquid hover fill */
 .btn-dual-border {
   position: relative;
   background:
     linear-gradient(120deg, #070b18 0%, #0c1224 55%, #15132b 100%) padding-box,
     linear-gradient(95deg, #37e8ff 0%, #168bff 46%, #a855f7 100%) border-box;
   border: 1.5px solid transparent;
+  box-shadow: 0 0 22px -10px rgba(50, 229, 255, 0.32);
 }
 
-.contact-glass-frame {
-  background:
-    linear-gradient(155deg, rgba(10, 16, 36, 0.86) 0%, rgba(21, 19, 43, 0.82) 100%) padding-box,
-    linear-gradient(135deg, rgba(55, 232, 255, 0.52) 0%, rgba(22, 139, 255, 0.28) 45%, rgba(168, 85, 247, 0.54) 100%) border-box;
-  border: 1px solid transparent;
-  box-shadow:
-    0 28px 70px -24px rgba(0, 0, 0, 0.85),
-    0 0 42px -18px rgba(50, 229, 255, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+/* Aurora Ring rotation for the AHV Logo Interface */
+@keyframes auroraSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-.glass-panel {
-  background: linear-gradient(145deg, rgba(11, 20, 40, 0.78), rgba(25, 18, 45, 0.72));
-  border: 1px solid var(--glass-rim);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+.animate-aurora-spin {
+  animation: auroraSpin 9s linear infinite;
 }
 
-.glass-nav {
-  background: var(--nav-bg);
-  border: 1px solid rgba(200, 213, 238, 0.14);
-  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+.animate-aurora-spin-reverse {
+  animation: auroraSpin 14s linear infinite reverse;
+}
+
+/* Liquid Water Fill animation for AHV monogram logo */
+@keyframes waterRise {
+  0% {
+    transform: translateY(62px);
+  }
+  100% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes waterSlosh {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(-144px);
+  }
+}
+
+.ahv-water-rise {
+  animation: waterRise 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ahv-water-wave {
+  animation: waterSlosh 2.8s linear infinite;
 }
 
 /* Soft bubble ripple on buttons/cards */
@@ -223,37 +344,6 @@ h4,
   animation: orbitSlowCCW 36s linear infinite;
 }
 
-/* Obsidian Chrome intro 3D extruded Michroma letters */
-.obsidian-3d-extrude {
-  color: #334155;
-  text-shadow:
-    0 1px 0 #1e293b,
-    0 2px 0 #0f172a,
-    0 3px 0 #050508,
-    0 6px 14px rgba(5, 5, 8, 0.92);
-}
-
-.obsidian-letter-platinum {
-  background-image: linear-gradient(175deg, #ffffff 0%, #f1f5f9 26%, #94a3b8 54%, #e2e8f0 78%, #64748b 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.obsidian-letter-violet {
-  background-image: linear-gradient(175deg, #f5f3ff 0%, #ddd6fe 24%, #9333ea 58%, #c4b5fd 82%, #4c1d95 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.obsidian-letter-cyan {
-  background-image: linear-gradient(175deg, #ecfeff 0%, #cffafe 24%, #32e5ff 58%, #67e8f9 82%, #0e7490 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
 @keyframes cursorBlink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
@@ -271,7 +361,12 @@ h4,
 
 [data-reduced-motion="true"] .animate-orbit-cw,
 [data-reduced-motion="true"] .animate-orbit-ccw,
-[data-reduced-motion="true"] .animate-cursor-blink {
+[data-reduced-motion="true"] .animate-aurora-spin,
+[data-reduced-motion="true"] .animate-aurora-spin-reverse,
+[data-reduced-motion="true"] .animate-cursor-blink,
+[data-reduced-motion="true"] .hero-3d-face,
+[data-reduced-motion="true"] .hero-liquid-face,
+[data-reduced-motion="true"] .gradient-accent-text {
   animation: none !important;
 }
 
@@ -281,9 +376,16 @@ h4,
   }
   .animate-orbit-cw,
   .animate-orbit-ccw,
+  .animate-aurora-spin,
+  .animate-aurora-spin-reverse,
   .animate-cursor-blink,
-  .glass-ripple {
+  .hero-3d-face,
+  .hero-liquid-face,
+  .gradient-accent-text,
+  .glass-ripple,
+  .btn-liquid::before {
     animation: none !important;
+    transition: none !important;
   }
 }
 

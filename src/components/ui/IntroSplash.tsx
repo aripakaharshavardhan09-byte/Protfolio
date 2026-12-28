@@ -1,16 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AhvLogoMark } from "@/components/ui/AhvLogoMark";
-import { portfolio } from "@/lib/portfolio";
-
-const IntroScene = dynamic(
-  () => import("@/components/scenes/IntroScene").then((m) => m.IntroScene),
-  { ssr: false },
-);
+import { AHV_SHAPES, AHV_VIEWBOX } from "@/components/ui/AhvLogoMark";
 
 const INTRO_SESSION_KEY = "ahv_intro_seen";
 export const OPEN_INTRO_EVENT = "ahv:open-intro";
@@ -23,23 +16,93 @@ type IntroPhase =
   | "entering"
   | "completed";
 
-function detectWebGL(): boolean {
-  if (typeof document === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl")),
-    );
-  } catch {
-    return false;
-  }
+function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
+  const uid = useId().replace(/:/g, "");
+  const clipId = `ahv-water-clip-${uid}`;
+  const gradId = `ahv-water-grad-${uid}`;
+  const rimId = `ahv-water-rim-${uid}`;
+
+  return (
+    <svg
+      key={restartKey}
+      viewBox={AHV_VIEWBOX}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-[68px] w-auto drop-shadow-[0_0_28px_rgba(50,229,255,0.45)] sm:h-[88px] md:h-[96px]"
+      role="img"
+      aria-label="AHV liquid water-fill monogram"
+    >
+      <defs>
+        {/* Exact finalized AHV monogram geometry mask (A no crossbar, H internal bar only, connected H-V) */}
+        <clipPath id={clipId}>
+          <polygon points={AHV_SHAPES.aPoly} />
+          <polygon points={AHV_SHAPES.hLeftPoly} />
+          <polygon points={AHV_SHAPES.hBarPoly} />
+          <polygon points={AHV_SHAPES.hRightPoly} />
+          <polygon points={AHV_SHAPES.vPoly} />
+        </clipPath>
+
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#32E5FF" />
+          <stop offset="46%" stopColor="#168BFF" />
+          <stop offset="76%" stopColor="#8655FF" />
+          <stop offset="100%" stopColor="#AB4DFF" />
+        </linearGradient>
+
+        <linearGradient id={rimId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#32E5FF" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="#F4F7FF" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#AB4DFF" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+
+      {/* Translucent glass shell outline */}
+      <g opacity="0.22" fill="#f4f7ff">
+        <polygon points={AHV_SHAPES.aPoly} />
+        <polygon points={AHV_SHAPES.hLeftPoly} />
+        <polygon points={AHV_SHAPES.hBarPoly} />
+        <polygon points={AHV_SHAPES.hRightPoly} />
+        <polygon points={AHV_SHAPES.vPoly} />
+      </g>
+
+      {/* Animated rising liquid wave filling the exact AHV monogram */}
+      <g clipPath={`url(#${clipId})`}>
+        <g className="ahv-water-rise">
+          <path
+            className="ahv-water-wave"
+            d="M0 12 Q18 2 36 12 T72 12 T108 12 T144 12 T180 12 T216 12 T252 12 T288 12 L288 110 L0 110 Z"
+            fill={`url(#${gradId})`}
+          />
+          <path
+            className="ahv-water-wave"
+            d="M0 15 Q18 6 36 15 T72 15 T108 15 T144 15 T180 15 T216 15 T252 15 T288 15 L288 110 L0 110 Z"
+            fill="#ffffff"
+            opacity="0.22"
+          />
+        </g>
+      </g>
+
+      {/* Sharp luminous chrome outline */}
+      <g stroke={`url(#${rimId})`} strokeWidth="0.9" fill="none" strokeLinejoin="miter">
+        <polygon points={AHV_SHAPES.aPoly} />
+        <polygon points={AHV_SHAPES.hLeftPoly} />
+        <polygon points={AHV_SHAPES.hBarPoly} />
+        <polygon points={AHV_SHAPES.hRightPoly} />
+        <polygon points={AHV_SHAPES.vPoly} />
+      </g>
+    </svg>
+  );
 }
 
+/**
+ * Brand-new Aurora Ring + Water-Fill AHV Logo Interface.
+ * Zero WebGL/R3F crash risk — pure GPU-accelerated CSS/SVG/Motion.
+ * Opens once per session AND on double-clicking / double-tapping the AHV logo on the homepage.
+ */
 export function IntroSplash() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<IntroPhase>("idle");
-  const [webglReady, setWebglReady] = useState(true);
+  const [runKey, setRunKey] = useState(0);
   const timersRef = useRef<number[]>([]);
   const phaseRef = useRef<IntroPhase>("idle");
 
@@ -54,7 +117,6 @@ export function IntroSplash() {
   };
 
   const enterPortfolio = useCallback(() => {
-    // STRICT GATE: Only allow entering when phase === "ready" (logo + name fully complete!)
     if (phaseRef.current !== "ready") return;
     clearAllTimers();
     try {
@@ -66,12 +128,16 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       setIntroPhase("completed");
       document.body.style.overflow = "";
-    }, 680);
+    }, 600);
     timersRef.current.push(t);
   }, [setIntroPhase]);
 
   const forceDismissKeyboard = useCallback(() => {
-    if (phaseRef.current === "entering" || phaseRef.current === "completed" || phaseRef.current === "idle") {
+    if (
+      phaseRef.current === "entering" ||
+      phaseRef.current === "completed" ||
+      phaseRef.current === "idle"
+    ) {
       return;
     }
     clearAllTimers();
@@ -84,30 +150,27 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       setIntroPhase("completed");
       document.body.style.overflow = "";
-    }, 620);
+    }, 520);
     timersRef.current.push(t);
   }, [setIntroPhase]);
 
   const launchSequence = useCallback(() => {
     clearAllTimers();
-    setWebglReady(detectWebGL());
+    setRunKey((k) => k + 1);
     setIntroPhase("logo-animating");
     document.body.style.overflow = "hidden";
 
-    // Stage 2 -> Name revealing starts after AHV logo completes (~1.85s)
     const nameTimer = window.setTimeout(() => {
       setIntroPhase("name-revealing");
-    }, 1850);
+    }, 1500);
 
-    // Stage 3 -> Ready ONLY after BOTH logo + full name animations finish (~3.05s)
     const readyTimer = window.setTimeout(() => {
       setIntroPhase("ready");
-    }, 3050);
+    }, 2650);
 
-    // Stage 4 -> Auto-enter cleanly after 1.5s hold in "ready" state (~4.55s total)
     const autoTimer = window.setTimeout(() => {
       enterPortfolio();
-    }, 4550);
+    }, 4450);
 
     timersRef.current.push(nameTimer, readyTimer, autoTimer);
   }, [setIntroPhase, enterPortfolio]);
@@ -134,7 +197,12 @@ export function IntroSplash() {
     }
 
     const onOpenIntro = () => {
-      if (phaseRef.current === "logo-animating" || phaseRef.current === "name-revealing" || phaseRef.current === "ready" || phaseRef.current === "entering") {
+      if (
+        phaseRef.current === "logo-animating" ||
+        phaseRef.current === "name-revealing" ||
+        phaseRef.current === "ready" ||
+        phaseRef.current === "entering"
+      ) {
         return;
       }
       launchSequence();
@@ -164,11 +232,6 @@ export function IntroSplash() {
     };
   }, []);
 
-  const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
-  const displayName =
-    initials.toUpperCase() === "AHV"
-      ? "ARIPAKA HARSHAVARDHAN"
-      : portfolio.profile.name.toUpperCase();
   const visible =
     phase === "logo-animating" ||
     phase === "name-revealing" ||
@@ -176,7 +239,6 @@ export function IntroSplash() {
     phase === "entering";
   const exiting = phase === "entering";
   const isReady = phase === "ready";
-  const use3dWebGL = webglReady && initials.toUpperCase() === "AHV";
 
   return (
     <AnimatePresence>
@@ -187,119 +249,110 @@ export function IntroSplash() {
           data-intro-phase={phase}
           aria-label={
             isReady
-              ? `${initials} Opening Introduction — ready, click or tap anywhere to enter`
-              : `${initials} Opening Introduction — animating`
+              ? "AHV Opening Introduction — ready, click or tap anywhere to enter"
+              : "AHV Opening Introduction — animating"
           }
           onClick={enterPortfolio}
           initial={{ opacity: 1 }}
           animate={{
             opacity: exiting ? 0 : 1,
-            scale: exiting ? 1.06 : 1,
+            scale: exiting ? 1.05 : 1,
             filter: exiting ? "blur(6px)" : "blur(0px)",
           }}
-          exit={{ opacity: 0, scale: 1.06 }}
-          transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
-          className={`fixed inset-0 z-[120] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#050508] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#f8fafc] [-webkit-tap-highlight-color:transparent] ${
+          exit={{ opacity: 0, scale: 1.05 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className={`fixed inset-0 z-[120] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#030611]/95 px-5 backdrop-blur-2xl [-webkit-tap-highlight-color:transparent] ${
             isReady ? "cursor-pointer" : "cursor-default"
           }`}
         >
-          {/* Real 3D Extruded Diamond-Cut AHV + Liquid-Metal GLSL Ribbons + Prisms */}
-          {webglReady && <IntroScene exiting={exiting} show3dLogo={use3dWebGL} />}
-
-          {/* Volumetric obsidian-violet-cyan studio backlight */}
+          {/* Transparent silk atmospheric waves inside logo interface */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[135px] sm:h-[560px] sm:w-[560px]"
+            className="pointer-events-none absolute -inset-x-[15%] top-[24%] h-[32vh] -rotate-[8deg] opacity-35 blur-[70px]"
             style={{
               background:
-                "radial-gradient(circle, rgba(139,92,246,0.3) 0%, rgba(16,16,24,0.2) 50%, rgba(34,211,238,0.16) 76%, transparent 100%)",
+                "linear-gradient(90deg, transparent 0%, rgba(50,229,255,0.45) 26%, rgba(22,139,255,0.4) 50%, rgba(171,77,255,0.48) 76%, transparent 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-[15%] bottom-[16%] h-[24vh] rotate-[6deg] opacity-25 blur-[80px]"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(171,77,255,0.45) 30%, rgba(134,85,255,0.38) 54%, rgba(50,229,255,0.42) 80%, transparent 100%)",
             }}
           />
 
-          {/* WebGL fallback SVG monogram */}
-          {!use3dWebGL && (
-            <div className="relative z-10 mb-6 flex justify-center">
-              <AhvLogoMark
-                variant="3d"
-                tone="dark"
-                initials={initials}
-                label={initials}
-                className="h-20 w-auto drop-shadow-[0_0_28px_rgba(139,92,246,0.52)] sm:h-28"
-              />
-            </div>
-          )}
-
-          {/* Sculpted Michroma 3D Extruded Typography anchored cleanly beneath AHV */}
-          <div
-            className={`relative z-10 flex w-full max-w-6xl flex-col items-center gap-5 text-center ${
-              use3dWebGL ? "mt-[150px] sm:mt-[205px]" : "mt-2"
-            }`}
-          >
-            <div
-              className="relative overflow-hidden px-2 py-2"
-              style={{ perspective: "960px" }}
-            >
-              <p
-                aria-label={displayName}
-                className="font-michroma flex flex-wrap justify-center gap-x-[0.55em] gap-y-1 text-[clamp(0.9rem,2.55vw,1.95rem)] uppercase tracking-[0.12em] sm:tracking-[0.22em]"
-              >
-                {displayName.split(" ").map((word, wIdx) => (
-                  <span
-                    key={`${word}-${wIdx}`}
-                    className="inline-flex whitespace-nowrap"
-                    style={{ transformStyle: "preserve-3d" }}
-                  >
-                    {word.split("").map((char, cIdx) => {
-                      const globalIdx = wIdx * 8 + cIdx;
-                      const isSecond = wIdx > 0;
-                      const progress = isSecond ? cIdx / Math.max(word.length - 1, 1) : 0;
-                      const frontClass = !isSecond
-                        ? "obsidian-letter-platinum"
-                        : progress > 0.54
-                          ? "obsidian-letter-cyan"
-                          : "obsidian-letter-violet";
-                      return (
-                        <motion.span
-                          key={`${char}-${wIdx}-${cIdx}`}
-                          className="relative inline-block"
-                          initial={{ y: "80%", z: -110, opacity: 0, rotateX: -54 }}
-                          animate={{ y: "0%", z: 0, opacity: 1, rotateX: 0 }}
-                          transition={{
-                            delay: 1.9 + globalIdx * 0.026,
-                            duration: 0.44,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="obsidian-3d-extrude pointer-events-none block select-none translate-y-[1.5px]"
-                          >
-                            {char}
-                          </span>
-                          <span className={`absolute inset-0 block ${frontClass}`}>
-                            {char}
-                          </span>
-                        </motion.span>
-                      );
-                    })}
-                  </span>
-                ))}
-              </p>
-
-              {/* Moving metallic studio reflection across individual letters */}
-              <motion.span
+          {/* Aurora Ring surrounding the water-fill AHV monogram */}
+          <div className="relative z-10 flex items-center justify-center">
+            <div className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[320px] sm:w-[320px]">
+              {/* Rotating conic aurora glow outer layer */}
+              <div
                 aria-hidden="true"
-                initial={{ x: "-135%" }}
-                animate={{ x: "155%" }}
-                transition={{ delay: 2.7, duration: 0.95, ease: "easeInOut" }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                className="animate-aurora-spin absolute inset-0 rounded-full blur-[16px] opacity-85"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, #32e5ff, #168bff, #8655ff, #ab4dff, transparent 58%, #32e5ff)",
+                }}
               />
-            </div>
+              {/* Crisp sharp counter-rotating aurora ring */}
+              <div
+                aria-hidden="true"
+                className="animate-aurora-spin-reverse absolute inset-[8px] rounded-full p-[2.5px]"
+                style={{
+                  background:
+                    "conic-gradient(from 120deg, #32e5ff, rgba(22,139,255,0.35), #ab4dff, rgba(134,85,255,0.2), #32e5ff)",
+                  WebkitMask:
+                    "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+                  mask:
+                    "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+                }}
+              />
+              {/* Dark translucent glass core */}
+              <div className="absolute inset-[14px] rounded-full bg-[#050918]/86 backdrop-blur-xl shadow-[inset_0_0_40px_rgba(50,229,255,0.14)]" />
 
-            {/* Thin cyan-violet energy line indicating READY state (no button, no subtitle) */}
+              {/* Water-fill AHV logo */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.84 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 px-4"
+              >
+                <WaterFillAhvMark restartKey={runKey} />
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Exact Homepage-style Name Lettering (ARIPAKA / HARSHA VARDHAN) with liquid 3D metallic finish */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{
+              opacity:
+                phase === "name-revealing" || isReady || exiting ? 1 : 0,
+              y:
+                phase === "name-revealing" || isReady || exiting ? 0 : 20,
+            }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 mt-8 flex flex-col items-center text-center"
+          >
+            <span className="font-aripaka mb-1.5 text-[clamp(1rem,1.9vw,1.65rem)] font-bold uppercase tracking-[0.14em] text-[#f4f7ff]">
+              ARIPAKA
+            </span>
+            <p className="font-name text-[clamp(1.75rem,4.8vw,3.9rem)] font-black uppercase tracking-[-0.025em]">
+              <span className="relative inline-block whitespace-nowrap">
+                <span aria-hidden="true" className="hero-3d-extrude pointer-events-none block select-none">
+                  HARSHA VARDHAN
+                </span>
+                <span className="hero-liquid-face absolute inset-0 block">
+                  HARSHA VARDHAN
+                </span>
+              </span>
+            </p>
+
+            {/* Minimal cyan-violet energy progress line */}
             <div
               aria-hidden="true"
-              className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/10 sm:w-80"
+              className="relative mt-6 h-[2.5px] w-48 overflow-hidden rounded-full bg-white/10 sm:w-72"
             >
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
@@ -307,14 +360,11 @@ export function IntroSplash() {
                   scaleX: isReady || exiting ? 1 : 0,
                   opacity: isReady || exiting ? 1 : 0,
                 }}
-                transition={{
-                  duration: isReady ? 1.48 : 0.25,
-                  ease: "linear",
-                }}
-                className="h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#cbd5e1] to-[#22d3ee] shadow-[0_0_16px_rgba(34,211,238,0.85)]"
+                transition={{ duration: isReady ? 1.75 : 0.25, ease: "linear" }}
+                className="h-full w-full origin-left bg-gradient-to-r from-[#32e5ff] via-[#168bff] to-[#ab4dff] shadow-[0_0_16px_rgba(50,229,255,0.85)]"
               />
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

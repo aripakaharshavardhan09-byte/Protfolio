@@ -54,14 +54,14 @@ export function GlassButton({
   const handlePointerUp = () => setOffset((prev) => ({ ...prev, pressed: false }));
 
   const baseStyles =
-    "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-[border-color,color,box-shadow,filter] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cyan)]";
+    "btn-liquid group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-[border-color,color,box-shadow,filter] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cyan)]";
 
   const variantStyles =
     variant === "primary"
-      ? "bg-[image:var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-lg shadow-[#8b5cf6]/25 hover:brightness-110"
+      ? "border border-[#32e5ff]/45 bg-[image:var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-lg shadow-[#8655ff]/30 hover:shadow-[#32e5ff]/40"
       : variant === "secondary"
-        ? "border border-[var(--glass-rim-strong)] bg-[var(--surface)] text-[var(--text)] backdrop-blur-md hover:border-[var(--cyan)] hover:bg-[var(--elevated)]"
-        : "border border-transparent text-[var(--muted)] hover:bg-[var(--violet-soft)] hover:text-[var(--text)]";
+        ? "btn-dual-border text-[var(--text)] backdrop-blur-md hover:text-white"
+        : "border border-[#c8d5ee]/20 bg-[#0c1224]/50 text-[var(--secondary)] hover:border-[#32e5ff]/55 hover:text-white";
 
   const style = motionEnabled
     ? {
