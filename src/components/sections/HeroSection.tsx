@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { motion } from "motion/react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
@@ -10,6 +11,63 @@ import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
 import { portfolio } from "@/lib/portfolio";
+
+function MagneticNameLine({
+  text,
+  accent = false,
+  enabled = true,
+  baseDelay = 0,
+}: {
+  text: string;
+  accent?: boolean;
+  enabled?: boolean;
+  baseDelay?: number;
+}) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  return (
+    <motion.span
+      initial={enabled ? { y: "100%", opacity: 0 } : false}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.68, delay: baseDelay, ease: [0.22, 1, 0.36, 1] }}
+      onMouseLeave={() => setHoveredIdx(null)}
+      className="flex flex-wrap sm:whitespace-nowrap"
+    >
+      {text.split("").map((char, idx) => {
+        const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
+        const lift = dist === 0 ? -10 : dist === 1 ? -5 : dist === 2 ? -2 : 0;
+        const scale = dist === 0 ? 1.14 : dist === 1 ? 1.06 : 1;
+
+        return (
+          <motion.span
+            key={`${char}-${idx}`}
+            onMouseEnter={() => enabled && setHoveredIdx(idx)}
+            animate={
+              enabled
+                ? {
+                    y: lift,
+                    scale,
+                    filter:
+                      dist === 0
+                        ? "drop-shadow(0 0 18px rgba(34,211,238,0.85))"
+                        : dist === 1
+                          ? "drop-shadow(0 0 10px rgba(139,92,246,0.55))"
+                          : "none",
+                  }
+                : undefined
+            }
+            transition={{ type: "spring", stiffness: 460, damping: 18 }}
+            className={`inline-block cursor-default select-none ${
+              accent ? "gradient-accent-text" : "text-[var(--text)]"
+            }`}
+          >
+            {char === " " ? "\u00A0" : char}
+          </motion.span>
+        );
+      })}
+    </motion.span>
+  );
+}
 
 export function HeroSection() {
   const { motionEnabled } = usePreferences();
@@ -27,38 +85,29 @@ export function HeroSection() {
       <SectionBackdrop variant="home" />
       <LayoutContainer>
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
-          {/* Left column — staggered kinetic entrance */}
+          {/* Left column — interactive cursor-reactive magnetic name */}
           <div className="z-10 flex flex-col gap-4 sm:gap-5 lg:col-span-7">
-            {/* 1. Capital block name in Space Grotesk Bold */}
             <h1
               id="hero-heading"
-              className="font-name text-[clamp(2rem,4.9vw,4.55rem)] font-bold uppercase tracking-[-0.025em] leading-[1.03] text-[var(--text)]"
+              aria-label={fullNameUpper}
+              className="font-name text-[clamp(2rem,4.9vw,4.55rem)] font-bold uppercase leading-[1.06] tracking-[-0.02em]"
             >
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block"
-                  initial={motionEnabled ? { y: "100%", opacity: 0 } : false}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {line1}
-                </motion.span>
+              <span className="block overflow-hidden pb-1">
+                <MagneticNameLine text={line1} enabled={motionEnabled} baseDelay={0} />
               </span>
               {line2 && (
-                <span className="block overflow-hidden">
-                  <motion.span
-                    className="gradient-accent-text block sm:whitespace-nowrap"
-                    initial={motionEnabled ? { y: "100%", opacity: 0 } : false}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.72, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {line2}
-                  </motion.span>
+                <span className="block overflow-hidden pb-2">
+                  <MagneticNameLine
+                    text={line2}
+                    accent
+                    enabled={motionEnabled}
+                    baseDelay={0.1}
+                  />
                 </span>
               )}
             </h1>
 
-            {/* 2. Designation */}
+            {/* Designation */}
             <motion.p
               initial={motionEnabled ? { y: 14, opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
@@ -68,7 +117,7 @@ export function HeroSection() {
               {portfolio.profile.headline}
             </motion.p>
 
-            {/* 3. Professional introduction */}
+            {/* Professional introduction */}
             <motion.p
               initial={motionEnabled ? { y: 14, opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
@@ -79,7 +128,7 @@ export function HeroSection() {
                 "Skilled in Python, JavaScript, React.js, Node.js, LLMs, and RAG — building document intelligence, 3D digital twins, and real-time multiplayer systems."}
             </motion.p>
 
-            {/* 4. Location */}
+            {/* Location */}
             {portfolio.site.showLocation && portfolio.profile.location && (
               <motion.p
                 initial={motionEnabled ? { y: 10, opacity: 0 } : false}
@@ -98,7 +147,7 @@ export function HeroSection() {
               </motion.p>
             )}
 
-            {/* 5. Primary action button */}
+            {/* Primary action button */}
             <motion.div
               initial={motionEnabled ? { y: 12, opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
@@ -120,7 +169,7 @@ export function HeroSection() {
               )}
             </motion.div>
 
-            {/* 6. GitHub and LinkedIn links */}
+            {/* Social links */}
             <motion.div
               initial={motionEnabled ? { y: 10, opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
@@ -145,8 +194,8 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          {/* Right column — Completely stationary frameless portrait */}
-          <div className="relative flex min-h-[340px] items-end justify-center sm:min-h-[480px] lg:col-span-5 lg:min-h-[580px]">
+          {/* Right column — Large rotating 3D AI Robot centered inside the wireframe globe */}
+          <div className="relative flex min-h-[360px] items-center justify-center sm:min-h-[460px] lg:col-span-5 lg:min-h-[540px]">
             <InteractivePortrait />
           </div>
         </div>

@@ -49,8 +49,8 @@ export function CursorGlow() {
       blinkTimer += 1;
       const blinking = blinkTimer % 220 > 211;
 
-      glow.style.transform = `translate3d(${cx - 130}px, ${cy - 130}px, 0)`;
-      head.style.transform = `translate3d(${cx - 15}px, ${cy - 15}px, 0) perspective(240px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${scale})`;
+      glow.style.transform = `translate3d(${cx - 140}px, ${cy - 140}px, 0)`;
+      head.style.transform = `translate3d(${cx - 21}px, ${cy - 21}px, 0) perspective(240px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${scale})`;
       eyes.setAttribute(
         "transform",
         `translate(${eyeDX.toFixed(2)} ${eyeDY.toFixed(2)}) scale(1 ${blinking ? "0.18" : hovering ? "1.18" : "1"})`,
@@ -132,12 +132,12 @@ export function CursorGlow() {
         }}
       />
 
-      {/* Miniature moving 3D robot head cursor (styled in AHV Obsidian Chrome palette) */}
+      {/* Enlarged 42x42 moving 3D robot head cursor (styled in AHV Obsidian Chrome palette) */}
       <div
         ref={headRef}
         aria-hidden="true"
         data-testid="robot-cursor-head"
-        className="no-print pointer-events-none fixed left-0 top-0 z-[91] h-[30px] w-[30px] opacity-0 transition-[opacity,filter] duration-200"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[91] h-[42px] w-[42px] opacity-0 transition-[opacity,filter] duration-200"
         style={{ willChange: "transform" }}
       >
         <svg viewBox="0 0 32 32" fill="none" className="h-full w-full">

@@ -38,16 +38,16 @@ export function Header() {
 
       setScrolled(y > 24);
 
-      // Always show near top of page
-      if (y < 64) {
+      if (y < 40) {
+        // Always reveal near the very top
         setHidden(false);
         lastYRef.current = y;
-      } else if (delta > 10) {
-        // Hide smoothly when scrolling down past threshold
+      } else if (delta > 4) {
+        // Immediately hide when scrolling down
         setHidden(true);
         lastYRef.current = y;
-      } else if (delta < -8) {
-        // Reveal smoothly when scrolling up past threshold
+      } else if (delta < -4) {
+        // Immediately unhide when scrolling up
         setHidden(false);
         lastYRef.current = y;
       }
@@ -104,7 +104,11 @@ export function Header() {
 
   return (
     <header
-      onFocus={() => setFocusedInside(true)}
+      onFocus={(e) => {
+        if ((e.target as HTMLElement | null)?.matches?.(":focus-visible")) {
+          setFocusedInside(true);
+        }
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setFocusedInside(false);
@@ -113,7 +117,7 @@ export function Header() {
       className={`fixed inset-x-0 top-0 z-50 w-full px-3 pt-[max(0.75rem,env(safe-area-inset-top))] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 ${
         isVisible
           ? "translate-y-0 opacity-100"
-          : "-translate-y-[115%] opacity-0 pointer-events-none"
+          : "-translate-y-[120%] opacity-0 pointer-events-none"
       }`}
     >
       <div

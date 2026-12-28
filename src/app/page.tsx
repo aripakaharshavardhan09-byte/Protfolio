@@ -1,5 +1,4 @@
 import { HeroSection } from "@/components/sections/HeroSection";
-import { TechMarquee } from "@/components/ui/TechMarquee";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
@@ -14,7 +13,6 @@ export default function HomePage() {
       <AboutSection />
       <SkillsSection />
       <ExperienceSection />
-      <TechMarquee />
       <ProjectsSection />
       <CertificationsSection />
       <ContactSection />
