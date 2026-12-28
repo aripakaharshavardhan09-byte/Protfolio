@@ -6,8 +6,8 @@ import { usePreferences } from "@/components/layout/PreferencesProvider";
 export function CursorGlow() {
   const { motionEnabled } = usePreferences();
   const glowRef = useRef<HTMLDivElement>(null);
-  const outerRingRef = useRef<HTMLDivElement>(null);
-  const coreDotRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const eyesRef = useRef<SVGGElement>(null);
   const clickPulseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -15,10 +15,10 @@ export function CursorGlow() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const glow = glowRef.current;
-    const outerRing = outerRingRef.current;
-    const coreDot = coreDotRef.current;
+    const head = headRef.current;
+    const eyes = eyesRef.current;
     const clickPulse = clickPulseRef.current;
-    if (!glow || !outerRing || !coreDot || !clickPulse) return;
+    if (!glow || !head || !eyes || !clickPulse) return;
 
     let tx = -200;
     let ty = -200;
@@ -26,29 +26,36 @@ export function CursorGlow() {
     let cy = -200;
     let vx = 0;
     let vy = 0;
-    let angle = 0;
     let hovering = false;
     let pressing = false;
     let initialized = false;
+    let blinkTimer = 0;
     let rafId = 0;
 
     const tick = () => {
       const dx = tx - cx;
       const dy = ty - cy;
-      vx += (dx - vx) * 0.24;
-      vy += (dy - vy) * 0.24;
-      cx += dx * 0.18;
-      cy += dy * 0.18;
-      angle += hovering ? 1.8 : 0.7;
+      vx += (dx - vx) * 0.25;
+      vy += (dy - vy) * 0.25;
+      cx += dx * 0.2;
+      cy += dy * 0.2;
 
-      const tiltY = Math.max(-26, Math.min(26, vx * 0.85));
-      const tiltX = Math.max(-26, Math.min(26, -vy * 0.85));
-      const ringScale = pressing ? 0.76 : hovering ? 1.32 : 1;
+      const tiltZ = Math.max(-18, Math.min(18, vx * 0.6));
+      const tiltX = Math.max(-18, Math.min(18, -vy * 0.45));
+      const scale = pressing ? 0.86 : hovering ? 1.16 : 1;
 
-      glow.style.transform = `translate3d(${cx - 140}px, ${cy - 140}px, 0)`;
-      coreDot.style.transform = `translate3d(${tx - 3.5}px, ${ty - 3.5}px, 0) scale(${pressing ? 1.5 : hovering ? 0.7 : 1})`;
-      // Compact 36x36 3D tilted orbital circle (no square!)
-      outerRing.style.transform = `translate3d(${cx - 18}px, ${cy - 18}px, 0) perspective(380px) rotateX(${tiltX + 24}deg) rotateY(${tiltY}deg) rotateZ(${angle * 0.65}deg) scale(${ringScale})`;
+      const eyeDX = Math.max(-2.4, Math.min(2.4, vx * 0.14));
+      const eyeDY = Math.max(-1.6, Math.min(1.6, vy * 0.1));
+      blinkTimer += 1;
+      const blinking = blinkTimer % 220 > 211;
+
+      glow.style.transform = `translate3d(${cx - 130}px, ${cy - 130}px, 0)`;
+      head.style.transform = `translate3d(${cx - 15}px, ${cy - 15}px, 0) perspective(240px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${scale})`;
+      eyes.setAttribute(
+        "transform",
+        `translate(${eyeDX.toFixed(2)} ${eyeDY.toFixed(2)}) scale(1 ${blinking ? "0.18" : hovering ? "1.18" : "1"})`,
+      );
+      eyes.style.transformOrigin = "16px 17px";
 
       rafId = window.requestAnimationFrame(tick);
     };
@@ -63,29 +70,25 @@ export function CursorGlow() {
         initialized = true;
       }
       glow.style.opacity = "1";
-      outerRing.style.opacity = "1";
-      coreDot.style.opacity = "1";
+      head.style.opacity = "1";
 
       const target = e.target as HTMLElement | null;
       hovering = Boolean(
         target?.closest("a, button, [role='button'], [role='menuitem'], input, select"),
       );
-      outerRing.style.borderColor = hovering
-        ? "rgba(34,211,238,0.9)"
-        : "rgba(139,92,246,0.72)";
-      outerRing.style.boxShadow = hovering
-        ? "0 0 18px rgba(34,211,238,0.45), inset 0 0 8px rgba(139,92,246,0.28)"
-        : "0 0 14px rgba(139,92,246,0.34), inset 0 0 8px rgba(34,211,238,0.18)";
+      head.style.filter = hovering
+        ? "drop-shadow(0 0 12px rgba(34,211,238,0.65))"
+        : "drop-shadow(0 0 8px rgba(139,92,246,0.45))";
     };
 
     const onDown = () => {
       pressing = true;
       clickPulse.style.transition = "none";
-      clickPulse.style.opacity = "0.72";
-      clickPulse.style.transform = `translate3d(${tx - 18}px, ${ty - 18}px, 0) scale(0.4)`;
+      clickPulse.style.opacity = "0.75";
+      clickPulse.style.transform = `translate3d(${tx - 18}px, ${ty - 18}px, 0) scale(0.45)`;
       requestAnimationFrame(() => {
         clickPulse.style.transition =
-          "transform 480ms cubic-bezier(0.22,1,0.36,1), opacity 480ms ease-out";
+          "transform 460ms cubic-bezier(0.22,1,0.36,1), opacity 460ms ease-out";
         clickPulse.style.opacity = "0";
         clickPulse.style.transform = `translate3d(${tx - 18}px, ${ty - 18}px, 0) scale(2.0)`;
       });
@@ -97,8 +100,7 @@ export function CursorGlow() {
 
     const onLeave = () => {
       glow.style.opacity = "0";
-      outerRing.style.opacity = "0";
-      coreDot.style.opacity = "0";
+      head.style.opacity = "0";
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -118,40 +120,44 @@ export function CursorGlow() {
 
   return (
     <>
-      {/* Soft ambient trailing aura */}
+      {/* Soft trailing ambient glow */}
       <div
         ref={glowRef}
         aria-hidden="true"
-        className="no-print pointer-events-none fixed left-0 top-0 z-[1] h-[280px] w-[280px] rounded-full opacity-0 transition-opacity duration-300"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[1] h-[260px] w-[260px] rounded-full opacity-0 transition-opacity duration-300"
         style={{
           background:
-            "radial-gradient(circle, rgba(139,92,246,0.14) 0%, rgba(34,211,238,0.06) 42%, transparent 72%)",
+            "radial-gradient(circle, rgba(139,92,246,0.13) 0%, rgba(34,211,238,0.06) 44%, transparent 72%)",
           willChange: "transform",
         }}
       />
 
-      {/* Compact 36x36 3D orbital circle ring (square completely removed) */}
+      {/* Miniature moving 3D robot head cursor (styled in AHV Obsidian Chrome palette) */}
       <div
-        ref={outerRingRef}
+        ref={headRef}
         aria-hidden="true"
-        className="no-print pointer-events-none fixed left-0 top-0 z-[90] h-9 w-9 rounded-full border-[1.75px] border-[#8b5cf6]/72 opacity-0 transition-[opacity,border-color,box-shadow] duration-200"
-        style={{
-          willChange: "transform",
-          transformStyle: "preserve-3d",
-          boxShadow:
-            "0 0 14px rgba(139,92,246,0.34), inset 0 0 8px rgba(34,211,238,0.18)",
-        }}
-      >
-        <span className="absolute -top-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#22d3ee] shadow-[0_0_8px_#22d3ee]" />
-      </div>
-
-      {/* Crisp metallic core tracking dot */}
-      <div
-        ref={coreDotRef}
-        aria-hidden="true"
-        className="no-print pointer-events-none fixed left-0 top-0 z-[91] h-[7px] w-[7px] rounded-full bg-[#f8fafc] opacity-0 shadow-[0_0_8px_#22d3ee,0_0_14px_#8b5cf6] transition-opacity duration-200"
+        data-testid="robot-cursor-head"
+        className="no-print pointer-events-none fixed left-0 top-0 z-[91] h-[30px] w-[30px] opacity-0 transition-[opacity,filter] duration-200"
         style={{ willChange: "transform" }}
-      />
+      >
+        <svg viewBox="0 0 32 32" fill="none" className="h-full w-full">
+          {/* Antenna */}
+          <line x1="21" y1="8.5" x2="23.2" y2="3.2" stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="23.5" cy="3" r="1.9" fill="#8b5cf6" />
+          {/* Side ear pods */}
+          <circle cx="5" cy="17.5" r="2.6" fill="#101018" stroke="#22d3ee" strokeWidth="0.9" />
+          <circle cx="27" cy="17.5" r="2.6" fill="#101018" stroke="#22d3ee" strokeWidth="0.9" />
+          {/* Glossy pearl-silver head shell */}
+          <rect x="6" y="8" width="20" height="18" rx="9" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="0.9" />
+          {/* Obsidian curved visor */}
+          <rect x="9" y="12" width="14" height="10" rx="4.8" fill="#050508" />
+          {/* Animated expressive cyan digital eyes */}
+          <g ref={eyesRef}>
+            <rect x="12" y="14.6" width="2.5" height="4.8" rx="1.25" fill="#22d3ee" />
+            <rect x="17.5" y="14.6" width="2.5" height="4.8" rx="1.25" fill="#22d3ee" />
+          </g>
+        </svg>
+      </div>
 
       {/* Expanding circular click pulse */}
       <div

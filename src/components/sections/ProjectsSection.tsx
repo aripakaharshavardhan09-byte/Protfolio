@@ -6,12 +6,10 @@ import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { usePreferences } from "@/components/layout/PreferencesProvider";
-import { getFeaturedProject, getSecondaryProjects, portfolio } from "@/lib/portfolio";
+import { portfolio } from "@/lib/portfolio";
 
 export function ProjectsSection() {
   const { motionEnabled } = usePreferences();
-  const featured = getFeaturedProject();
-  const secondary = getSecondaryProjects();
 
   if (portfolio.projects.length === 0) return null;
 
@@ -32,40 +30,40 @@ export function ProjectsSection() {
           <SectionHeading
             id="projects-heading"
             title="Selected Projects"
-            description="Applied work across AI-powered 3D systems, document intelligence, full-stack platforms, and real-time multiplayer games."
+            description="Scroll through each project card layered like an interactive showcase deck."
             className="mb-12"
           />
         </motion.div>
 
-        <div className="space-y-8" style={{ perspective: "1200px" }}>
-          {featured && (
-            <motion.div
-              initial={motionEnabled ? { opacity: 0, y: 28, rotateX: 4, scale: 0.985 } : false}
-              whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ProjectCard project={featured} featured />
-            </motion.div>
-          )}
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-            {secondary.map((project, idx) => (
-              <motion.div
+        {/* Scroll-based stacked project deck (opaque cards so text underneath never bleeds through!) */}
+        <div className="relative space-y-8 pb-10 md:space-y-24">
+          {portfolio.projects.map((project, idx) => {
+            const topOffset = 88 + Math.min(idx, 4) * 14;
+            return (
+              <div
                 key={project.slug}
-                initial={motionEnabled ? { opacity: 0, y: 24, rotateX: 5, scale: 0.98 } : false}
-                whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.55,
-                  delay: (idx % 2) * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
+                data-stacked-card={project.slug}
+                style={{
+                  top: `${topOffset}px`,
+                  zIndex: idx + 1,
                 }}
+                className="md:sticky"
               >
-                <ProjectCard project={project} />
-              </motion.div>
-            ))}
-          </div>
+                <motion.div
+                  initial={motionEnabled ? { opacity: 0, y: 32, scale: 0.98 } : false}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    duration: 0.55,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="rounded-[28px] bg-[var(--surface-solid)] shadow-[0_-22px_56px_rgba(5,5,8,0.88)]"
+                >
+                  <ProjectCard project={project} featured />
+                </motion.div>
+              </div>
+            );
+          })}
         </div>
       </LayoutContainer>
     </section>

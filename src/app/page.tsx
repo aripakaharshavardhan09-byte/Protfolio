@@ -11,10 +11,10 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <TechMarquee />
       <AboutSection />
       <SkillsSection />
       <ExperienceSection />
+      <TechMarquee />
       <ProjectsSection />
       <CertificationsSection />
       <ContactSection />

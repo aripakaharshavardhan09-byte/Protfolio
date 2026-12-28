@@ -14,6 +14,14 @@ const GlobeBehindPortrait = dynamic(
   { ssr: false },
 );
 
+const RobotCompanion = dynamic(
+  () =>
+    import("@/components/scenes/RobotCompanion").then(
+      (m) => m.RobotCompanion,
+    ),
+  { ssr: false },
+);
+
 interface EnergyBurst {
   id: number;
   x: number; // % inside portrait box
@@ -185,6 +193,11 @@ export function InteractivePortrait() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Live Interactive 3D AI Robot Companion alongside the portrait circle (never blocks face!) */}
+      <div className="absolute -bottom-3 -left-2 z-20 sm:bottom-2 sm:-left-10 lg:-left-14">
+        <RobotCompanion />
       </div>
     </div>
   );

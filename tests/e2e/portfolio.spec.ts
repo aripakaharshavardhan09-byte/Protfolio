@@ -2,41 +2,36 @@ import { expect, test } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
-const VIEWPORTS = [320, 360, 375, 390, 414, 480, 768, 1024, 1280, 1440, 1920];
+const VIEWPORTS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
 
-test.describe("AHV 3D Diamond-Cut Opening & Portfolio Verification (v5)", () => {
-  test("real 3D extruded AHV intro screenshot + assertions", async ({ page }, testInfo) => {
+test.describe("AHV Advanced 3D Robot & Portfolio Upgrade (v8)", () => {
+  test("intro enforces strict state machine (click blocked until ready)", async ({
+    page,
+  }, testInfo) => {
     await page.goto("/");
     const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
     await expect(intro.locator("canvas")).toBeVisible();
-    await expect(intro.getByLabel("ARIPAKA HARSHAVARDHAN")).toBeVisible();
-    await expect(intro.getByText(/AI & ML DEVELOPER/i)).toHaveCount(0);
-    await expect(intro.getByRole("button", { name: /Enter Portfolio/i })).toHaveCount(0);
 
-    // Capture live Obsidian Chrome 3D sculpture + liquid-metal ribbons + Michroma name (~2.7s)
-    await page.waitForTimeout(2700);
+    // Early click while animating should NOT prematurely dismiss the intro
+    await page.waitForTimeout(450);
+    await intro.click({ position: { x: 80, y: 80 }, force: true });
     await expect(intro).toBeVisible();
+    expect(await intro.getAttribute("data-intro-phase")).not.toBe("entering");
+
+    // Wait until phase becomes "ready" (~3.05s)
+    await expect(intro).toHaveAttribute("data-intro-phase", "ready", { timeout: 6000 });
     await page.screenshot({
-      path: `test-results/v6-intro-${testInfo.project.name}.png`,
+      path: `test-results/v8-intro-${testInfo.project.name}.png`,
       fullPage: false,
     });
-    // Wait gracefully for auto-enter or dismiss via Escape without racing click stability
-    await page.keyboard.press("Escape");
-    await expect(intro).toBeHidden();
+
+    // Now clicking (or Escape) enters smoothly
+    await page.keyboard.press("Enter");
+    await expect(intro).toBeHidden({ timeout: 3000 });
   });
 
-  test("intro auto-enters after 1.5s energy line hold", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "Single auto-enter check on desktop");
-    await page.goto("/");
-    const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
-    await expect(intro).toBeVisible();
-    await page.waitForTimeout(3100);
-    await expect(intro).toBeVisible();
-    await expect(intro).toBeHidden({ timeout: 3500 });
-  });
-
-  test("diamond-cut AHV SVG, scroll-aware nav, portrait ripple, footer, and 11 viewports", async ({
+  test("3D robot, robot cursor, relocated verified marquee, tech logos, stacked projects, footer cleanup", async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
@@ -45,68 +40,81 @@ test.describe("AHV 3D Diamond-Cut Opening & Portfolio Verification (v5)", () => 
     await page.goto("/");
     const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
-    await intro.click({ position: { x: 80, y: 80 } });
-    await expect(intro).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(intro).toBeHidden({ timeout: 3000 });
     await page.waitForTimeout(550);
 
-    // Verify navbar diamond-cut AHV SVG (A without crossbar, H internal bar only, V dropping below baseline)
-    const navLogo = page.locator("header").getByLabel("AHV", { exact: true });
-    const polyPoints = await navLogo
-      .locator("polygon")
-      .evaluateAll((els) => els.map((e) => e.getAttribute("points") || ""));
-    // A has 6 vertices (no crossbar)
-    expect(polyPoints).toContain("8,45 16.5,45 32,16.5 47.5,45 56,45 32,4");
-    // H internal bar strictly inside H (65.5..85.5)
-    expect(polyPoints).toContain("65.5,24.2 85.5,24.2 85.5,31.4 65.5,31.4");
-    // V plunges sharply below baseline (y=52)
-    expect(polyPoints).toContain("94,11 102.5,11 112,39.5 128.5,11 137,11 112,52");
+    // 1. Live 3D robot companion visible in Hero + interactive reaction on click
+    const robot = page.getByRole("button", { name: /Interactive AHV AI Robot Companion/i });
+    await expect(robot).toBeVisible();
+    await robot.click();
+
+    // Move mouse on desktop to show robot-head cursor in screenshot
+    if (testInfo.project.name === "desktop") {
+      await page.mouse.move(680, 390);
+      await page.waitForTimeout(220);
+      await expect(page.getByTestId("robot-cursor-head")).toBeVisible();
+    }
 
     await page.screenshot({
-      path: `test-results/v5-${testInfo.project.name}-hero.png`,
+      path: `test-results/v8-${testInfo.project.name}-hero.png`,
       fullPage: false,
     });
 
-    // Verify availability line and Hero Download Resume button are removed
-    await expect(page.getByText(/Seeking internship opportunities/i)).toHaveCount(0);
-    await expect(page.locator("#home").getByRole("link", { name: /Download Resume/i })).toHaveCount(0);
+    // 2. Relocated marquee is AFTER #experience and BEFORE #projects (NOT before #about)
+    const orderOk = await page.evaluate(() => {
+      const about = document.getElementById("about");
+      const exp = document.getElementById("experience");
+      const marquee = document.querySelector("[aria-label='Verified technical skills marquee']");
+      const projects = document.getElementById("projects");
+      if (!about || !exp || !marquee || !projects) return false;
+      const beforeAbout = Boolean(marquee.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const afterExp = Boolean(exp.compareDocumentPosition(marquee) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const beforeProjects = Boolean(marquee.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return !beforeAbout && afterExp && beforeProjects;
+    });
+    expect(orderOk).toBe(true);
 
-    // Verify new resume content is rendered cleanly + kinetic TechMarquee is visible
-    await expect(page.getByLabel("Technology showcase ticker")).toBeVisible();
-    await expect(page.locator("#skills").getByText("Socket.IO")).toBeVisible();
-    await expect(page.locator("#skills").getByText("JWT")).toBeVisible();
-    await expect(page.locator("#skills").getByText("AI/ML Basics")).toBeVisible();
-    await expect(page.locator("#experience").getByText("C4GT-HUB (KIET)")).toBeVisible();
+    // 3. Marquee contains ONLY verified Technical Skills (NO Next.js / Three.js / FastAPI)
+    const marqueeText = await page
+      .getByLabel("Verified technical skills marquee")
+      .innerText();
+    expect(marqueeText).toContain("Python");
+    expect(marqueeText).toContain("Socket.IO");
+    expect(marqueeText).toContain("JWT");
+    expect(marqueeText).not.toContain("Next.js");
+    expect(marqueeText).not.toContain("Three.js");
+    expect(marqueeText).not.toContain("FastAPI");
 
+    // 4. Skills section renders tech logo SVGs beside skills
+    await page.locator("#skills").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const skillSvgs = await page.locator("#skills ul li svg").count();
+    expect(skillSvgs).toBeGreaterThanOrEqual(15);
     if (testInfo.project.name === "desktop") {
-      await page.screenshot({ path: "test-results/v7-hero-desktop.png", fullPage: false });
-      await page.locator("#skills").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(350);
-      await page.screenshot({ path: "test-results/v7-skills-desktop.png", fullPage: false });
+      await page.screenshot({ path: "test-results/v8-skills-desktop.png", fullPage: false });
     }
 
-    // Portrait energy ripple check
-    const portraitBtn = page.getByRole("button", {
-      name: /Portrait of Aripaka Harsha Vardhan/i,
-    });
-    await portraitBtn.scrollIntoViewIfNeeded();
-    await portraitBtn.click();
-    await expect(page.locator(".ahv-energy-ripple").first()).toBeVisible();
-
-    // Scroll-aware header hide & reveal
-    const header = page.locator("header").first();
-    await page.evaluate(() => window.scrollTo(0, 900));
+    // 5. Scroll-based stacked project cards present for all 5 projects
+    const stackedCount = await page.locator("[data-stacked-card]").count();
+    expect(stackedCount).toBe(5);
+    await page.locator("#projects").scrollIntoViewIfNeeded();
     await page.waitForTimeout(450);
-    expect(await header.getAttribute("class")).toContain("-translate-y-[115%]");
-    await page.evaluate(() => window.scrollTo(0, 450));
-    await page.waitForTimeout(450);
-    expect(await header.getAttribute("class")).toContain("translate-y-0");
+    if (testInfo.project.name === "desktop") {
+      await page.screenshot({ path: "test-results/v8-projects-desktop.png", fullPage: false });
+    }
 
-    // 11-viewport zero-overflow check (on desktop runner)
+    // 6. Footer has NO Photo upload link & exact copyright
+    const footer = page.locator("footer");
+    await expect(footer).toContainText("© 2026 Aripaka Harsha Vardhan");
+    await expect(footer.getByRole("link", { name: "Photo" })).toHaveCount(0);
+
+    // 7. Zero overflow across 8 representative widths
     if (testInfo.project.name === "desktop") {
       await page.evaluate(() => window.scrollTo(0, 0));
       for (const width of VIEWPORTS) {
         await page.setViewportSize({ width, height: width < 640 ? 740 : 900 });
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(90);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );

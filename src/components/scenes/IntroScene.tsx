@@ -255,7 +255,7 @@ function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
   const cyanSweepRef = useRef<THREE.PointLight>(null);
   const violetSweepRef = useRef<THREE.PointLight>(null);
   const pieceRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const elapsedRef = useRef(0);
+  const startWallRef = useRef<number | null>(null);
 
   const pieces = useMemo(() => {
     return LOGO_PIECES.map((def) => {
@@ -296,9 +296,9 @@ function ExtrudedAhvLogo({ exiting }: { exiting: boolean }) {
   const baseScale = Math.min(0.62, maxLogoWorldWidth / 5.75);
   const baseY = isPortrait ? 0.5 : 0.44;
 
-  useFrame((_, delta) => {
-    elapsedRef.current += Math.min(delta, 0.05);
-    const t = elapsedRef.current;
+  useFrame(() => {
+    if (startWallRef.current === null) startWallRef.current = performance.now();
+    const t = (performance.now() - startWallRef.current) / 1000;
 
     // 0.6s -> 1.5s Chrome Formation
     pieces.forEach(({ def }, i) => {
@@ -366,7 +366,7 @@ function ObsidianArchitecture({ exiting }: { exiting: boolean }) {
   const ribbonBRef = useRef<THREE.Mesh>(null);
   const trailARef = useRef<THREE.Mesh>(null);
   const trailBRef = useRef<THREE.Mesh>(null);
-  const elapsedRef = useRef(0);
+  const startWallRef = useRef<number | null>(null);
   const sprite = useMemo(() => createGlowSprite(), []);
 
   const ribbonMatA = useMemo(
@@ -489,8 +489,8 @@ function ObsidianArchitecture({ exiting }: { exiting: boolean }) {
   }, [sprite, ribbonMatA, ribbonMatB, trailGeoA, trailGeoB, trailMatA, trailMatB]);
 
   useFrame((state, delta) => {
-    elapsedRef.current += Math.min(delta, 0.05);
-    const t = elapsedRef.current;
+    if (startWallRef.current === null) startWallRef.current = performance.now();
+    const t = (performance.now() - startWallRef.current) / 1000;
 
     // 0 -> 0.6s Obsidian Awakening
     const reveal = easeOutCubic(t / 0.75);

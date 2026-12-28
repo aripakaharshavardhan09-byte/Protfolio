@@ -15,6 +15,14 @@ const IntroScene = dynamic(
 const INTRO_SESSION_KEY = "ahv_intro_seen";
 export const OPEN_INTRO_EVENT = "ahv:open-intro";
 
+type IntroPhase =
+  | "idle"
+  | "logo-animating"
+  | "name-revealing"
+  | "ready"
+  | "entering"
+  | "completed";
+
 function detectWebGL(): boolean {
   if (typeof document === "undefined") return false;
   try {
@@ -30,70 +38,84 @@ function detectWebGL(): boolean {
 
 export function IntroSplash() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
-  const [exiting, setExiting] = useState(false);
-  const [showEnergyLine, setShowEnergyLine] = useState(false);
+  const [phase, setPhase] = useState<IntroPhase>("idle");
   const [webglReady, setWebglReady] = useState(true);
   const timersRef = useRef<number[]>([]);
-  const exitingRef = useRef(false);
+  const phaseRef = useRef<IntroPhase>("idle");
 
-  const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
-  const displayName =
-    initials.toUpperCase() === "AHV"
-      ? "ARIPAKA HARSHAVARDHAN"
-      : portfolio.profile.name.toUpperCase();
+  const setIntroPhase = useCallback((next: IntroPhase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
 
   const clearAllTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   };
 
-  const dismiss = useCallback(() => {
-    if (exitingRef.current) return;
-    exitingRef.current = true;
+  const enterPortfolio = useCallback(() => {
+    // STRICT GATE: Only allow entering when phase === "ready" (logo + name fully complete!)
+    if (phaseRef.current !== "ready") return;
     clearAllTimers();
     try {
       window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
     } catch {
       // Ignore storage restrictions
     }
-    setExiting(true);
+    setIntroPhase("entering");
     const t = window.setTimeout(() => {
-      setVisible(false);
-      setExiting(false);
-      setShowEnergyLine(false);
-      exitingRef.current = false;
+      setIntroPhase("completed");
       document.body.style.overflow = "";
     }, 680);
     timersRef.current.push(t);
-  }, []);
+  }, [setIntroPhase]);
+
+  const forceDismissKeyboard = useCallback(() => {
+    if (phaseRef.current === "entering" || phaseRef.current === "completed" || phaseRef.current === "idle") {
+      return;
+    }
+    clearAllTimers();
+    try {
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
+    } catch {
+      // Ignore storage restrictions
+    }
+    setIntroPhase("entering");
+    const t = window.setTimeout(() => {
+      setIntroPhase("completed");
+      document.body.style.overflow = "";
+    }, 620);
+    timersRef.current.push(t);
+  }, [setIntroPhase]);
 
   const launchSequence = useCallback(() => {
     clearAllTimers();
-    exitingRef.current = false;
     setWebglReady(detectWebGL());
-    setExiting(false);
-    setShowEnergyLine(false);
-    setVisible(true);
+    setIntroPhase("logo-animating");
     document.body.style.overflow = "hidden";
 
-    // 3.0s -> Cinematic cyan-violet energy line beneath completed sculpted name
-    const lineTimer = window.setTimeout(() => {
-      setShowEnergyLine(true);
-    }, 3000);
+    // Stage 2 -> Name revealing starts after AHV logo completes (~1.85s)
+    const nameTimer = window.setTimeout(() => {
+      setIntroPhase("name-revealing");
+    }, 1850);
 
-    // 4.5s -> Automatically enter homepage after 1.5s hold
+    // Stage 3 -> Ready ONLY after BOTH logo + full name animations finish (~3.05s)
+    const readyTimer = window.setTimeout(() => {
+      setIntroPhase("ready");
+    }, 3050);
+
+    // Stage 4 -> Auto-enter cleanly after 1.5s hold in "ready" state (~4.55s total)
     const autoTimer = window.setTimeout(() => {
-      dismiss();
-    }, 4500);
+      enterPortfolio();
+    }, 4550);
 
-    timersRef.current.push(lineTimer, autoTimer);
-  }, [dismiss]);
+    timersRef.current.push(nameTimer, readyTimer, autoTimer);
+  }, [setIntroPhase, enterPortfolio]);
 
   useEffect(() => {
     let initTimer: number | undefined;
 
-    if (pathname === "/") {
+    if (pathname === "/" && phaseRef.current === "idle") {
       let shouldSkip = false;
       try {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -102,18 +124,29 @@ export function IntroSplash() {
           shouldSkip = true;
         }
       } catch {
-        // Proceed with opening
+        // Proceed with intro
       }
       if (!shouldSkip) {
         initTimer = window.setTimeout(launchSequence, 0);
+      } else {
+        initTimer = window.setTimeout(() => setIntroPhase("completed"), 0);
       }
     }
 
-    const onOpenIntro = () => launchSequence();
+    const onOpenIntro = () => {
+      if (phaseRef.current === "logo-animating" || phaseRef.current === "name-revealing" || phaseRef.current === "ready" || phaseRef.current === "entering") {
+        return;
+      }
+      launchSequence();
+    };
     window.addEventListener(OPEN_INTRO_EVENT, onOpenIntro);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
+      if (e.key === "Escape") forceDismissKeyboard();
+      if ((e.key === "Enter" || e.key === " ") && phaseRef.current === "ready") {
+        e.preventDefault();
+        enterPortfolio();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -121,11 +154,28 @@ export function IntroSplash() {
       window.removeEventListener(OPEN_INTRO_EVENT, onOpenIntro);
       window.removeEventListener("keydown", onKeyDown);
       if (initTimer) window.clearTimeout(initTimer);
+    };
+  }, [pathname, launchSequence, enterPortfolio, forceDismissKeyboard, setIntroPhase]);
+
+  useEffect(() => {
+    return () => {
       clearAllTimers();
       document.body.style.overflow = "";
     };
-  }, [pathname, launchSequence, dismiss]);
+  }, []);
 
+  const initials = portfolio.brand?.initials ?? portfolio.profile.displayName ?? "AHV";
+  const displayName =
+    initials.toUpperCase() === "AHV"
+      ? "ARIPAKA HARSHAVARDHAN"
+      : portfolio.profile.name.toUpperCase();
+  const visible =
+    phase === "logo-animating" ||
+    phase === "name-revealing" ||
+    phase === "ready" ||
+    phase === "entering";
+  const exiting = phase === "entering";
+  const isReady = phase === "ready";
   const use3dWebGL = webglReady && initials.toUpperCase() === "AHV";
 
   return (
@@ -134,8 +184,13 @@ export function IntroSplash() {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label={`${initials} Opening Introduction — click or tap anywhere to enter`}
-          onClick={dismiss}
+          data-intro-phase={phase}
+          aria-label={
+            isReady
+              ? `${initials} Opening Introduction — ready, click or tap anywhere to enter`
+              : `${initials} Opening Introduction — animating`
+          }
+          onClick={enterPortfolio}
           initial={{ opacity: 1 }}
           animate={{
             opacity: exiting ? 0 : 1,
@@ -144,9 +199,11 @@ export function IntroSplash() {
           }}
           exit={{ opacity: 0, scale: 1.06 }}
           transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[120] flex h-[100dvh] w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#050508] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#f8fafc] [-webkit-tap-highlight-color:transparent]"
+          className={`fixed inset-0 z-[120] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#050508] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#f8fafc] [-webkit-tap-highlight-color:transparent] ${
+            isReady ? "cursor-pointer" : "cursor-default"
+          }`}
         >
-          {/* Obsidian Chrome WebGL Architectural Scene + Real 3D Extruded AHV Sculpture */}
+          {/* Real 3D Extruded Diamond-Cut AHV + Liquid-Metal GLSL Ribbons + Prisms */}
           {webglReady && <IntroScene exiting={exiting} show3dLogo={use3dWebGL} />}
 
           {/* Volumetric obsidian-violet-cyan studio backlight */}
@@ -155,7 +212,7 @@ export function IntroSplash() {
             className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[135px] sm:h-[560px] sm:w-[560px]"
             style={{
               background:
-                "radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(16,16,24,0.18) 50%, rgba(34,211,238,0.14) 76%, transparent 100%)",
+                "radial-gradient(circle, rgba(139,92,246,0.3) 0%, rgba(16,16,24,0.2) 50%, rgba(34,211,238,0.16) 76%, transparent 100%)",
             }}
           />
 
@@ -178,7 +235,6 @@ export function IntroSplash() {
               use3dWebGL ? "mt-[150px] sm:mt-[205px]" : "mt-2"
             }`}
           >
-            {/* 2.2s -> 3.0s Metallic Michroma Name Reveal */}
             <div
               className="relative overflow-hidden px-2 py-2"
               style={{ perspective: "960px" }}
@@ -214,14 +270,12 @@ export function IntroSplash() {
                             ease: [0.22, 1, 0.36, 1],
                           }}
                         >
-                          {/* Dark titanium 3D extrusion sidewall layer */}
                           <span
                             aria-hidden="true"
                             className="obsidian-3d-extrude pointer-events-none block select-none translate-y-[1.5px]"
                           >
                             {char}
                           </span>
-                          {/* Reflective platinum / violet / cyan bevelled front face */}
                           <span className={`absolute inset-0 block ${frontClass}`}>
                             {char}
                           </span>
@@ -242,7 +296,7 @@ export function IntroSplash() {
               />
             </div>
 
-            {/* 3.0s -> 4.5s Thin animated cyan-violet energy line (NO button, NO subtitle) */}
+            {/* Thin cyan-violet energy line indicating READY state (no button, no subtitle) */}
             <div
               aria-hidden="true"
               className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/10 sm:w-80"
@@ -250,11 +304,11 @@ export function IntroSplash() {
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
                 animate={{
-                  scaleX: showEnergyLine ? 1 : 0,
-                  opacity: showEnergyLine ? 1 : 0,
+                  scaleX: isReady || exiting ? 1 : 0,
+                  opacity: isReady || exiting ? 1 : 0,
                 }}
                 transition={{
-                  duration: showEnergyLine ? 1.48 : 0.25,
+                  duration: isReady ? 1.48 : 0.25,
                   ease: "linear",
                 }}
                 className="h-full w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#cbd5e1] to-[#22d3ee] shadow-[0_0_16px_rgba(34,211,238,0.85)]"

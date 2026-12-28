@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Mail, Settings2 } from "lucide-react";
+import { Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/BrandIcons";
 import { AhvLogo } from "@/components/ui/AhvLogo";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
@@ -7,7 +6,6 @@ import { portfolio } from "@/lib/portfolio";
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const isDev = process.env.NODE_ENV === "development";
 
   return (
     <footer className="relative z-10 border-t border-[var(--glass-rim)] py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
@@ -49,15 +47,6 @@ export function Footer() {
                 <GitHubIcon className="h-4 w-4" />
                 <span>GitHub</span>
               </a>
-            )}
-            {isDev && (
-              <Link
-                href="/owner/photo"
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[var(--glass-rim)] px-2.5 py-1 text-xs text-[var(--muted)] hover:border-[var(--violet)] hover:text-[var(--text)]"
-              >
-                <Settings2 className="h-3 w-3" aria-hidden="true" />
-                <span>Photo</span>
-              </Link>
             )}
           </div>
         </div>

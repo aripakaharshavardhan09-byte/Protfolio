@@ -11,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { GlassSurface } from "@/components/ui/GlassSurface";
+import { TechLogo } from "@/components/icons/TechIcons";
 import { LayoutContainer } from "@/components/ui/LayoutContainer";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -132,19 +133,25 @@ export function SkillsSection() {
                       </h3>
                     </div>
 
-                    <ul className="flex flex-wrap gap-2">
+                    <ul className="flex flex-wrap gap-2.5">
                       {group.items.map((item) => (
-                        <li
+                        <motion.li
                           key={item.name}
-                          className="rounded-full border border-[var(--glass-rim)] bg-[var(--elevated)] px-3.5 py-1.5 font-tech text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--cyan)]"
+                          whileHover={motionEnabled ? { scale: 1.07, y: -2 } : undefined}
+                          whileTap={motionEnabled ? { scale: 0.94, rotate: -2 } : undefined}
+                          transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                          className="group/skill inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--glass-rim)] bg-[var(--elevated)] px-3.5 py-2 font-tech text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--cyan)] hover:shadow-[0_0_14px_rgba(34,211,238,0.2)]"
                         >
-                          {item.name}
+                          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--bg)]/70 p-0.5 transition-transform duration-300 group-hover/skill:scale-110 group-hover/skill:rotate-6">
+                            <TechLogo name={item.name} className="h-3.5 w-3.5" />
+                          </span>
+                          <span>{item.name}</span>
                           {item.level ? (
-                            <span className="ml-1.5 text-[var(--muted)]">
+                            <span className="text-[var(--muted)]">
                               ({item.level})
                             </span>
                           ) : null}
-                        </li>
+                        </motion.li>
                       ))}
                     </ul>
                   </GlassSurface>
