@@ -16,6 +16,113 @@ type IntroPhase =
   | "entering"
   | "completed";
 
+/** Animated moving particles & pulsing dot-matrix wave backdrop for the logo interface */
+function IntroParticlesCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const colors = ["#32e5ff", "#168bff", "#8655ff", "#ab4dff", "#f4f7ff"];
+    const particleCount = width < 640 ? 48 : 88;
+    const particles = Array.from({ length: particleCount }, (_, i) => ({
+      angle: (i / particleCount) * Math.PI * 2 + Math.random() * 0.5,
+      radius: 90 + Math.random() * Math.max(width, height) * 0.44,
+      speed: (0.0012 + Math.random() * 0.0028) * (Math.random() > 0.5 ? 1 : -1),
+      size: 1.2 + Math.random() * 2.4,
+      twinkle: Math.random() * Math.PI * 2,
+      color: colors[i % colors.length],
+    }));
+
+    const spacing = width < 640 ? 40 : 48;
+    let rafId = 0;
+
+    const draw = (time: number) => {
+      const cx = width / 2;
+      const cy = height * 0.44;
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Attractive pulsing dot-matrix wave field matching site color pattern
+      const cols = Math.ceil(width / spacing);
+      const rows = Math.ceil(height / spacing);
+      for (let r = 0; r <= rows; r++) {
+        for (let c = 0; c <= cols; c++) {
+          const x = c * spacing + spacing * 0.5;
+          const y = r * spacing + spacing * 0.5;
+          const dist = Math.hypot(x - cx, y - cy);
+          const wave = Math.sin(dist * 0.016 - time * 0.0026);
+          if (wave < -0.25) continue;
+
+          const t = x / Math.max(width, 1);
+          const color = t < 0.36 ? "#32e5ff" : t < 0.66 ? "#168bff" : "#ab4dff";
+          const alpha = Math.max(0, (wave + 0.25) * 0.16) * Math.max(0.18, 1 - dist / (Math.max(width, height) * 0.72));
+          const rad = 1.1 + (wave + 0.25) * 0.9;
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Moving orbital luminous particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.angle += p.speed;
+        const px = cx + Math.cos(p.angle) * p.radius;
+        const py = cy + Math.sin(p.angle) * p.radius * 0.68;
+        const alpha = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(time * 0.0024 + p.twinkle));
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+
+      rafId = window.requestAnimationFrame(draw);
+    };
+    rafId = window.requestAnimationFrame(draw);
+
+    window.addEventListener("resize", resize, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0"
+    />
+  );
+}
+
 function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
   const uid = useId().replace(/:/g, "");
   const clipId = `ahv-water-clip-${uid}`;
@@ -33,7 +140,6 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
       aria-label="AHV liquid water-fill monogram"
     >
       <defs>
-        {/* Exact finalized AHV monogram geometry mask (A no crossbar, H internal bar only, connected H-V) */}
         <clipPath id={clipId}>
           <polygon points={AHV_SHAPES.aPoly} />
           <polygon points={AHV_SHAPES.hLeftPoly} />
@@ -56,7 +162,6 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
         </linearGradient>
       </defs>
 
-      {/* Translucent glass shell outline */}
       <g opacity="0.22" fill="#f4f7ff">
         <polygon points={AHV_SHAPES.aPoly} />
         <polygon points={AHV_SHAPES.hLeftPoly} />
@@ -65,7 +170,6 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
         <polygon points={AHV_SHAPES.vPoly} />
       </g>
 
-      {/* Animated rising liquid wave filling the exact AHV monogram */}
       <g clipPath={`url(#${clipId})`}>
         <g className="ahv-water-rise">
           <path
@@ -82,7 +186,6 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
         </g>
       </g>
 
-      {/* Sharp luminous chrome outline */}
       <g stroke={`url(#${rimId})`} strokeWidth="0.9" fill="none" strokeLinejoin="miter">
         <polygon points={AHV_SHAPES.aPoly} />
         <polygon points={AHV_SHAPES.hLeftPoly} />
@@ -95,9 +198,8 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
 }
 
 /**
- * Brand-new Aurora Ring + Water-Fill AHV Logo Interface.
- * Zero WebGL/R3F crash risk — pure GPU-accelerated CSS/SVG/Motion.
- * Opens once per session AND on double-clicking / double-tapping the AHV logo on the homepage.
+ * Aurora Ring + Water-Fill AHV Logo Interface with moving particles & pulsing dot-matrix wave backdrop.
+ * Zero WebGL/R3F crash risk — opens once per session & on double-click / double-tap of AHV logo.
  */
 export function IntroSplash() {
   const pathname = usePathname();
@@ -265,10 +367,13 @@ export function IntroSplash() {
             isReady ? "cursor-pointer" : "cursor-default"
           }`}
         >
-          {/* Transparent silk atmospheric waves inside logo interface */}
+          {/* Moving particles & pulsing dot-matrix wave backdrop */}
+          <IntroParticlesCanvas />
+
+          {/* Transparent silk atmospheric waves */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-[15%] top-[24%] h-[32vh] -rotate-[8deg] opacity-35 blur-[70px]"
+            className="pointer-events-none absolute -inset-x-[15%] top-[24%] h-[32vh] -rotate-[8deg] opacity-32 blur-[70px]"
             style={{
               background:
                 "linear-gradient(90deg, transparent 0%, rgba(50,229,255,0.45) 26%, rgba(22,139,255,0.4) 50%, rgba(171,77,255,0.48) 76%, transparent 100%)",
@@ -276,17 +381,16 @@ export function IntroSplash() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-[15%] bottom-[16%] h-[24vh] rotate-[6deg] opacity-25 blur-[80px]"
+            className="pointer-events-none absolute -inset-x-[15%] bottom-[16%] h-[24vh] rotate-[6deg] opacity-24 blur-[80px]"
             style={{
               background:
                 "linear-gradient(90deg, transparent 0%, rgba(171,77,255,0.45) 30%, rgba(134,85,255,0.38) 54%, rgba(50,229,255,0.42) 80%, transparent 100%)",
             }}
           />
 
-          {/* Aurora Ring surrounding the water-fill AHV monogram */}
+          {/* Aurora Ring surrounding the centered water-fill AHV monogram */}
           <div className="relative z-10 flex items-center justify-center">
             <div className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[320px] sm:w-[320px]">
-              {/* Rotating conic aurora glow outer layer */}
               <div
                 aria-hidden="true"
                 className="animate-aurora-spin absolute inset-0 rounded-full blur-[16px] opacity-85"
@@ -295,7 +399,6 @@ export function IntroSplash() {
                     "conic-gradient(from 0deg, #32e5ff, #168bff, #8655ff, #ab4dff, transparent 58%, #32e5ff)",
                 }}
               />
-              {/* Crisp sharp counter-rotating aurora ring */}
               <div
                 aria-hidden="true"
                 className="animate-aurora-spin-reverse absolute inset-[8px] rounded-full p-[2.5px]"
@@ -308,10 +411,8 @@ export function IntroSplash() {
                     "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
                 }}
               />
-              {/* Dark translucent glass core */}
               <div className="absolute inset-[14px] rounded-full bg-[#050918]/86 backdrop-blur-xl shadow-[inset_0_0_40px_rgba(50,229,255,0.14)]" />
 
-              {/* Water-fill AHV logo */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.84 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -323,14 +424,12 @@ export function IntroSplash() {
             </div>
           </div>
 
-          {/* Exact Homepage-style Name Lettering (ARIPAKA / HARSHA VARDHAN) with liquid 3D metallic finish */}
+          {/* Exact Homepage-style liquid metallic 3D Name Lettering */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{
-              opacity:
-                phase === "name-revealing" || isReady || exiting ? 1 : 0,
-              y:
-                phase === "name-revealing" || isReady || exiting ? 0 : 20,
+              opacity: phase === "name-revealing" || isReady || exiting ? 1 : 0,
+              y: phase === "name-revealing" || isReady || exiting ? 0 : 20,
             }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 mt-8 flex flex-col items-center text-center"
@@ -338,7 +437,7 @@ export function IntroSplash() {
             <span className="font-aripaka mb-1.5 text-[clamp(1rem,1.9vw,1.65rem)] font-bold uppercase tracking-[0.14em] text-[#f4f7ff]">
               ARIPAKA
             </span>
-            <p className="font-name text-[clamp(1.75rem,4.8vw,3.9rem)] font-black uppercase tracking-[-0.025em]">
+            <p className="font-name text-[clamp(1.7rem,4.7vw,3.85rem)] font-black uppercase tracking-[-0.025em]">
               <span className="relative inline-block whitespace-nowrap">
                 <span aria-hidden="true" className="hero-3d-extrude pointer-events-none block select-none">
                   HARSHA VARDHAN
@@ -349,7 +448,6 @@ export function IntroSplash() {
               </span>
             </p>
 
-            {/* Minimal cyan-violet energy progress line */}
             <div
               aria-hidden="true"
               className="relative mt-6 h-[2.5px] w-48 overflow-hidden rounded-full bg-white/10 sm:w-72"
