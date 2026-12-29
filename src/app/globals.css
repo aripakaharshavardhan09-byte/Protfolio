@@ -321,11 +321,11 @@ h4,
 }
 
 .animate-orbit-comet {
-  animation: orbitCometSpin 3.4s linear infinite;
+  animation: orbitCometSpin 2s linear infinite;
 }
 
 .animate-orbit-comet-slow {
-  animation: orbitCometSpin 5.2s linear infinite reverse;
+  animation: orbitCometSpin 3s linear infinite reverse;
 }
 
 @keyframes waterSlosh {

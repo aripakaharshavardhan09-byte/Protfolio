@@ -244,7 +244,7 @@ function CrystalAhvMark({ restartKey }: { restartKey: number }) {
           fill={`url(#${sheenGrad})`}
           initial={{ x: -45 }}
           animate={{ x: 165 }}
-          transition={{ duration: 1.5, ease: "easeInOut", repeat: Infinity, repeatDelay: 1.4 }}
+          transition={{ duration: 1.05, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.7 }}
           transform="skewX(-18)"
         />
       </g>
@@ -296,8 +296,8 @@ function ReefWalkReveal3D({
               : { opacity: 0, y: 20, z: -60, rotateX: -72 }
           }
           transition={{
-            delay: active ? baseDelay + idx * 0.038 : 0,
-            duration: 0.5,
+            delay: active ? baseDelay + idx * 0.022 : 0,
+            duration: 0.28,
             ease: [0.22, 1, 0.36, 1],
           }}
         >
@@ -346,7 +346,7 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       setIntroPhase("completed");
       document.body.style.overflow = "";
-    }, 620);
+    }, 380);
     timersRef.current.push(t);
   }, [setIntroPhase]);
 
@@ -368,7 +368,7 @@ export function IntroSplash() {
     const t = window.setTimeout(() => {
       setIntroPhase("completed");
       document.body.style.overflow = "";
-    }, 520);
+    }, 360);
     timersRef.current.push(t);
   }, [setIntroPhase]);
 
@@ -379,17 +379,18 @@ export function IntroSplash() {
     setIntroPhase("logo-animating");
     document.body.style.overflow = "hidden";
 
+    // Snappy 1.5s full reveal keeping every animation intact
     const nameTimer = window.setTimeout(() => {
       setIntroPhase("name-revealing");
-    }, 750);
+    }, 320);
 
     const readyTimer = window.setTimeout(() => {
       setIntroPhase("ready");
-    }, 2250);
+    }, 1050);
 
     const autoTimer = window.setTimeout(() => {
       enterPortfolio();
-    }, 4400);
+    }, 1550);
 
     timersRef.current.push(nameTimer, readyTimer, autoTimer);
   }, [setIntroPhase, enterPortfolio]);
@@ -491,7 +492,7 @@ export function IntroSplash() {
             filter: exiting ? "blur(6px)" : "blur(0px)",
           }}
           exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
           className={`fixed inset-0 z-[120] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#02050f] px-4 pb-16 [-webkit-tap-highlight-color:transparent] ${
             isReady ? "cursor-pointer" : "cursor-default"
           }`}
@@ -564,7 +565,7 @@ export function IntroSplash() {
                     strokeWidth="1.2"
                   />
 
-                  {/* Stage 1: Energy line starting near A (left vertex) drawing smoothly around the full orbit */}
+                  {/* Stage 1: Energy line starting near A drawing quickly around the full orbit */}
                   <motion.path
                     d="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
                     stroke="url(#introOrbitComet)"
@@ -574,8 +575,8 @@ export function IntroSplash() {
                     initial={{ pathLength: 0, opacity: 1 }}
                     animate={{ pathLength: 1, opacity: [1, 1, 0.25] }}
                     transition={{
-                      pathLength: { duration: 1.05, ease: [0.22, 1, 0.36, 1] },
-                      opacity: { duration: 1.4, times: [0, 0.72, 1] },
+                      pathLength: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 0.78, times: [0, 0.7, 1] },
                     }}
                   />
 
@@ -591,7 +592,7 @@ export function IntroSplash() {
                     className="animate-orbit-comet"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ delay: 0.45, duration: 0.5 }}
+                    transition={{ delay: 0.22, duration: 0.28 }}
                   />
 
                   {/* Secondary softer counter-orbiting violet-to-cyan streak */}
@@ -605,21 +606,21 @@ export function IntroSplash() {
                     className="animate-orbit-comet-slow"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 0.78 }}
-                    transition={{ delay: 0.75, duration: 0.5 }}
+                    transition={{ delay: 0.35, duration: 0.28 }}
                   />
 
                   {/* Bright travelling comet-head spark starting at A (left edge) */}
                   <circle r="5" fill="#FFFFFF" filter="url(#orbitGlow)">
                     <animateMotion
-                      dur="3.4s"
+                      dur="2s"
                       repeatCount="indefinite"
                       path="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
                     />
                   </circle>
                   <circle r="3.2" fill="#32E5FF" opacity="0.9">
                     <animateMotion
-                      dur="3.4s"
-                      begin="0.06s"
+                      dur="2s"
+                      begin="0.04s"
                       repeatCount="indefinite"
                       path="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
                     />
@@ -631,7 +632,7 @@ export function IntroSplash() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.8, z: -90, rotateX: 18 }}
                 animate={{ opacity: 1, scale: 1, z: 40, rotateX: 0 }}
-                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformStyle: "preserve-3d" }}
                 className="relative z-10"
               >
@@ -643,14 +644,14 @@ export function IntroSplash() {
             <div className="mt-4 flex flex-col items-center gap-2 text-center sm:mt-5 sm:gap-2.5">
               <ReefWalkReveal3D
                 text="ARIPAKA"
-                baseDelay={0.04}
+                baseDelay={0.02}
                 active={showName}
                 className="font-intro-wide text-[clamp(0.72rem,1.55vw,1.2rem)] font-normal uppercase tracking-[0.42em] text-[#e2f4ff] sm:tracking-[0.52em]"
               />
               <p className="font-intro-wide text-[clamp(1.1rem,3.1vw,2.6rem)] font-bold uppercase tracking-[0.14em] sm:tracking-[0.24em]">
                 <ReefWalkReveal3D
                   text="HARSHA VARDHAN"
-                  baseDelay={0.2}
+                  baseDelay={0.12}
                   active={showName}
                   reefGradient
                   className=""

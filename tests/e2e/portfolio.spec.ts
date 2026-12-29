@@ -17,14 +17,13 @@ test.describe("AHV Portfolio V11 — Live Demo Links, Fixed Buttons, Mobile Conn
     const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
     await expect(intro.locator("img")).toHaveCount(0);
-    await page.waitForTimeout(2150);
+    await page.waitForTimeout(1150);
     await page.screenshot({
       path: `test-results/v12-${testInfo.project.name}-intro.png`,
       fullPage: false,
     });
-    await page.keyboard.press("Escape");
-    await expect(intro).toBeHidden({ timeout: 4000 });
-    await page.waitForTimeout(450);
+    await expect(intro).toBeHidden({ timeout: 2200 });
+    await page.waitForTimeout(250);
 
     // 2. Scroll to Projects -> verify Warehouse Pro Live Demo link & fixed button dimensions on press/hover
     const firstCard = page.locator("[data-stacked-card='warehouse-pro']");
