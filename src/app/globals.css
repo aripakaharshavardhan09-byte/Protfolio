@@ -311,6 +311,23 @@ h4,
   animation: waterSlosh 2.6s linear infinite;
 }
 
+@keyframes orbitCometSpin {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+.animate-orbit-comet {
+  animation: orbitCometSpin 3.4s linear infinite;
+}
+
+.animate-orbit-comet-slow {
+  animation: orbitCometSpin 5.2s linear infinite reverse;
+}
+
 @keyframes waterSlosh {
   0% {
     transform: translateX(0px);

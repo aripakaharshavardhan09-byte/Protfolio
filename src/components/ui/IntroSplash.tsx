@@ -516,45 +516,114 @@ export function IntroSplash() {
             style={{ perspective: "1200px", transformStyle: "preserve-3d" }}
             className="relative z-10 -mt-12 flex w-full max-w-5xl flex-col items-center sm:-mt-16"
           >
-            {/* Tilted cyan-to-violet elliptical orbital ring sweeping behind AHV */}
+            {/* Animated orbital comet line starting at A and continuously orbiting around AHV */}
             <div className="relative flex items-center justify-center px-4 py-6">
               <motion.svg
                 aria-hidden="true"
                 viewBox="0 0 820 260"
                 fill="none"
-                initial={{ opacity: 0, scale: 0.88 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="pointer-events-none absolute left-1/2 top-1/2 h-auto w-[135vw] max-w-[920px] -translate-x-1/2 -translate-y-1/2 overflow-visible sm:w-[92vw]"
               >
                 <defs>
-                  <linearGradient id="introOrbitGrad" x1="0%" y1="65%" x2="100%" y2="35%">
-                    <stop offset="0%" stopColor="#32E5FF" stopOpacity="0.12" />
-                    <stop offset="18%" stopColor="#32E5FF" stopOpacity="0.98" />
-                    <stop offset="50%" stopColor="#60A5FA" stopOpacity="0.35" />
-                    <stop offset="82%" stopColor="#C084FC" stopOpacity="0.96" />
-                    <stop offset="100%" stopColor="#AB4DFF" stopOpacity="0.1" />
+                  <linearGradient id="introOrbitBase" x1="0%" y1="65%" x2="100%" y2="35%">
+                    <stop offset="0%" stopColor="#32E5FF" stopOpacity="0.16" />
+                    <stop offset="50%" stopColor="#60A5FA" stopOpacity="0.1" />
+                    <stop offset="100%" stopColor="#AB4DFF" stopOpacity="0.18" />
                   </linearGradient>
+                  <linearGradient id="introOrbitComet" x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stopColor="#32E5FF" stopOpacity="0.1" />
+                    <stop offset="35%" stopColor="#32E5FF" />
+                    <stop offset="68%" stopColor="#FFFFFF" />
+                    <stop offset="100%" stopColor="#AB4DFF" />
+                  </linearGradient>
+                  <linearGradient id="introOrbitTrail2" x1="100%" y1="50%" x2="0%" y2="50%">
+                    <stop offset="0%" stopColor="#AB4DFF" stopOpacity="0" />
+                    <stop offset="55%" stopColor="#AB4DFF" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#32E5FF" stopOpacity="0.95" />
+                  </linearGradient>
+                  <filter id="orbitGlow" x="-20%" y="-40%" width="140%" height="180%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
+
                 <g transform="rotate(-8 410 130)">
+                  {/* Subtle continuous guide path */}
                   <ellipse
                     cx="410"
                     cy="130"
                     rx="370"
                     ry="92"
-                    stroke="url(#introOrbitGrad)"
-                    strokeWidth="2.4"
-                    className="drop-shadow-[0_0_12px_rgba(50,229,255,0.65)]"
+                    stroke="url(#introOrbitBase)"
+                    strokeWidth="1.2"
                   />
-                  <ellipse
-                    cx="410"
-                    cy="130"
-                    rx="370"
-                    ry="92"
-                    stroke="url(#introOrbitGrad)"
-                    strokeWidth="1"
-                    opacity="0.45"
+
+                  {/* Stage 1: Energy line starting near A (left vertex) drawing smoothly around the full orbit */}
+                  <motion.path
+                    d="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
+                    stroke="url(#introOrbitComet)"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    filter="url(#orbitGlow)"
+                    initial={{ pathLength: 0, opacity: 1 }}
+                    animate={{ pathLength: 1, opacity: [1, 1, 0.25] }}
+                    transition={{
+                      pathLength: { duration: 1.05, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 1.4, times: [0, 0.72, 1] },
+                    }}
                   />
+
+                  {/* Stage 2: Continuous glowing primary orbital comet beam sweeping endlessly around AHV */}
+                  <motion.path
+                    d="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
+                    pathLength={1000}
+                    stroke="url(#introOrbitComet)"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeDasharray="280 720"
+                    filter="url(#orbitGlow)"
+                    className="animate-orbit-comet"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.45, duration: 0.5 }}
+                  />
+
+                  {/* Secondary softer counter-orbiting violet-to-cyan streak */}
+                  <motion.path
+                    d="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
+                    pathLength={1000}
+                    stroke="url(#introOrbitTrail2)"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeDasharray="175 825"
+                    className="animate-orbit-comet-slow"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.78 }}
+                    transition={{ delay: 0.75, duration: 0.5 }}
+                  />
+
+                  {/* Bright travelling comet-head spark starting at A (left edge) */}
+                  <circle r="5" fill="#FFFFFF" filter="url(#orbitGlow)">
+                    <animateMotion
+                      dur="3.4s"
+                      repeatCount="indefinite"
+                      path="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
+                    />
+                  </circle>
+                  <circle r="3.2" fill="#32E5FF" opacity="0.9">
+                    <animateMotion
+                      dur="3.4s"
+                      begin="0.06s"
+                      repeatCount="indefinite"
+                      path="M 40 130 A 370 92 0 1 1 780 130 A 370 92 0 1 1 40 130"
+                    />
+                  </circle>
                 </g>
               </motion.svg>
 
