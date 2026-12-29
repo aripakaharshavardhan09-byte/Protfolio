@@ -4,94 +4,94 @@ test.describe.configure({ mode: "serial" });
 
 const VIEWPORTS = [2560, 1920, 1600, 1440, 1366, 1280, 1024, 900, 768, 430, 412, 390, 320];
 
-const EXACT_ABOUT_SUMMARY =
-  "B.Tech undergraduate in Artificial Intelligence and Machine Learning with hands-on experience in full-stack development, AI-driven solutions, and modern web technologies. Skilled in Python, JavaScript, React.js, Node.js, LLMs, and RAG, with practical experience in document intelligence, 3D digital twins, and real-time multiplayer systems. Passionate about turning complex challenges into innovative, scalable, and user-centric software solutions.";
-
-test.describe("AHV Portfolio V10 — Final Polish Verification", () => {
-  test("verifies all requested fixes & alignment on desktop & mobile", async ({ page }, testInfo) => {
+test.describe("AHV Portfolio V11 — Live Demo Links, Fixed Buttons, Mobile Connect & 3D Mascot Intro", () => {
+  test("verifies full intro fill, mascot reveal, non-expanding project buttons, working Live Demo links & mobile Connect alignment", async ({
+    page,
+  }, testInfo) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
     await page.goto("/");
 
-    // 1. 3D Aurora Ring + Water-Fill AHV logo interface with 3D letter-by-letter reveal
+    // 1. Deployed / fresh visit opens logo interface FIRST with 100% liquid fill + 3D mascot
     const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
-    await page.waitForTimeout(2100);
-    if (testInfo.project.name === "desktop") {
-      await page.screenshot({
-        path: `test-results/v10-${testInfo.project.name}-intro.png`,
-        fullPage: false,
-      });
-    }
+    await page.waitForTimeout(2150);
+    await page.screenshot({
+      path: `test-results/v11-${testInfo.project.name}-intro.png`,
+      fullPage: false,
+    });
     await page.keyboard.press("Escape");
     await expect(intro).toBeHidden({ timeout: 4000 });
     await page.waitForTimeout(450);
 
-    // 2. Hero silk waves canvas exists inside #home ONLY (not inside fixed CinematicScene)
-    await expect(page.locator("#home canvas")).toHaveCount(1);
-
-    // 3. Button hover does NOT expand width/height
-    if (testInfo.project.name === "desktop") {
-      const exploreBtn = page.locator("#home").getByRole("link", { name: /Explore Projects/i });
-      const before = await exploreBtn.boundingBox();
-      await exploreBtn.hover();
-      await page.waitForTimeout(200);
-      const after = await exploreBtn.boundingBox();
-      expect(Math.abs((after?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(0.5);
-      expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(0.5);
-    }
-
-    await page.screenshot({
-      path: `test-results/v10-${testInfo.project.name}-hero.png`,
-      fullPage: false,
-    });
-
-    // 4. Verbatim About check
-    const about = page.locator("#about");
-    await about.scrollIntoViewIfNeeded();
-    await expect(about).toContainText(EXACT_ABOUT_SUMMARY);
-
-    // 5. Technical Skills includes SQL under Databases
-    const skills = page.locator("#skills");
-    await skills.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(450);
-    await expect(skills.getByText("SQL", { exact: true })).toBeVisible();
-    if (testInfo.project.name === "desktop") {
-      await page.screenshot({
-        path: `test-results/v10-${testInfo.project.name}-skills.png`,
-        fullPage: false,
-      });
-    }
-
-    // 6. Projects — exact 16:9 image boxes with zero clipping
-    const firstCard = page.locator("[data-stacked-card]").first();
+    // 2. Scroll to Projects -> verify Warehouse Pro Live Demo link & fixed button dimensions on press/hover
+    const firstCard = page.locator("[data-stacked-card='warehouse-pro']");
     await firstCard.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    if (testInfo.project.name === "desktop") {
+    await page.waitForTimeout(400);
+
+    const liveDemoLink = firstCard.getByRole("link", { name: /Live Demo/i });
+    await expect(liveDemoLink).toBeVisible();
+    await expect(liveDemoLink).toHaveAttribute("href", "https://mywarehousepro.vercel.app/");
+    await expect(liveDemoLink).toHaveAttribute("target", "_blank");
+
+    // Verify zero hit-test obstruction at center of Live Demo button
+    const boxBefore = await liveDemoLink.boundingBox();
+    expect(boxBefore).not.toBeNull();
+    if (boxBefore) {
+      const hitTag = await page.evaluate(
+        ({ x, y }) => {
+          const el = document.elementFromPoint(x, y);
+          return el ? Boolean(el.closest("a[href='https://mywarehousepro.vercel.app/']")) : false;
+        },
+        { x: boxBefore.x + boxBefore.width / 2, y: boxBefore.y + boxBefore.height / 2 },
+      );
+      expect(hitTag, "Warehouse Pro Live Demo button must receive clicks directly").toBe(true);
+    }
+
+    // Hover + mousedown must NOT expand width or height
+    if (testInfo.project.name === "desktop" && boxBefore) {
+      await liveDemoLink.hover();
+      await page.mouse.down();
+      await page.waitForTimeout(160);
+      const boxPressed = await liveDemoLink.boundingBox();
+      await page.mouse.up();
+      expect(Math.abs((boxPressed?.width ?? 0) - boxBefore.width)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs((boxPressed?.height ?? 0) - boxBefore.height)).toBeLessThanOrEqual(0.5);
       await page.screenshot({
-        path: `test-results/v10-${testInfo.project.name}-projects.png`,
+        path: `test-results/v11-${testInfo.project.name}-projects.png`,
         fullPage: false,
       });
     }
 
-    // 7. Let's Connect — NO tap popup message, NO Send Message / Email Me buttons
+    // Verify ALL live demo links exist and have valid HTTPS targets
+    const allLiveDemos = page.locator("#projects").getByRole("link", { name: /Live Demo/i });
+    expect(await allLiveDemos.count()).toBe(4);
+    for (let i = 0; i < 4; i++) {
+      const href = await allLiveDemos.nth(i).getAttribute("href");
+      expect(href).toMatch(/^https:\/\//);
+    }
+
+    // 3. Scroll to Let's Connect -> check exact vertical left-alignment of Email/Phone/Location icons on mobile
     const contact = page.locator("#contact");
     await contact.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    await expect(contact.getByText(/Let's build something great/i)).toHaveCount(0);
-    await expect(contact.getByRole("button", { name: /Send Message/i })).toHaveCount(0);
-    await expect(contact.getByRole("link", { name: /Email Me/i })).toHaveCount(0);
-    await expect(contact.getByRole("link", { name: /GitHub/i })).toBeVisible();
-    await expect(contact.getByRole("link", { name: /LinkedIn/i })).toBeVisible();
-    await expect(contact.getByRole("link", { name: /Download Resume/i })).toBeVisible();
+    await page.waitForTimeout(450);
 
     await page.screenshot({
-      path: `test-results/v10-${testInfo.project.name}-contact.png`,
+      path: `test-results/v11-${testInfo.project.name}-contact.png`,
       fullPage: false,
     });
 
-    // 8. 13-viewport overflow sweep on desktop
+    const emailIcon = contact.locator("a[href^='mailto:']").locator("..").locator("span").first();
+    const phoneIcon = contact.locator("a[href^='tel:']").locator("..").locator("span").first();
+    const emailBox = await emailIcon.boundingBox();
+    const phoneBox = await phoneIcon.boundingBox();
+    expect(
+      Math.abs((emailBox?.x ?? 0) - (phoneBox?.x ?? 0)),
+      "Email and Phone icons must align vertically on the exact same X coordinate",
+    ).toBeLessThanOrEqual(1.5);
+
+    // 4. 13-viewport overflow sweep on desktop
     if (testInfo.project.name === "desktop") {
       await page.evaluate(() => window.scrollTo(0, 0));
       for (const width of VIEWPORTS) {

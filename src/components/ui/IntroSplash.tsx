@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -172,16 +173,17 @@ function WaterFillAhvMark({ restartKey }: { restartKey: number }) {
 
       <g clipPath={`url(#${clipId})`}>
         <g className="ahv-water-rise">
+          {/* Oversized double-crest liquid fill so A apex, H pillars & V tip fill 100% completely */}
           <path
             className="ahv-water-wave"
-            d="M0 12 Q18 2 36 12 T72 12 T108 12 T144 12 T180 12 T216 12 T252 12 T288 12 L288 110 L0 110 Z"
+            d="M0 10 Q18 0 36 10 T72 10 T108 10 T144 10 T180 10 T216 10 T252 10 T288 10 L288 130 L0 130 Z"
             fill={`url(#${gradId})`}
           />
           <path
             className="ahv-water-wave"
-            d="M0 15 Q18 6 36 15 T72 15 T108 15 T144 15 T180 15 T216 15 T252 15 T288 15 L288 110 L0 110 Z"
+            d="M0 13 Q18 4 36 13 T72 13 T108 13 T144 13 T180 13 T216 13 T252 13 T288 13 L288 130 L0 130 Z"
             fill="#ffffff"
-            opacity="0.22"
+            opacity="0.24"
           />
         </g>
       </g>
@@ -319,15 +321,15 @@ export function IntroSplash() {
 
     const nameTimer = window.setTimeout(() => {
       setIntroPhase("name-revealing");
-    }, 1150);
+    }, 1050);
 
     const readyTimer = window.setTimeout(() => {
       setIntroPhase("ready");
-    }, 2700);
+    }, 2350);
 
     const autoTimer = window.setTimeout(() => {
       enterPortfolio();
-    }, 4550);
+    }, 4200);
 
     timersRef.current.push(nameTimer, readyTimer, autoTimer);
   }, [setIntroPhase, enterPortfolio]);
@@ -447,8 +449,69 @@ export function IntroSplash() {
             }}
           />
 
-          {/* 3D tilted Aurora Ring + Water-Fill AHV Medallion */}
+          {/* 3D tilted Aurora Ring + Water-Fill AHV Medallion + Animated 3D Mascot Reveal */}
           <div className="relative z-10 flex items-center justify-center" style={{ perspective: "1100px" }}>
+            {/* Expressive waving 3D mascot emerging subtly in depth behind/beside the Aurora Ring */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0, x: 40, y: 26, scale: 0.72, rotateY: -26 }}
+              animate={{
+                opacity: exiting ? 0 : 0.92,
+                x: 0,
+                y: [0, -8, 0],
+                scale: 1,
+                rotateY: -8,
+              }}
+              transition={{
+                opacity: { duration: 0.75, delay: 0.25 },
+                x: { duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] },
+                scale: { duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] },
+                rotateY: { duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] },
+                y: { duration: 3.4, repeat: Infinity, ease: "easeInOut" },
+              }}
+              className="pointer-events-none absolute -right-12 -top-10 hidden h-[175px] w-[145px] sm:-right-28 sm:-top-8 sm:block md:-right-36 md:h-[210px] md:w-[175px]"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              <Image
+                src="/images/developer-character.webp"
+                alt=""
+                fill
+                priority
+                sizes="175px"
+                className="object-contain drop-shadow-[0_0_26px_rgba(50,229,255,0.42)] drop-shadow-[0_0_38px_rgba(171,77,255,0.36)]"
+                style={{
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 66% 74% at 50% 46%, #000 48%, transparent 96%)",
+                  maskImage:
+                    "radial-gradient(ellipse 66% 74% at 50% 46%, #000 48%, transparent 96%)",
+                }}
+              />
+            </motion.div>
+
+            {/* Mobile compact mascot peek neatly above the Aurora Ring */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 20, scale: 0.78 }}
+              animate={{ opacity: exiting ? 0 : 0.95, y: 0, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute -top-24 left-1/2 h-[108px] w-[92px] -translate-x-1/2 sm:hidden"
+            >
+              <Image
+                src="/images/developer-character.webp"
+                alt=""
+                fill
+                priority
+                sizes="92px"
+                className="object-contain drop-shadow-[0_0_22px_rgba(50,229,255,0.45)]"
+                style={{
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 66% 74% at 50% 46%, #000 48%, transparent 96%)",
+                  maskImage:
+                    "radial-gradient(ellipse 66% 74% at 50% 46%, #000 48%, transparent 96%)",
+                }}
+              />
+            </motion.div>
+
             <motion.div
               animate={{
                 rotateX: tilt.rx,
@@ -456,7 +519,7 @@ export function IntroSplash() {
               }}
               transition={{ type: "spring", stiffness: 160, damping: 20 }}
               style={{ transformStyle: "preserve-3d" }}
-              className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[320px] sm:w-[320px]"
+              className="relative flex h-[220px] w-[220px] items-center justify-center sm:h-[300px] sm:w-[300px]"
             >
               <div
                 aria-hidden="true"

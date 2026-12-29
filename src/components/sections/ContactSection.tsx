@@ -166,15 +166,15 @@ export function ContactSection() {
                 </p>
               </div>
 
-              {/* Clean verified contact details */}
-              <div className="flex flex-col gap-4 text-sm text-[#f4f7ff] sm:text-base">
-                <div className="flex items-center justify-center gap-2.5 lg:justify-start">
+              {/* Clean verified contact details — all 3 icons aligned strictly on the same left column */}
+              <div className="mx-auto flex w-full max-w-[360px] flex-col gap-3.5 text-sm text-[#f4f7ff] sm:max-w-[420px] sm:text-base lg:mx-0 lg:max-w-none">
+                <div className="flex items-center justify-start gap-3">
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#32e5ff]/35 bg-[#32e5ff]/10 text-[#32e5ff]">
                     <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <a
                     href={`mailto:${portfolio.profile.email}`}
-                    className="min-w-0 break-all text-[12.5px] font-medium transition-colors hover:text-[#32e5ff] sm:break-normal sm:text-[15px]"
+                    className="min-w-0 flex-1 break-all text-left text-[12.5px] font-medium transition-colors hover:text-[#32e5ff] sm:break-normal sm:text-[15px] lg:flex-none"
                     title={portfolio.profile.email}
                   >
                     {portfolio.profile.email}
@@ -195,13 +195,13 @@ export function ContactSection() {
                 </div>
 
                 {portfolio.site.showPhone && portfolio.profile.phone && (
-                  <div className="flex items-center justify-center gap-2.5 lg:justify-start">
+                  <div className="flex items-center justify-start gap-3">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#168bff]/38 bg-[#168bff]/12 text-[#32e5ff]">
                       <Phone className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
                     <a
                       href={portfolio.profile.phoneHref}
-                      className="text-sm font-medium transition-colors hover:text-[#32e5ff] sm:text-[15px]"
+                      className="text-left text-sm font-medium transition-colors hover:text-[#32e5ff] sm:text-[15px]"
                     >
                       {portfolio.profile.phone}
                     </a>
@@ -209,7 +209,7 @@ export function ContactSection() {
                 )}
 
                 {portfolio.site.showLocation && portfolio.profile.location && (
-                  <div className="flex items-center justify-center gap-2.5 text-left lg:justify-start">
+                  <div className="flex items-center justify-start gap-3 text-left">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ab4dff]/38 bg-[#ab4dff]/12 text-[#ab4dff]">
                       <MapPin className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>

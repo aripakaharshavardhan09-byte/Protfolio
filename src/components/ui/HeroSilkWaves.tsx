@@ -78,11 +78,23 @@ export function HeroSilkWaves() {
 
     let rafId = 0;
     let paused = document.hidden;
+    let visibleInViewport = true;
     const isMobile = width < 768;
 
     const onVis = () => {
       paused = document.hidden;
     };
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visibleInViewport = entry ? entry.isIntersecting : true;
+            },
+            { threshold: 0.01 },
+          )
+        : null;
+    observer?.observe(canvas);
 
     const drawWave = (w: SilkWaveConfig, time: number) => {
       const grad = ctx.createLinearGradient(0, 0, width, 0);
@@ -137,7 +149,7 @@ export function HeroSilkWaves() {
     };
 
     const draw = (time: number) => {
-      if (!paused) {
+      if (!paused && visibleInViewport) {
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < SILK_WAVES.length; i++) {
           drawWave(SILK_WAVES[i], time);
@@ -153,6 +165,7 @@ export function HeroSilkWaves() {
     document.addEventListener("visibilitychange", onVis);
     return () => {
       window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
     };

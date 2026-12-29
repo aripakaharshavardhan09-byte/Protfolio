@@ -17,7 +17,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
 
   if (featured) {
     return (
-      <GlassSurface interactive strong radiusClassName="rounded-[28px]" className="overflow-hidden">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#0a1024]">
         <article className="grid h-full grid-cols-1 lg:grid-cols-12">
           <Link
             href={`/projects/${project.slug}`}
@@ -30,7 +30,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 780px"
-              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
             />
           </Link>
 
@@ -82,19 +82,19 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
               </ul>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <GlassButton href={`/projects/${project.slug}`} variant="primary" className="h-10 px-4 text-xs sm:text-sm">
+            <div className="relative z-20 flex flex-wrap items-center gap-2 pt-2">
+              <GlassButton href={`/projects/${project.slug}`} variant="primary" className="px-4">
                 <span>View Case Study</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </GlassButton>
               {project.liveUrl && (
-                <GlassButton href={project.liveUrl} external variant="secondary" className="h-10 px-4 text-xs sm:text-sm">
+                <GlassButton href={project.liveUrl} external variant="secondary" className="px-4">
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Live Demo</span>
                 </GlassButton>
               )}
               {project.githubUrl && (
-                <GlassButton href={project.githubUrl} external variant="ghost" className="h-10 px-3.5 text-xs sm:text-sm">
+                <GlassButton href={project.githubUrl} external variant="ghost" className="px-3.5">
                   <GitHubIcon className="h-4 w-4" />
                   <span>GitHub</span>
                 </GlassButton>
@@ -102,7 +102,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             </div>
           </div>
         </article>
-      </GlassSurface>
+      </div>
     );
   }
 

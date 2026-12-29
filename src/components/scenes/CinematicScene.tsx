@@ -33,7 +33,7 @@ export function CinematicScene() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
@@ -47,7 +47,7 @@ export function CinematicScene() {
     resize();
 
     const isMobile = width < 768;
-    const starCount = isMobile ? 120 : 300;
+    const starCount = isMobile ? 85 : 210;
 
     let seed = 20261206;
     const rand = () => {
