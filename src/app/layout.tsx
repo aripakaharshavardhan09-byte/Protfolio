@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Manrope, Michroma, Sora, Space_Grotesk, Unbounded } from "next/font/google";
+import { JetBrains_Mono, Manrope, Michroma, Sora, Space_Grotesk, Syncopate, Unbounded } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/PreferencesProvider";
@@ -50,6 +50,13 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
+const syncopate = Syncopate({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-syncopate",
+  display: "swap",
+});
+
 const siteBaseUrl = getSiteBaseUrl();
 
 export const metadata: Metadata = {
@@ -97,7 +104,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} ${michroma.variable} ${unbounded.variable} antialiased`}
+      className={`${spaceGrotesk.variable} ${sora.variable} ${manrope.variable} ${jetbrainsMono.variable} ${michroma.variable} ${unbounded.variable} ${syncopate.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text)]">

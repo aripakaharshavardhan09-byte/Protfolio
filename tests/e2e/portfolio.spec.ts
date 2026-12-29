@@ -13,12 +13,13 @@ test.describe("AHV Portfolio V11 — Live Demo Links, Fixed Buttons, Mobile Conn
 
     await page.goto("/");
 
-    // 1. Deployed / fresh visit opens logo interface FIRST with 100% liquid fill + 3D mascot
+    // 1. Deployed / fresh visit opens crystalline reef-walk logo interface FIRST (NO mascot character!)
     const intro = page.getByRole("dialog", { name: /AHV Opening Introduction/i });
     await expect(intro).toBeVisible();
+    await expect(intro.locator("img")).toHaveCount(0);
     await page.waitForTimeout(2150);
     await page.screenshot({
-      path: `test-results/v11-${testInfo.project.name}-intro.png`,
+      path: `test-results/v12-${testInfo.project.name}-intro.png`,
       fullPage: false,
     });
     await page.keyboard.press("Escape");

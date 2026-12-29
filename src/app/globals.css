@@ -75,6 +75,28 @@ body {
   letter-spacing: 0.04em;
 }
 
+.font-intro-wide {
+  font-family: var(--font-syncopate), var(--font-michroma), var(--font-space-grotesk), ui-sans-serif, sans-serif;
+}
+
+.reef-walk-text {
+  background: linear-gradient(
+    96deg,
+    #d6fbff 0%,
+    #32e5ff 20%,
+    #ffffff 46%,
+    #c084fc 72%,
+    #ab4dff 88%,
+    #d6fbff 100%
+  );
+  background-size: 240% 240%;
+  animation: liquidTextFlow 6s ease-in-out infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(50, 229, 255, 0.3)) drop-shadow(0 4px 18px rgba(171, 77, 255, 0.28));
+}
+
 h1,
 h2,
 h3,
